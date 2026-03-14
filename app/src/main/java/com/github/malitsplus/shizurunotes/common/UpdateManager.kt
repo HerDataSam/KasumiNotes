@@ -35,7 +35,7 @@ import okhttp3.Response
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
-import org.jsoup.safety.Whitelist
+import org.jsoup.safety.Safelist
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileInputStream
@@ -659,7 +659,7 @@ class UpdateManager private constructor(
 
                 @Throws(IOException::class)
                 override fun onResponse(call: Call, response: Response) {
-                    val html = response.body?.string()
+                    val html = response.body.string()
                     try {
                         val document = Jsoup.parse(html)
                         document.outputSettings(Document.OutputSettings().prettyPrint(false))
@@ -689,8 +689,8 @@ class UpdateManager private constructor(
                         element.select("br").append("\n")
                         element.select("p").prepend("\n")
                         inputUrlValue = Jsoup.clean(
-                            element.first().wholeText().replace("\t", "").replace("\r\n", ""),
-                            "", Whitelist.none(), Document.OutputSettings().prettyPrint(false)
+                            element.first()!!.wholeText().replace("\t", "").replace("\r\n", ""),
+                            "", Safelist.none(), Document.OutputSettings().prettyPrint(false)
                         )
                         updateHandler.sendEmptyMessage(UPDATE_URL_LOAD_COMPLETED)
                     } catch (e: Exception) {

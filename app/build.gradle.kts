@@ -67,7 +67,7 @@ dependencies {
     implementation(libs.kotlinReflect)
     ksp(libs.compiler)
 
-    implementation(libs.lifecycleExtensions)
+    //implementation(libs.lifecycleExtensions)
     implementation(libs.junit)
     implementation(libs.legacySupportV4)
     implementation(libs.recyclerview)
