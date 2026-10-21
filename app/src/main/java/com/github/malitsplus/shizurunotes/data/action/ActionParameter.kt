@@ -1,841 +1,629 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import android.annotation.SuppressLint;
+import android.annotation.SuppressLint
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import com.github.malitsplus.shizurunotes.data.PropertyKey
+import com.github.malitsplus.shizurunotes.data.Skill
+import com.github.malitsplus.shizurunotes.user.UserSettings
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.util.ArrayList
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.data.PropertyKey;
-import com.github.malitsplus.shizurunotes.data.Skill;
-import com.github.malitsplus.shizurunotes.user.UserSettings;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
-
-import androidx.annotation.Nullable;
-
-enum PercentModifier {
+enum class PercentModifier {
     percent,
     number;
 
-    public static PercentModifier parse(int value) {
-        switch (value) {
-            case 2:
-                return percent;
-            default:
-                return number;
+    fun description(): String {
+        return when (this) {
+            percent -> "%"
+            else -> ""
         }
     }
 
-    public String description() {
-        switch (this) {
-            case percent:
-                return "%";
-            default:
-                return "";
+    companion object {
+        @JvmStatic
+        fun parse(value: Int): PercentModifier {
+            return when (value) {
+                2 -> percent
+                else -> number
+            }
         }
     }
 }
 
-enum ClassModifier {
+enum class ClassModifier(val value: Int) {
     unknown(0),
     physical(1),
     magical(2),
     inevitablePhysical(3);
 
-    private final int value;
-
-    ClassModifier(int value) {
-        this.value = value;
-    }
-
-    public static ClassModifier parse(int value) {
-        for (ClassModifier item : ClassModifier.values()) {
-            if (item.getValue() == value)
-                return item;
+    fun description(): String {
+        return when (this) {
+            magical -> I18N.getString(R.string.magical)
+            physical -> I18N.getString(R.string.physical)
+            inevitablePhysical -> I18N.getString(R.string.inevitable_physical)
+            else -> I18N.getString(R.string.unknown)
         }
-        return unknown;
     }
 
-    public int getValue() {
-        return value;
-    }
-
-    public String description() {
-        switch (this) {
-            case magical:
-                return I18N.getString(R.string.magical);
-            case physical:
-                return I18N.getString(R.string.physical);
-            case inevitablePhysical:
-                return I18N.getString(R.string.inevitable_physical);
-            default:
-                return I18N.getString(R.string.unknown);
+    companion object {
+        @JvmStatic
+        fun parse(value: Int): ClassModifier {
+            return entries.find { it.value == value } ?: unknown
         }
     }
 }
 
-enum CriticalModifier {
+enum class CriticalModifier(val value: Int) {
     normal(0),
     critical(1);
 
-    private final int value;
-
-    CriticalModifier(int value) {
-        this.value = value;
-    }
-
-    public static CriticalModifier parse(int value) {
-        switch (value) {
-            case 1:
-                return critical;
-            default:
-                return normal;
+    companion object {
+        @JvmStatic
+        fun parse(value: Int): CriticalModifier {
+            return when (value) {
+                1 -> critical
+                else -> normal
+            }
         }
-    }
-
-    public int getValue() {
-        return value;
     }
 }
 
-public class ActionParameter {
-    public boolean isEnemySkill;
-    public int dependActionId;
-    @Nullable
-    public List<Skill.Action> childrenAction;
-    @Nullable
-    public Property enemyProperty;
-    public int actionId;
-    public int classId;
-    public int rawActionType;
-    public int actionDetail1;
-    public int actionDetail2;
-    public int actionDetail3;
-    public ArrayList<Integer> actionDetails = new ArrayList<>();
-    public DoubleValue actionValue1;
-    public DoubleValue actionValue2;
-    public DoubleValue actionValue3;
-    public DoubleValue actionValue4;
-    public DoubleValue actionValue5;
-    public DoubleValue actionValue6;
-    public DoubleValue actionValue7;
-    public ArrayList<Double> rawActionValues = new ArrayList<>();
-    public ActionType actionType;
-    public TargetParameter targetParameter;
-    protected List<ActionValue> actionValues = new ArrayList<>();
+enum class eActionValue {
+    VALUE1,
+    VALUE2,
+    VALUE3,
+    VALUE4,
+    VALUE5,
+    VALUE6,
+    VALUE7,
+    VALUE_NULL;
 
-    public static ActionParameter type(int rawType) {
-        switch (rawType) {
-            case 1:
-                return new DamageAction();
-            case 2:
-                return new MoveAction();
-            case 3:
-                return new KnockAction();
-            case 4:
-                return new HealAction();
-            case 5:
-                return new CureAction();
-            case 6:
-                return new BarrierAction();
-            case 7:
-                return new ReflexiveAction();
-            case 8:
-            case 9:
-            case 12:
-            case 13:
-                return new AilmentAction();
-            case 10:
-                return new AuraAction();
-            case 11:
-                return new CharmAction();
-            case 14:
-                return new ModeChangeAction();
-            case 15:
-                return new SummonAction();
-            case 16:
-                return new ChangeEnergyAction();
-            case 17:
-                return new TriggerAction();
-            case 18:
-                return new DamageChargeAction();
-            case 19:
-                return new ChargeAction();
-            case 20:
-                return new DecoyAction();
-            case 21:
-                return new NoDamageAction();
-            case 22:
-                return new ChangePatternAction();
-            case 23:
-                return new IfForChildrenAction();
-            case 24:
-                return new RevivalAction();
-            case 25:
-                return new ContinuousAttackAction();
-            case 26:
-                return new AdditiveAction();
-            case 27:
-                return new MultipleAction();
-            case 28:
-                return new IfForAllAction();
-            case 29:
-                return new SearchAreaChangeAction();
-            case 30:
-                return new DestroyAction();
-            case 31:
-                return new ContinuousAttackNearbyAction();
-            case 32:
-                return new EnchantLifeStealAction();
-            case 33:
-                return new EnchantStrikeBackAction();
-            case 34:
-                return new AccumulativeDamageAction();
-            case 35:
-                return new SealAction();
-            case 36:
-                return new AttackFieldAction();
-            case 37:
-                return new HealFieldAction();
-            case 38:
-                return new ChangeParameterFieldAction();
-            case 39:
-                return new AbnormalStateFieldAction();
-            case 40:
-                return new ChangeSpeedFieldAction();
-            case 41:
-                return new UBChangeTimeAction();
-            case 42:
-                return new LoopTriggerAction();
-            case 43:
-                return new IfHasTargetAction();
-            case 44:
-                return new WaveStartIdleAction();
-            case 45:
-                return new SkillExecCountAction();
-            case 46:
-                return new RatioDamageAction();
-            case 47:
-                return new UpperLimitAttackAction();
-            case 48:
-                return new RegenerationAction();
-            case 49:
-                return new DispelAction();
-            case 50:
-                return new ChannelAction();
-            case 52:
-                return new ChangeBodyWidthAction();
-            case 53:
-                return new IFExistsFieldForAllAction();
-            case 54:
-                return new StealthAction();
-            case 55:
-                return new MovePartsAction();
-            case 56:
-                return new CountBlindAction();
-            case 57:
-                return new CountDownAction();
-            case 58:
-                return new StopFieldAction();
-            case 59:
-                return new InhibitHealAction();
-            case 60:
-                return new AttackSealAction();
-            case 61:
-                return new FearAction();
-            case 62:
-                return new AweAction();
-            case 63:
-                return new LoopMotionRepeatAction();
-            case 69:
-                return new ToadAction();
-            case 71:
-                return new KnightGuardAction();
-            case 72:
-                return new DamageCutAction();
-            case 73:
-                return new LogBarrierAction();
-            case 74:
-                return new DivideAction();
-            case 75:
-                return new ActionByHitCountAction();
-            case 76:
-                return new HealDownAction();
-            case 77:
-                return new PassiveSealAction();
-            case 78:
-                return new PassiveDamageUpAction();
-            case 79:
-                return new DamageByBehaviourAction();
-            case 83:
-                return new ChangeSpeedOverlapAction();
-            case 90:
-                return new PassiveAction();
-            case 91:
-                return new PassiveInermittentAction();
-            case 92:
-                return new ChangeEnergyRecoveryRatioByDamageAction();
-            case 93:
-                return new IgnoreDecoyAction();
-            case 94:
-                return new EffectAction();
-            case 95:
-                return new SpyAction();
-            case 96:
-                return new ChangeEnergyFieldAction();
-            case 97:
-                return new ChangeEnergyByDamageAction();
-            case 98:
-                return new EnergyDamageReduceAction();
-            case 99:
-                return new ChangeSpeedOverwriteFieldAction();
-            case 100:
-                return new UnableStateGuardAction();
-            case 51:
-            case 80:
-            case 81:
-            case 82:
-            default:
-                return new ActionParameter();
+    fun description(): String {
+        return when (this) {
+            VALUE1 -> I18N.getString(R.string.value1)
+            VALUE2 -> I18N.getString(R.string.value2)
+            VALUE3 -> I18N.getString(R.string.value3)
+            VALUE4 -> I18N.getString(R.string.value4)
+            VALUE5 -> I18N.getString(R.string.value5)
+            VALUE6 -> I18N.getString(R.string.value6)
+            VALUE7 -> I18N.getString(R.string.value7)
+            else -> "NULL"
         }
     }
+}
 
-    public static String description(int type) {
-        switch (type) {
-            case 1:
-                return I18N.getString(R.string.damage_action_description);
-            case 2:
-                return I18N.getString(R.string.move_action_description);
-            case 3:
-                return I18N.getString(R.string.knock_action_description);
-            case 4:
-            case 5:
-            case 48:
-                return I18N.getString(R.string.heal_action_description);
-            case 6:
-                return I18N.getString(R.string.barrier_action_description);
-            case 7:
-                return I18N.getString(R.string.reflexive_action_description);
-            case 8:
-                return I18N.getString(R.string.ailment_action_description);
-            case 9:
-                return I18N.getString(R.string.dot_action_description);
-            case 10:
-                return I18N.getString(R.string.aura_action_description);
-            case 11:
-                return I18N.getString(R.string.charm_action_description);
-            case 12:
-                return I18N.getString(R.string.blind_action_description);
-            case 13:
-                return I18N.getString(R.string.silence_action_description);
-            case 14:
-                return I18N.getString(R.string.change_mode_action_description);
-            case 15:
-                return I18N.getString(R.string.summon_action_description);
-            case 16:
-                return I18N.getString(R.string.change_energy_action_description);
-            case 17:
-                return I18N.getString(R.string.trigger_action_description);
-            case 18:
-            case 19:
-                return I18N.getString(R.string.damage_charge_action_description);
-            case 20:
-                return I18N.getString(R.string.decoy_action_description);
-            case 21:
-                return I18N.getString(R.string.no_damage_action_description);
-            case 22:
-                return I18N.getString(R.string.change_pattern_action_description);
-            case 23:
-            case 28:
-                return I18N.getString(R.string.if_action_description);
-            case 24:
-                return I18N.getString(R.string.revival_action_description);
-            case 26:
-                return I18N.getString(R.string.additive_action_description);
-            case 27:
-                return I18N.getString(R.string.multiple_action_description);
-            case 30:
-                return I18N.getString(R.string.destroy_action_description);
-            case 32:
-                return I18N.getString(R.string.enchant_life_steal_action_description);
-            case 33:
-                return I18N.getString(R.string.enchant_strike_back_action_description);
-            case 34:
-                return I18N.getString(R.string.accumulative_action_description);
-            case 35:
-                return I18N.getString(R.string.seal_action_description);
-            case 36:
-                return I18N.getString(R.string.attack_field_action_description);
-            case 37:
-                return I18N.getString(R.string.heal_field_action_description);
-            case 38:
-                return I18N.getString(R.string.change_parameter_field_action_description);
-            case 39:
-                return I18N.getString(R.string.abnormal_state_field_action_description);
-            case 42:
-                return I18N.getString(R.string.loop_trigger_action_description);
-            case 44:
-                return I18N.getString(R.string.wave_start_idle_action_description);
-            case 45:
-                return I18N.getString(R.string.skill_exec_count_action_description);
-            case 46:
-                return I18N.getString(R.string.ratio_damage_action_description);
-            case 47:
-                return I18N.getString(R.string.upper_limit_attack_action_description);
-            case 49:
-                return I18N.getString(R.string.dispel_action_description);
-            case 50:
-                return I18N.getString(R.string.channel_action_description);
-            case 52:
-                return I18N.getString(R.string.change_body_width_action_description);
-            case 53:
-                return I18N.getString(R.string.if_exists_field_action_description);
-            case 54:
-                return I18N.getString(R.string.stealth_action_description);
-            case 55:
-                return I18N.getString(R.string.move_part_action_description);
-            case 56:
-                return I18N.getString(R.string.count_blind_action_description);
-            case 57:
-                return I18N.getString(R.string.count_down_action_description);
-            case 58:
-                return I18N.getString(R.string.stop_field_action_description);
-            case 59:
-                return I18N.getString(R.string.inhibit_heal_action_description);
-            case 60:
-                return I18N.getString(R.string.attack_seal_action_description);
-            case 61:
-                return I18N.getString(R.string.fear_action_description);
-            case 62:
-                return I18N.getString(R.string.awe_action_description);
-            case 63:
-                return I18N.getString(R.string.loop_motion_repeat_action_description);
-            case 69:
-                return I18N.getString(R.string.toad_action_description);
-            case 71:
-                return I18N.getString(R.string.knight_guard_action_description);
-            case 72:
-                return I18N.getString(R.string.damage_cut_action_description);
-            case 73:
-                return I18N.getString(R.string.log_barrier_action_description);
-            case 74:
-                return I18N.getString(R.string.divide_action_description);
-            case 75:
-                return I18N.getString(R.string.action_by_hit_action_description);
-            case 76:
-                return I18N.getString(R.string.heal_down_action_description);
-            case 77:
-                return I18N.getString(R.string.passive_seal_action_description);
-            case 78:
-                return I18N.getString(R.string.passive_damage_up_action_description);
-            case 79:
-                return I18N.getString(R.string.damage_by_behaviour_action_description);
-            case 83:
-                return I18N.getString(R.string.change_speed_overlap_description);
-            case 90:
-                return I18N.getString(R.string.passive_action_description);
-            case 92:
-                return I18N.getString(R.string.change_energy_recovery_ratio_by_damage_action_description);
-            case 93:
-                return I18N.getString(R.string.ignore_decoy_action_description);
-            case 94:
-                return I18N.getString(R.string.effect_action_description);
-            case 95:
-                return I18N.getString(R.string.spy_action_description);
-            case 96:
-                return I18N.getString(R.string.change_energy_field_action_description);
-            case 97:
-                return I18N.getString(R.string.change_energy_by_damage_action_description);
-            case 98:
-                return I18N.getString(R.string.energy_damage_reduce_action_description);
-            case 99:
-                return I18N.getString(R.string.change_speed_overwrite_field_action_description);
-            case 100:
-                return I18N.getString(R.string.unable_state_guard_action_description);
-            default:
-                return I18N.getString(R.string.unknown_action_description);
-        }
+class DoubleValue(
+    @JvmField var value: Double,
+    @JvmField var index: eActionValue
+) {
+    @JvmField var description: String = index.description()
+
+    fun valueString(): String {
+        return value.toString()
     }
 
-    public ActionParameter init(boolean isEnemySkill, int actionId, int dependActionId, int classId, int actionType, int actionDetail1, int actionDetail2, int actionDetail3, double actionValue1, double actionValue2, double actionValue3, double actionValue4, double actionValue5, double actionValue6, double actionValue7, int targetAssignment, int targetArea, int targetRange, int targetType, int targetNumber, int targetCount, Skill.Action dependAction, @Nullable List<Skill.Action> childrenAction) {
-        this.isEnemySkill = isEnemySkill;
-        this.actionId = actionId;
-        this.dependActionId = dependActionId;
-        this.classId = classId;
-        this.rawActionType = actionType;
-        this.actionType = ActionType.parse(actionType);
-        this.actionDetail1 = actionDetail1;
-        this.actionDetail2 = actionDetail2;
-        this.actionDetail3 = actionDetail3;
-        if (actionDetail1 != 0)
-            actionDetails.add(actionDetail1);
-        if (actionDetail2 != 0)
-            actionDetails.add(actionDetail2);
-        if (actionDetail3 != 0)
-            actionDetails.add(actionDetail3);
-        this.actionValue1 = new DoubleValue(actionValue1, eActionValue.VALUE1);
-        this.actionValue2 = new DoubleValue(actionValue2, eActionValue.VALUE2);
-        this.actionValue3 = new DoubleValue(actionValue3, eActionValue.VALUE3);
-        this.actionValue4 = new DoubleValue(actionValue4, eActionValue.VALUE4);
-        this.actionValue5 = new DoubleValue(actionValue5, eActionValue.VALUE5);
-        this.actionValue6 = new DoubleValue(actionValue6, eActionValue.VALUE6);
-        this.actionValue7 = new DoubleValue(actionValue7, eActionValue.VALUE7);
-        if (actionValue1 != 0)
-            rawActionValues.add(actionValue1);
-        if (actionValue2 != 0)
-            rawActionValues.add(actionValue2);
-        if (actionValue3 != 0)
-            rawActionValues.add(actionValue3);
-        if (actionValue4 != 0)
-            rawActionValues.add(actionValue4);
-        if (actionValue5 != 0)
-            rawActionValues.add(actionValue5);
-        if (actionValue6 != 0)
-            rawActionValues.add(actionValue6);
-        if (actionValue7 != 0)
-            rawActionValues.add(actionValue7);
+    fun multiply(m: Double): DoubleValue {
+        value *= m
+        return this
+    }
+}
+
+open class ActionValue {
+    @JvmField var initial: String? = null
+    @JvmField var perLevel: String? = null
+    @JvmField var key: PropertyKey? = null
+    @JvmField var initialValue: DoubleValue? = null
+    @JvmField var perLevelValue: DoubleValue? = null
+
+    constructor(initial: DoubleValue, perLevel: DoubleValue, key: PropertyKey?) {
+        this.initialValue = initial
+        this.perLevelValue = perLevel
+        this.initial = initial.valueString()
+        this.perLevel = perLevel.valueString()
+        this.key = key
+    }
+
+    constructor(
+        initial: Double,
+        perLevel: Double,
+        vInitial: eActionValue,
+        vPerLevel: eActionValue,
+        key: PropertyKey?
+    ) {
+        this.initialValue = DoubleValue(initial, vInitial)
+        this.perLevelValue = DoubleValue(perLevel, vPerLevel)
+        this.initial = initial.toString()
+        this.perLevel = perLevel.toString()
+        this.key = key
+    }
+}
+
+open class ActionParameter {
+    @JvmField var isEnemySkill: Boolean = false
+    @JvmField var dependActionId: Int = 0
+    @JvmField var childrenAction: List<Skill.Action>? = null
+    @JvmField var enemyProperty: Property? = null
+    @JvmField var actionId: Int = 0
+    @JvmField var classId: Int = 0
+    @JvmField var rawActionType: Int = 0
+    @JvmField var actionDetail1: Int = 0
+    @JvmField var actionDetail2: Int = 0
+    @JvmField var actionDetail3: Int = 0
+    @JvmField var actionDetails: ArrayList<Int> = ArrayList()
+    @JvmField var actionValue1: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
+    @JvmField var actionValue2: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
+    @JvmField var actionValue3: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
+    @JvmField var actionValue4: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
+    @JvmField var actionValue5: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
+    @JvmField var actionValue6: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
+    @JvmField var actionValue7: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
+    @JvmField var rawActionValues: ArrayList<Double> = ArrayList()
+    @JvmField var actionType: ActionType = ActionType.unknown
+    @JvmField var targetParameter: TargetParameter = TargetParameter(0, 0, 0, 0, 0, 0, null)
+
+    @JvmField
+    protected var actionValues: MutableList<ActionValue> = ArrayList()
+
+    fun getActionValues(): MutableList<ActionValue> {
+        return actionValues
+    }
+
+    fun setActionValues(actionValues: MutableList<ActionValue>) {
+        this.actionValues = actionValues
+    }
+
+    fun init(
+        isEnemySkill: Boolean,
+        actionId: Int,
+        dependActionId: Int,
+        classId: Int,
+        actionType: Int,
+        actionDetail1: Int,
+        actionDetail2: Int,
+        actionDetail3: Int,
+        actionValue1: Double,
+        actionValue2: Double,
+        actionValue3: Double,
+        actionValue4: Double,
+        actionValue5: Double,
+        actionValue6: Double,
+        actionValue7: Double,
+        targetAssignment: Int,
+        targetArea: Int,
+        targetRange: Int,
+        targetType: Int,
+        targetNumber: Int,
+        targetCount: Int,
+        dependAction: Skill.Action?,
+        childrenAction: List<Skill.Action>?
+    ): ActionParameter {
+        this.isEnemySkill = isEnemySkill
+        this.actionId = actionId
+        this.dependActionId = dependActionId
+        this.classId = classId
+        this.rawActionType = actionType
+        this.actionType = ActionType.parse(actionType)
+        this.actionDetail1 = actionDetail1
+        this.actionDetail2 = actionDetail2
+        this.actionDetail3 = actionDetail3
+        if (actionDetail1 != 0) actionDetails.add(actionDetail1)
+        if (actionDetail2 != 0) actionDetails.add(actionDetail2)
+        if (actionDetail3 != 0) actionDetails.add(actionDetail3)
+        this.actionValue1 = DoubleValue(actionValue1, eActionValue.VALUE1)
+        this.actionValue2 = DoubleValue(actionValue2, eActionValue.VALUE2)
+        this.actionValue3 = DoubleValue(actionValue3, eActionValue.VALUE3)
+        this.actionValue4 = DoubleValue(actionValue4, eActionValue.VALUE4)
+        this.actionValue5 = DoubleValue(actionValue5, eActionValue.VALUE5)
+        this.actionValue6 = DoubleValue(actionValue6, eActionValue.VALUE6)
+        this.actionValue7 = DoubleValue(actionValue7, eActionValue.VALUE7)
+        if (actionValue1 != 0.0) rawActionValues.add(actionValue1)
+        if (actionValue2 != 0.0) rawActionValues.add(actionValue2)
+        if (actionValue3 != 0.0) rawActionValues.add(actionValue3)
+        if (actionValue4 != 0.0) rawActionValues.add(actionValue4)
+        if (actionValue5 != 0.0) rawActionValues.add(actionValue5)
+        if (actionValue6 != 0.0) rawActionValues.add(actionValue6)
+        if (actionValue7 != 0.0) rawActionValues.add(actionValue7)
         if (childrenAction != null) {
-            this.childrenAction = childrenAction;
+            this.childrenAction = childrenAction
         }
-        targetParameter = new TargetParameter(targetAssignment, targetNumber, targetType, targetRange, targetArea, targetCount, dependAction);
-        childInit();
-        return this;
+        targetParameter = TargetParameter(
+            targetAssignment,
+            targetNumber,
+            targetType,
+            targetRange,
+            targetArea,
+            targetCount,
+            dependAction
+        )
+        childInit()
+        return this
     }
 
-    protected void childInit() {
+    protected open fun childInit() {}
+
+    private fun bracesIfNeeded(content: String): String {
+        return if (content.contains("+")) String.format("(%s)", content) else content
     }
 
-    private String bracesIfNeeded(String content) {
-        if (content.contains("+"))
-            return String.format("(%s)", content);
-        else
-            return content;
+    open fun localizedDetail(level: Int, property: Property?, enemyProperty: Property?): String {
+        this.enemyProperty = enemyProperty
+        return localizedDetail(level, property)
     }
 
-    public String localizedDetail(int level, Property property, Property enemyProperty) {
-        this.enemyProperty = enemyProperty;
-        return localizedDetail(level, property);
-    }
-
-    public String localizedDetail(int level, Property property) {
+    open fun localizedDetail(level: Int, property: Property?): String {
         if (rawActionType == 0) {
-            return I18N.getString(R.string.no_effect);
+            return I18N.getString(R.string.no_effect)
         }
-        return I18N.getString(R.string.Unknown_effect_d1_to_s2_with_details_s3_values_s4,
-                rawActionType,
-                targetParameter.buildTargetClause(),
-                actionDetails.toString(),
-                rawActionValues.toString());
+        return I18N.getString(
+            R.string.Unknown_effect_d1_to_s2_with_details_s3_values_s4,
+            rawActionType,
+            targetParameter.buildTargetClause(),
+            actionDetails.toString(),
+            rawActionValues.toString()
+        )
     }
 
-    public String buildExpression(int level, Property property) {
-        return buildExpression(level, actionValues, null, property, false, false, false, ClassModifier.unknown, false);
+    fun buildExpression(level: Int, property: Property?): String {
+        return buildExpression(level, actionValues, null, property, false, false, false, ClassModifier.unknown, false)
     }
 
-    public String buildExpression(int level, RoundingMode roundingMode, Property property) {
-        return buildExpression(level, actionValues, roundingMode, property, false, false, false, ClassModifier.unknown, false);
+    fun buildExpression(level: Int, roundingMode: RoundingMode?, property: Property?): String {
+        return buildExpression(level, actionValues, roundingMode, property, false, false, false, ClassModifier.unknown, false)
     }
 
-    public String buildExpression(int level, List<ActionValue> actionValues, RoundingMode roundingMode, Property property) {
-        return buildExpression(level, actionValues, roundingMode, property, false, false, false, ClassModifier.unknown, false);
+    fun buildExpression(level: Int, actionValues: List<ActionValue>?, roundingMode: RoundingMode?, property: Property?): String {
+        return buildExpression(level, actionValues, roundingMode, property, false, false, false, ClassModifier.unknown, false)
     }
 
     @SuppressLint("DefaultLocale")
-    public String buildExpression(int level,
-                                  List<ActionValue> actionValues,
-                                  RoundingMode roundingMode,
-                                  Property property,
-                                  boolean isHealing,
-                                  boolean isSelfTPRestoring,
-                                  boolean isDamageAction,
-                                  ClassModifier damageClass,
-                                  boolean hasBracesIfNeeded) {
-        if (actionValues == null)
-            actionValues = this.actionValues;
-        if (roundingMode == null)
-            roundingMode = RoundingMode.DOWN;
-        if (property == null)
-            property = new Property();
+    fun buildExpression(
+        level: Int,
+        actionValuesParam: List<ActionValue>?,
+        roundingModeParam: RoundingMode?,
+        propertyParam: Property?,
+        isHealing: Boolean,
+        isSelfTPRestoring: Boolean,
+        isDamageAction: Boolean,
+        damageClass: ClassModifier,
+        hasBracesIfNeeded: Boolean
+    ): String {
+        val actionValues = actionValuesParam ?: this.actionValues
+        val roundingMode = roundingModeParam ?: RoundingMode.DOWN
+        val property = propertyParam ?: Property()
 
-        String equation = "";
-        if (UserSettings.get().getExpression() == UserSettings.EXPRESSION_EXPRESSION) { // && !isEnemySkill
-            StringBuilder expression = new StringBuilder();
-            for (ActionValue value : actionValues) {
-                StringBuilder part = new StringBuilder();
+        var equation = ""
+        if (UserSettings.get().getExpression() == UserSettings.EXPRESSION_EXPRESSION) {
+            val expression = StringBuilder()
+            for (value in actionValues) {
+                val part = StringBuilder()
                 if (value.initial != null && value.perLevel != null) {
-                    double initialValue = Double.parseDouble(value.initial);
-                    double perLevelValue = Double.parseDouble(value.perLevel);
-                    if (initialValue == 0 && perLevelValue == 0) {
-                        continue;
-                    } else if (initialValue == 0) {
-                        part.append(String.format("%s * %s (%d)", perLevelValue, I18N.getString(R.string.SLv), level));
-                    } else if (perLevelValue == 0) {
-                        if (actionValues.size() == 1) {
-                            part.append(" ");
+                    val initialValue = value.initial!!.toDouble()
+                    val perLevelValue = value.perLevel!!.toDouble()
+                    if (initialValue == 0.0 && perLevelValue == 0.0) {
+                        continue
+                    } else if (initialValue == 0.0) {
+                        part.append(String.format("%s * %s (%d)", perLevelValue, I18N.getString(R.string.SLv), level))
+                    } else if (perLevelValue == 0.0) {
+                        if (actionValues.size == 1) {
+                            part.append(" ")
                         } else if (value.key == null && roundingMode != RoundingMode.UNNECESSARY) {
-                            BigDecimal bigDecimal = new BigDecimal(initialValue);
-                            part.append(bigDecimal.setScale(0, roundingMode).intValue());
+                            val bigDecimal = BigDecimal(initialValue)
+                            part.append(bigDecimal.setScale(0, roundingMode).toInt())
                         } else {
-                            part.append(initialValue);
+                            part.append(initialValue)
                         }
                     } else {
-                        part.append(String.format("%s + %s * %s (%d)", initialValue, perLevelValue, I18N.getString(R.string.SLv), level));
+                        part.append(String.format("%s + %s * %s (%d)", initialValue, perLevelValue, I18N.getString(R.string.SLv), level))
                     }
                     if (value.key != null) {
-                        if (initialValue == 0 && perLevelValue == 0) {
-                            continue;
-                        } else if (initialValue == 0 || perLevelValue == 0) {
-                            part.append(String.format(" * %s (%d)", value.key.description(), (int) property.getItem(value.key)));
+                        if (initialValue == 0.0 && perLevelValue == 0.0) {
+                            continue
+                        } else if (initialValue == 0.0 || perLevelValue == 0.0) {
+                            part.append(String.format(" * %s (%d)", value.key!!.description(), property.getItem(value.key).toInt()))
                         } else {
-                            //part.setLength(0);
-                            part.insert(0, "(");
-                            part.append(String.format(") * %s (%d)", value.key.description(), (int) property.getItem(value.key)));
+                            part.insert(0, "(")
+                            part.append(String.format(") * %s (%d)", value.key!!.description(), property.getItem(value.key).toInt()))
                         }
                     }
                 }
-                if (part.length() != 0) {
-                    expression.append(part).append(" + ");
+                if (part.isNotEmpty()) {
+                    expression.append(part).append(" + ")
                 }
             }
-            if (expression.length() == 0) {
-                equation = "0";
+            if (expression.isEmpty()) {
+                equation = "0"
             } else {
-                expression.delete(expression.lastIndexOf(" +"), expression.length());
-                equation = (hasBracesIfNeeded ? bracesIfNeeded(expression.toString()) : expression.toString());
-                /*
-                if (enemyProperty != null && (isDamageAction || isHealing || isSelfTPRestoring)) {
-                    int ratio = 0;
-                    String ratioClass = "";
-                    if (isDamageAction) {
-                        ratioClass = "defRatio";
-                        if (damageClass == ClassModifier.physical || damageClass == ClassModifier.inevitablePhysical) {
-                            ratio = enemyProperty.getDef();
-                        } else if (damageClass == ClassModifier.magical) {
-                            ratio = enemyProperty.getAtk();
-                        } else {
-                            ratio = enemyProperty.getDef(); // TODO
-                        }
-                    } else if (isHealing) {
-                        ratioClass = "healRatio";
-                        ratio = property.getHpRecoveryRate();
-                    } else {
-                        ratioClass = "tpRatio";
-                        ratio = property.getEnergyRecoveryRate();
-                    }
-                    equation += String.format(" * %s (%d)", ratioClass, ratio);
-                }*/
-                if (!(actionValues.size() == 1 && Double.parseDouble(actionValues.get(0).perLevel) == 0.0))
-                    equation += " = ";
-                else
-                    equation = "";
+                expression.delete(expression.lastIndexOf(" +"), expression.length)
+                equation = if (hasBracesIfNeeded) bracesIfNeeded(expression.toString()) else expression.toString()
+                if (!(actionValues.size == 1 && actionValues[0].perLevel!!.toDouble() == 0.0)) {
+                    equation += " = "
+                } else {
+                    equation = ""
+                }
             }
         } else if (UserSettings.get().getExpression() == UserSettings.EXPRESSION_ORIGINAL) {
-            StringBuilder expression = new StringBuilder();
-            for (ActionValue value : actionValues) {
-                StringBuilder part = new StringBuilder();
+            val expression = StringBuilder()
+            for (value in actionValues) {
+                val part = StringBuilder()
                 if (value.initial != null && value.perLevel != null) {
-                    double initialValue = Double.parseDouble(value.initial);
-                    double perLevelValue = Double.parseDouble(value.perLevel);
-                    if (initialValue == 0 && perLevelValue == 0) {
-                        continue;
-                    } else if (initialValue == 0) {
-                        part.append(String.format("##%s##%s * %s (%d)", value.perLevelValue.description, perLevelValue, I18N.getString(R.string.SLv), level));
-                    } else if (perLevelValue == 0) {
-                        if (actionValues.size() == 1) {
-                            part.append(String.format("##%s##", value.initialValue.description));
+                    val initialValue = value.initial!!.toDouble()
+                    val perLevelValue = value.perLevel!!.toDouble()
+                    if (initialValue == 0.0 && perLevelValue == 0.0) {
+                        continue
+                    } else if (initialValue == 0.0) {
+                        part.append(String.format("##%s##%s * %s (%d)", value.perLevelValue!!.description, perLevelValue, I18N.getString(R.string.SLv), level))
+                    } else if (perLevelValue == 0.0) {
+                        if (actionValues.size == 1) {
+                            part.append(String.format("##%s##", value.initialValue!!.description))
                         } else if (value.key == null && roundingMode != RoundingMode.UNNECESSARY) {
-                            BigDecimal bigDecimal = new BigDecimal(initialValue);
-                            part.append(String.format("##%s##%s", value.initialValue.description, bigDecimal.setScale(0, roundingMode).intValue()));
+                            val bigDecimal = BigDecimal(initialValue)
+                            part.append(String.format("##%s##%s", value.initialValue!!.description, bigDecimal.setScale(0, roundingMode).toInt()))
                         } else {
-                            part.append(String.format("##%s##%s", value.initialValue.description, initialValue));
+                            part.append(String.format("##%s##%s", value.initialValue!!.description, initialValue))
                         }
                     } else {
-                        part.append(String.format("##%s##%s + ##%s##%s * %s (%d)", value.initialValue.description, initialValue, value.perLevelValue.description, perLevelValue, I18N.getString(R.string.SLv), level));
+                        part.append(String.format("##%s##%s + ##%s##%s * %s (%d)", value.initialValue!!.description, initialValue, value.perLevelValue!!.description, perLevelValue, I18N.getString(R.string.SLv), level))
                     }
                     if (value.key != null) {
-                        if (initialValue == 0 && perLevelValue == 0) {
-                            continue;
-                        } else if (initialValue == 0 || perLevelValue == 0) {
-                            part.append(String.format(" * %s (%d)", value.key.description(), (int) property.getItem(value.key)));
+                        if (initialValue == 0.0 && perLevelValue == 0.0) {
+                            continue
+                        } else if (initialValue == 0.0 || perLevelValue == 0.0) {
+                            part.append(String.format(" * %s (%d)", value.key!!.description(), property.getItem(value.key).toInt()))
                         } else {
-                            //part.setLength(0);
-                            part.insert(0, "(");
-                            part.append(String.format(") * %s (%d)", value.key.description(), (int) property.getItem(value.key)));
+                            part.insert(0, "(")
+                            part.append(String.format(") * %s (%d)", value.key!!.description(), property.getItem(value.key).toInt()))
                         }
                     }
                 }
-                if (part.length() != 0) {
-                    expression.append(part).append(" + ");
+                if (part.isNotEmpty()) {
+                    expression.append(part).append(" + ")
                 }
             }
-            if (expression.length() == 0) {
-                equation = "0";
+            if (expression.isEmpty()) {
+                equation = "0"
             } else {
-                expression.delete(expression.lastIndexOf(" +"), expression.length());
-                equation = (hasBracesIfNeeded ? bracesIfNeeded(expression.toString()) : expression.toString());
-                /*
-                if (enemyProperty != null && (isDamageAction || isHealing || isSelfTPRestoring)) {
-                    int ratio = 0;
-                    String ratioClass = "";
-                    if (isDamageAction) {
-                        ratioClass = "defRatio"; // TODO: strings
-                        if (damageClass == ClassModifier.physical || damageClass == ClassModifier.inevitablePhysical) {
-                            ratio = enemyProperty.getDef();
-                        } else if (damageClass == ClassModifier.magical) {
-                            ratio = enemyProperty.getMagicDef();
-                        } else {
-                            ratio = enemyProperty.getDef(); // TODO
-                        }
-                    } else if (isHealing) {
-                        ratioClass = "healRatio";
-                        ratio = property.getHpRecoveryRate();
-                    } else {
-                        ratioClass = "tpRatio";
-                        ratio = property.getEnergyRecoveryRate();
-                    }
-                    equation += String.format(" * %s (%d)", ratioClass, ratio);
-                }*/
-                if (!(actionValues.size() == 1 && Double.parseDouble(actionValues.get(0).perLevel) == 0.0))
-                    equation += " = ";
+                expression.delete(expression.lastIndexOf(" +"), expression.length)
+                equation = if (hasBracesIfNeeded) bracesIfNeeded(expression.toString()) else expression.toString()
+                if (!(actionValues.size == 1 && actionValues[0].perLevel!!.toDouble() == 0.0)) {
+                    equation += " = "
+                }
             }
         }
-        BigDecimal fixedValue = new BigDecimal("0.0");
-        for (ActionValue value : actionValues) {
-            BigDecimal part = new BigDecimal("0.0");
+        var fixedValue = BigDecimal("0.0")
+        for (value in actionValues) {
+            var part = BigDecimal("0.0")
             if (value.initial != null && value.perLevel != null) {
-                BigDecimal initialValue = new BigDecimal(value.initial);
-                BigDecimal perLevelValue = new BigDecimal(value.perLevel);
-                part = initialValue.add(perLevelValue.multiply(new BigDecimal(level)));
+                val initialValue = BigDecimal(value.initial)
+                val perLevelValue = BigDecimal(value.perLevel)
+                part = initialValue.add(perLevelValue.multiply(BigDecimal(level)))
             }
             if (value.key != null) {
-                part = part.multiply(BigDecimal.valueOf(property.getItem(value.key)));
+                part = part.multiply(BigDecimal.valueOf(property.getItem(value.key)))
             }
-            fixedValue = fixedValue.add(part);
+            fixedValue = fixedValue.add(part)
         }
 
-        if (roundingMode == RoundingMode.UNNECESSARY)
-            return equation + fixedValue.stripTrailingZeros().toPlainString();
+        if (roundingMode == RoundingMode.UNNECESSARY) {
+            return equation + fixedValue.stripTrailingZeros().toPlainString()
+        }
 
-        BigDecimal bigDecimal = fixedValue;
+        val bigDecimal = fixedValue
+        val calculatedValue = ""
 
-        // TODO: do this first or not?
-        String calculatedValue = "";
-        /*
-        if (enemyProperty != null && (isDamageAction || isHealing || isSelfTPRestoring)) {
-            double value = fixedValue;
-            double ratio = 0;
-            if (isDamageAction) {
-                if (damageClass == ClassModifier.physical || damageClass == ClassModifier.inevitablePhysical) {
-                    ratio = CalcUtils.Companion.getDefRatio(enemyProperty.getDef());
-                } else if (damageClass == ClassModifier.magical) {
-                    ratio = CalcUtils.Companion.getDefRatio(enemyProperty.getMagicDef());
-                } else if (damageClass == ClassModifier.unknown) {
-                    ratio = CalcUtils.Companion.getDefRatio(enemyProperty.getDef());
-                }
-            }
-            else if(isHealing){
-                ratio = (property.hpRecoveryRate / 100 + 1);
-            }
-            else {
-                ratio= (property.energyRecoveryRate / 100 + 1);
-            }
-            value *= ratio;
-            BigDecimal valueBD = new BigDecimal(value);
-            BigDecimal ratioBD = new BigDecimal(ratio);
-
-            calculatedValue = String.format(" * %s = %s",
-                    ratioBD.setScale(0, roundingMode).intValue(), // TODO: rounding mode
-                    valueBD.setScale(0, roundingMode).intValue());
-        }*/
-
-        return equation + bigDecimal.setScale(0, roundingMode).intValue() + calculatedValue;
+        return equation + bigDecimal.setScale(0, roundingMode).toInt() + calculatedValue
     }
 
-    protected List<ActionValue> getActionValues() {
-        return actionValues;
-    }
-
-    protected void setActionValues(List<ActionValue> actionValues) {
-        this.actionValues = actionValues;
-    }
-
-    public enum eActionValue {
-        VALUE1,
-        VALUE2,
-        VALUE3,
-        VALUE4,
-        VALUE5,
-        VALUE6,
-        VALUE7,
-        VALUE_NULL;
-
-        public String description() {
-            switch (this) {
-                case VALUE1:
-                    return I18N.getString(R.string.value1);
-                case VALUE2:
-                    return I18N.getString(R.string.value2);
-                case VALUE3:
-                    return I18N.getString(R.string.value3);
-                case VALUE4:
-                    return I18N.getString(R.string.value4);
-                case VALUE5:
-                    return I18N.getString(R.string.value5);
-                case VALUE6:
-                    return I18N.getString(R.string.value6);
-                case VALUE7:
-                    return I18N.getString(R.string.value7);
-                default:
-                    return "NULL";
+    companion object {
+        @JvmStatic
+        fun type(rawType: Int): ActionParameter {
+            return when (rawType) {
+                1 -> DamageAction()
+                2 -> MoveAction()
+                3 -> KnockAction()
+                4 -> HealAction()
+                5 -> CureAction()
+                6 -> BarrierAction()
+                7 -> ReflexiveAction()
+                8, 9, 12, 13 -> AilmentAction()
+                10 -> AuraAction()
+                11 -> CharmAction()
+                14 -> ModeChangeAction()
+                15 -> SummonAction()
+                16 -> ChangeEnergyAction()
+                17 -> TriggerAction()
+                18 -> DamageChargeAction()
+                19 -> ChargeAction()
+                20 -> DecoyAction()
+                21 -> NoDamageAction()
+                22 -> ChangePatternAction()
+                23 -> IfForChildrenAction()
+                24 -> RevivalAction()
+                25 -> ContinuousAttackAction()
+                26 -> AdditiveAction()
+                27 -> MultipleAction()
+                28 -> IfForAllAction()
+                29 -> SearchAreaChangeAction()
+                30 -> DestroyAction()
+                31 -> ContinuousAttackNearbyAction()
+                32 -> EnchantLifeStealAction()
+                33 -> EnchantStrikeBackAction()
+                34 -> AccumulativeDamageAction()
+                35 -> SealAction()
+                36 -> AttackFieldAction()
+                37 -> HealFieldAction()
+                38 -> ChangeParameterFieldAction()
+                39 -> AbnormalStateFieldAction()
+                40 -> ChangeSpeedFieldAction()
+                41 -> UBChangeTimeAction()
+                42 -> LoopTriggerAction()
+                43 -> IfHasTargetAction()
+                44 -> WaveStartIdleAction()
+                45 -> SkillExecCountAction()
+                46 -> RatioDamageAction()
+                47 -> UpperLimitAttackAction()
+                48 -> RegenerationAction()
+                49 -> DispelAction()
+                50 -> ChannelAction()
+                51 -> DivisionAction()
+                52 -> ChangeBodyWidthAction()
+                53 -> IFExistsFieldForAllAction()
+                54 -> StealthAction()
+                55 -> MovePartsAction()
+                56 -> CountBlindAction()
+                57 -> CountDownAction()
+                58 -> StopFieldAction()
+                59 -> InhibitHealAction()
+                60 -> AttackSealAction()
+                61 -> FearAction()
+                62 -> AweAction()
+                63 -> LoopMotionRepeatAction()
+                69 -> ToadAction()
+                70 -> HpChangeAction()
+                71 -> KnightGuardAction()
+                72 -> DamageCutAction()
+                73 -> LogBarrierAction()
+                74 -> DivideAction()
+                75 -> ActionByHitCountAction()
+                76 -> HealDownAction()
+                77 -> PassiveSealAction()
+                78 -> PassiveDamageUpAction()
+                79 -> DamageByBehaviourAction()
+                81 -> NoTargetAction()
+                83 -> ChangeSpeedOverlapAction()
+                90 -> PassiveAction()
+                91 -> PassiveInermittentAction()
+                92 -> ChangeEnergyRecoveryRatioByDamageAction()
+                93 -> IgnoreDecoyAction()
+                94 -> EffectAction()
+                95 -> SpyAction()
+                96 -> ChangeEnergyFieldAction()
+                97 -> ChangeEnergyByDamageAction()
+                98 -> EnergyDamageReduceAction()
+                99 -> ChangeSpeedOverwriteFieldAction()
+                100 -> UnableStateGuardAction()
+                101 -> SealV2Action()
+                102 -> AccumulativeDamageV2Action()
+                103 -> CopyAtkAction()
+                105 -> EnvironmentAction()
+                106 -> GuardAction()
+                107 -> SumCriticalAction()
+                110 -> DotUpAction()
+                111 -> TriggerV2Action()
+                114 -> SealCountAction()
+                115 -> AuraV2Action()
+                116 -> PersistentAction()
+                121 -> MagicChangeAction()
+                123 -> MagicChangeReduceDamageAction()
+                124 -> TransferDamageAction()
+                125 -> CannotSelectedAction()
+                128 -> BuffDotAction()
+                129 -> DamageToDotAction()
+                130 -> ChangeDefMaxAction()
+                132 -> DamageChangeAction()
+                133 -> SealConsumeAction()
+                901 -> ExEquipAction()
+                902 -> ExEquipHalfAction()
+                else -> ActionParameter()
             }
         }
-    }
 
-    public static class DoubleValue {
-        public double value;
-        public String description;
-        public eActionValue index;
-
-        public DoubleValue(double value, eActionValue index) {
-            this.value = value;
-            this.index = index;
-            this.description = index.description();
-        }
-
-        public String valueString() {
-            return String.valueOf(value);
-        }
-
-        public DoubleValue multiply(double m) {
-            this.value = this.value * m;
-            return this;
-        }
-    }
-
-    protected static class ActionValue {
-        protected String initial;
-        protected String perLevel;
-        protected PropertyKey key;
-        protected DoubleValue initialValue;
-        protected DoubleValue perLevelValue;
-
-        protected ActionValue(DoubleValue initial, DoubleValue perLevel, PropertyKey key) {
-            this.initialValue = initial;
-            this.perLevelValue = perLevel;
-            this.initial = initial.valueString();
-            this.perLevel = perLevel.valueString();
-            this.key = key;
-        }
-
-        protected ActionValue(double initial, double perLevel, eActionValue vInitial, eActionValue vPerLevel, PropertyKey key) {
-            this.initialValue = new DoubleValue(initial, vInitial);
-            this.perLevelValue = new DoubleValue(perLevel, vPerLevel);
-            this.initial = String.valueOf(initial);
-            this.perLevel = String.valueOf(perLevel);
-            this.key = key;
+        @JvmStatic
+        fun description(type: Int): String {
+            return when (type) {
+                1 -> I18N.getString(R.string.damage_action_description)
+                2 -> I18N.getString(R.string.move_action_description)
+                3 -> I18N.getString(R.string.knock_action_description)
+                4, 5, 48 -> I18N.getString(R.string.heal_action_description)
+                6 -> I18N.getString(R.string.barrier_action_description)
+                7 -> I18N.getString(R.string.reflexive_action_description)
+                8 -> I18N.getString(R.string.ailment_action_description)
+                9 -> I18N.getString(R.string.dot_action_description)
+                10 -> I18N.getString(R.string.aura_action_description)
+                11 -> I18N.getString(R.string.charm_action_description)
+                12 -> I18N.getString(R.string.blind_action_description)
+                13 -> I18N.getString(R.string.silence_action_description)
+                14 -> I18N.getString(R.string.change_mode_action_description)
+                15 -> I18N.getString(R.string.summon_action_description)
+                16 -> I18N.getString(R.string.change_energy_action_description)
+                17 -> I18N.getString(R.string.trigger_action_description)
+                18, 19 -> I18N.getString(R.string.damage_charge_action_description)
+                20 -> I18N.getString(R.string.decoy_action_description)
+                21 -> I18N.getString(R.string.no_damage_action_description)
+                22 -> I18N.getString(R.string.change_pattern_action_description)
+                23, 28 -> I18N.getString(R.string.if_action_description)
+                24 -> I18N.getString(R.string.revival_action_description)
+                26 -> I18N.getString(R.string.additive_action_description)
+                27 -> I18N.getString(R.string.multiple_action_description)
+                30 -> I18N.getString(R.string.destroy_action_description)
+                32 -> I18N.getString(R.string.enchant_life_steal_action_description)
+                33 -> I18N.getString(R.string.enchant_strike_back_action_description)
+                34 -> I18N.getString(R.string.accumulative_action_description)
+                35 -> I18N.getString(R.string.seal_action_description)
+                36 -> I18N.getString(R.string.attack_field_action_description)
+                37 -> I18N.getString(R.string.heal_field_action_description)
+                38 -> I18N.getString(R.string.change_parameter_field_action_description)
+                39 -> I18N.getString(R.string.abnormal_state_field_action_description)
+                42 -> I18N.getString(R.string.loop_trigger_action_description)
+                44 -> I18N.getString(R.string.wave_start_idle_action_description)
+                45 -> I18N.getString(R.string.skill_exec_count_action_description)
+                46 -> I18N.getString(R.string.ratio_damage_action_description)
+                47 -> I18N.getString(R.string.upper_limit_attack_action_description)
+                49 -> I18N.getString(R.string.dispel_action_description)
+                50 -> I18N.getString(R.string.channel_action_description)
+                52 -> I18N.getString(R.string.change_body_width_action_description)
+                53 -> I18N.getString(R.string.if_exists_field_action_description)
+                54 -> I18N.getString(R.string.stealth_action_description)
+                55 -> I18N.getString(R.string.move_part_action_description)
+                56 -> I18N.getString(R.string.count_blind_action_description)
+                57 -> I18N.getString(R.string.count_down_action_description)
+                58 -> I18N.getString(R.string.stop_field_action_description)
+                59 -> I18N.getString(R.string.inhibit_heal_action_description)
+                60 -> I18N.getString(R.string.attack_seal_action_description)
+                61 -> I18N.getString(R.string.fear_action_description)
+                62 -> I18N.getString(R.string.awe_action_description)
+                63 -> I18N.getString(R.string.loop_motion_repeat_action_description)
+                69 -> I18N.getString(R.string.toad_action_description)
+                70 -> I18N.getString(R.string.heal_action_description)
+                71 -> I18N.getString(R.string.knight_guard_action_description)
+                72 -> I18N.getString(R.string.damage_cut_action_description)
+                73 -> I18N.getString(R.string.log_barrier_action_description)
+                74 -> I18N.getString(R.string.divide_action_description)
+                75 -> I18N.getString(R.string.action_by_hit_action_description)
+                76 -> I18N.getString(R.string.heal_down_action_description)
+                77 -> I18N.getString(R.string.passive_seal_action_description)
+                78 -> I18N.getString(R.string.passive_damage_up_action_description)
+                79 -> I18N.getString(R.string.damage_by_behaviour_action_description)
+                81 -> I18N.getString(R.string.no_target)
+                83 -> I18N.getString(R.string.change_speed_overlap_description)
+                90 -> I18N.getString(R.string.passive_action_description)
+                92 -> I18N.getString(R.string.change_energy_recovery_ratio_by_damage_action_description)
+                93 -> I18N.getString(R.string.ignore_decoy_action_description)
+                94 -> I18N.getString(R.string.effect_action_description)
+                95 -> I18N.getString(R.string.spy_action_description)
+                96 -> I18N.getString(R.string.change_energy_field_action_description)
+                97 -> I18N.getString(R.string.change_energy_by_damage_action_description)
+                98 -> I18N.getString(R.string.energy_damage_reduce_action_description)
+                99 -> I18N.getString(R.string.change_speed_overwrite_field_action_description)
+                100 -> I18N.getString(R.string.unable_state_guard_action_description)
+                101, 114, 133 -> I18N.getString(R.string.seal_action_description)
+                102 -> I18N.getString(R.string.accumulative_action_description)
+                103, 107 -> I18N.getString(R.string.additive_action_description)
+                105, 116, 130 -> I18N.getString(R.string.change_parameter_field_action_description)
+                106 -> I18N.getString(R.string.knight_guard_action_description)
+                110, 128, 129 -> I18N.getString(R.string.dot_action_description)
+                111 -> I18N.getString(R.string.trigger_action_description)
+                115 -> I18N.getString(R.string.aura_action_description)
+                121 -> I18N.getString(R.string.change_mode_action_description)
+                123 -> I18N.getString(R.string.damage_cut_action_description)
+                124 -> I18N.getString(R.string.barrier_action_description)
+                125 -> I18N.getString(R.string.stealth_action_description)
+                132 -> I18N.getString(R.string.damage_by_behaviour_action_description)
+                901, 902 -> I18N.getString(R.string.passive_action_description)
+                else -> I18N.getString(R.string.unknown_action_description)
+            }
         }
     }
 }

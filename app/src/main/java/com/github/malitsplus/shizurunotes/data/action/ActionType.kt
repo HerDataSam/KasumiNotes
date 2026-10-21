@@ -1,6 +1,6 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-public enum ActionType {
+enum class ActionType(val value: Int) {
     unknown(0),
     damage(1),
     move(2),
@@ -66,6 +66,7 @@ public enum ActionType {
     awe(62),
     loop(63),
     toad(69),
+    hpChange(70),
     knightGuard(71),
     logBarrier(73),
     divide(74),
@@ -74,6 +75,7 @@ public enum ActionType {
     passiveSeal(77),
     passiveDamageUp(78),
     damageByBehaviourAction(79),
+    noTarget(81),
     changeSpeedOverlapAction(83),
     ex(90),
     exPlus(91),
@@ -85,23 +87,36 @@ public enum ActionType {
     changeEnergyByDamageAction(97),
     energyDamageReduceAction(98),
     changeSpeedOverwriteFieldAction(99),
-    unableStateGuardAction(100);
+    unableStateGuardAction(100),
 
-    private final int value;
+    // New action types ported from pcr-tool
+    sealV2(101),
+    accumulativeDamageV2(102),
+    copyAtk(103),
+    environment(105),
+    guardAction(106),
+    sumCritical(107),
+    dotUp(110),
+    triggerV2(111),
+    sealCount(114),
+    auraV2(115),
+    persistent(116),
+    magicChange(121),
+    magicChangeReduceDamage(123),
+    transferDamage(124),
+    cannotSelected(125),
+    buffDot(128),
+    damageToDot(129),
+    changeDefMax(130),
+    damageChange(132),
+    sealConsume(133),
+    exEquip(901),
+    exEquipHalf(902);
 
-    ActionType(int value) {
-        this.value = value;
-    }
-
-    public static ActionType parse(int value) {
-        for (ActionType item : ActionType.values()) {
-            if (item.getValue() == value)
-                return item;
+    companion object {
+        @JvmStatic
+        fun parse(value: Int): ActionType {
+            return entries.find { it.value == value } ?: unknown
         }
-        return unknown;
-    }
-
-    public int getValue() {
-        return value;
     }
 }

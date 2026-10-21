@@ -1,99 +1,74 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.utils.Utils;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import com.github.malitsplus.shizurunotes.utils.Utils
+import java.math.RoundingMode
+import java.util.ArrayList
 
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
+class AttackSealAction : ActionParameter() {
 
-public class AttackSealAction extends ActionParameter {
-
-    protected Condition condition;
-    protected Target target;
-    protected List<ActionValue> durationValues = new ArrayList<>();
-
-    @Override
-    protected void childInit() {
-        super.childInit();
-        condition = Condition.parse(actionDetail1);
-        target = Target.parse(actionDetail3);
-        durationValues.add(new ActionValue(actionValue3, actionValue4, null));
-    }
-
-    @Override
-    public String localizedDetail(int level, Property property) {
-        if (condition == Condition.hit)
-            return I18N.getString(R.string.Make_s1_when_get_one_hit_by_the_caster_gain_one_mark_stack_max_s2_ID_s3_for_s4_sec,
-                    targetParameter.buildTargetClause(),
-                    Utils.roundDownDouble(actionValue1.value),
-                    Utils.roundDownDouble(actionValue2.value),
-                    buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-        else if (condition == Condition.damage && target == Target.owner)
-            return I18N.getString(R.string.Make_s1_when_deal_damage_gain_one_mark_stack_max_s2_ID_s3_for_s4_sec,
-                    targetParameter.buildTargetClause(),
-                    Utils.roundDownDouble(actionValue1.value),
-                    Utils.roundDownDouble(actionValue2.value),
-                    buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-        else if (condition == Condition.criticalHit && target == Target.owner)
-            return I18N.getString(R.string.Make_s1_when_deal_critical_damage_gain_one_mark_stack_max_s2_ID_s3_for_s4_sec,
-                    targetParameter.buildTargetClause(),
-                    Utils.roundDownDouble(actionValue1.value),
-                    Utils.roundDownDouble(actionValue2.value),
-                    buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-        else
-            return super.localizedDetail(level, property);
-    }
-
-    enum Condition {
+    enum class Condition(val value: Int) {
         unknown(-1),
         damage(1),
         target(2),
         hit(3),
-        criticalHit(4);
+        criticalHit(4),
+        miss(5);
 
-        private final int value;
-
-        Condition(int value) {
-            this.value = value;
-        }
-
-        public static Condition parse(int value) {
-            for (Condition item : Condition.values()) {
-                if (item.getValue() == value)
-                    return item;
+        companion object {
+            @JvmStatic
+            fun parse(value: Int): Condition {
+                return entries.find { it.value == value } ?: unknown
             }
-            return unknown;
-        }
-
-        public int getValue() {
-            return value;
         }
     }
 
-    enum Target {
+    enum class Target(val value: Int) {
         unknown(-1),
         target(0),
         owner(1);
 
-        private final int value;
-
-        Target(int value) {
-            this.value = value;
-        }
-
-        public static Target parse(int value) {
-            for (Target item : Target.values()) {
-                if (item.getValue() == value)
-                    return item;
+        companion object {
+            @JvmStatic
+            fun parse(value: Int): Target {
+                return entries.find { it.value == value } ?: unknown
             }
-            return unknown;
         }
+    }
 
-        public int getValue() {
-            return value;
+    protected var condition: Condition = Condition.unknown
+    protected var target: Target = Target.unknown
+    protected var durationValues: MutableList<ActionValue> = ArrayList()
+
+    override fun childInit() {
+        super.childInit()
+        condition = Condition.parse(actionDetail1)
+        target = Target.parse(actionDetail3)
+        durationValues.add(ActionValue(actionValue3, actionValue4, null))
+    }
+
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val durationExpr = buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
+        val targetClause = targetParameter.buildTargetClause()
+        val limitVal = Utils.roundDownDouble(actionValue1.value)
+        val markIdVal = Utils.roundDownDouble(actionValue2.value)
+
+        return when {
+            condition == Condition.hit -> I18N.getString(
+                R.string.Make_s1_when_get_one_hit_by_the_caster_gain_one_mark_stack_max_s2_ID_s3_for_s4_sec,
+                targetClause, limitVal, markIdVal, durationExpr
+            )
+            condition == Condition.damage && target == Target.owner -> I18N.getString(
+                R.string.Make_s1_when_deal_damage_gain_one_mark_stack_max_s2_ID_s3_for_s4_sec,
+                targetClause, limitVal, markIdVal, durationExpr
+            )
+            condition == Condition.criticalHit && target == Target.owner -> I18N.getString(
+                R.string.Make_s1_when_deal_critical_damage_gain_one_mark_stack_max_s2_ID_s3_for_s4_sec,
+                targetClause, limitVal, markIdVal, durationExpr
+            )
+            else -> super.localizedDetail(level, property)
         }
     }
 }

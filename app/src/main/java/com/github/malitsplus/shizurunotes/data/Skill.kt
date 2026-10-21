@@ -487,6 +487,7 @@ class Skill(
         var dependAction: Action? = null
         var childrenAction: MutableList<Action>? = null
         lateinit var parameter: ActionParameter
+        val hasParameter: Boolean get() = ::parameter.isInitialized
         fun buildParameter() {
             val isEnemySkill = enemySkillLevel != 0
 

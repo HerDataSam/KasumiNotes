@@ -547,7 +547,7 @@ public class TargetParameter {
     }
 
     private boolean hasDependAction() {
-        return dependAction != null && (dependAction.getActionId() != 0
+        return dependAction != null && dependAction.getHasParameter() && (dependAction.getActionId() != 0
                 && targetType != TargetType.absolute
                 && (ActionType.ifForChildren == dependAction.parameter.actionType
                 || ActionType.ifForAll == dependAction.parameter.actionType
@@ -583,7 +583,7 @@ public class TargetParameter {
 
     public String buildTargetClause() {
         if (hasDependAction()) {
-            if (dependAction.parameter.actionType == ActionType.damage)
+            if (dependAction.getHasParameter() && dependAction.parameter.actionType == ActionType.damage)
                 return I18N.getString(R.string.targets_those_damaged_by_effect_d, dependAction.getActionId() % 100);
             else
                 return I18N.getString(R.string.targets_of_effect_d, dependAction.getActionId() % 100);
