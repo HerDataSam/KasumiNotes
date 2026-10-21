@@ -1,14 +1,15 @@
 package com.github.malitsplus.shizurunotes.data
 
+import com.github.malitsplus.shizurunotes.db.Column
 import com.github.malitsplus.shizurunotes.db.DBHelper
 
 class ClanBattlePhase(
     val phase: Int,
-    val waveGroupId1: Int?,
-    val waveGroupId2: Int?,
-    val waveGroupId3: Int?,
-    val waveGroupId4: Int?,
-    val waveGroupId5: Int?
+    @Column("wave_group_id_1") val waveGroupId1: Int? = null,
+    @Column("wave_group_id_2") val waveGroupId2: Int? = null,
+    @Column("wave_group_id_3") val waveGroupId3: Int? = null,
+    @Column("wave_group_id_4") val waveGroupId4: Int? = null,
+    @Column("wave_group_id_5") val waveGroupId5: Int? = null,
 ) {
 
     val bossList = mutableListOf<Enemy>()
@@ -17,7 +18,11 @@ class ClanBattlePhase(
         val waveGroupList = mutableListOf<WaveGroup>()
         DBHelper.get().getWaveGroupData(
             listOfNotNull(
-                waveGroupId1, waveGroupId2, waveGroupId3, waveGroupId4, waveGroupId5
+                if (waveGroupId1 == 0) null else waveGroupId1,
+                if (waveGroupId2 == 0) null else waveGroupId2,
+                if (waveGroupId3 == 0) null else waveGroupId3,
+                if (waveGroupId4 == 0) null else waveGroupId4,
+                if (waveGroupId5 == 0) null else waveGroupId5
             )
         )?.forEach {
             waveGroupList.add(it.getWaveGroup(true))

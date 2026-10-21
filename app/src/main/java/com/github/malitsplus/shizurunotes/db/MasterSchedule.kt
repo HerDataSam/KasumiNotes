@@ -90,12 +90,8 @@ class MasterSchedule {
         DBHelper.get().getGachaSchedule(null)?.forEach {
             val gachaExchangeLineup = mutableListOf<GachaExchangeLineup>()
             if (it.exchangeId != 0) {
-                DBHelper.get().getGachaExchangeLineup(it.exchangeId)?.forEach { lineUp ->
-                    gachaExchangeLineup.add(
-                        GachaExchangeLineup(
-                            lineUp.id, lineUp.exchangeId, lineUp.unitId, lineUp.gachaBonusId
-                        )
-                    )
+                DBHelper.get().getGachaExchangeLineup(it.exchangeId)?.let { lineUp ->
+                    gachaExchangeLineup.addAll(lineUp)
                 }
             }
             scheduleList.add(
@@ -122,22 +118,22 @@ class MasterSchedule {
             DBHelper.get().getClanBattleTrainingPeriod()?.forEach {
                 scheduleList.add(
                     EventSchedule(
-                        it.clan_battle_id,
+                        it.clanBattleId,
                         "",
                         EventType.ClanBattleTraining,
-                        LocalDateTime.parse(it.start_time, formatter),
-                        LocalDateTime.parse(it.end_time, formatter)
+                        it.startTime,
+                        it.endTime
                     )
                 )
             }
             DBHelper.get().getClanBattlePeriod()?.forEach {
                 scheduleList.add(
                     EventSchedule(
-                        it.clan_battle_id,
+                        it.clanBattleId,
                         "",
                         EventType.ClanBattle,
-                        LocalDateTime.parse(it.start_time, formatter),
-                        LocalDateTime.parse(it.end_time, formatter)
+                        it.startTime,
+                        it.endTime
                     )
                 )
             }

@@ -25,8 +25,8 @@ class MasterHatsune {
 
     fun getHatsuneBattleWave(hatsune: HatsuneStage): HatsuneStage {
         DBHelper.get().getHatsuneBattle(hatsune.eventId)?.forEach { battle ->
-            DBHelper.get().getWaveGroupData(battle.wave_group_id_1)?.let {
-                hatsune.battleWaveGroupMap[battle.quest_name] = it.getWaveGroup(true)
+            DBHelper.get().getWaveGroupData(battle.waveGroupId1)?.let {
+                hatsune.battleWaveGroupMap[battle.questName] = it.getWaveGroup(true)
             }
         }
 //        it.getWaveGroup(true).dropRewardList?.forEach { enemyRewardData ->
@@ -37,7 +37,7 @@ class MasterHatsune {
 //            }
 //        }
         DBHelper.get().getHatsuneSP(hatsune.eventId)?.forEach { sp ->
-            DBHelper.get().getWaveGroupData(sp.wave_group_id)?.let {
+            DBHelper.get().getWaveGroupData(sp.waveGroupId)?.let {
                 hatsune.battleWaveGroupMap[I18N.getString(R.string.sp_mode_d, sp.mode)] = it.getWaveGroup(true)
             }
         }

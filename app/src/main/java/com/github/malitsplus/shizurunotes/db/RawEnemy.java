@@ -112,9 +112,12 @@ public class RawEnemy {
         for (int i = 1; i <= 5; i++) {
             int childId = (int) Utils.getValueFromObject(this, "child_enemy_parameter_" + i);
             if (childId != 0) {
-                Enemy child = DBHelper.get().getEnemy(childId).getEnemy();
-                boss.getChildren().add(child);
-                boss.setMultiTarget(true);
+                RawEnemy rawChild = DBHelper.get().getEnemy(childId);
+                if (rawChild != null) {
+                    Enemy child = rawChild.getEnemy();
+                    boss.getChildren().add(child);
+                    boss.setMultiTarget(true);
+                }
             }
         }
 

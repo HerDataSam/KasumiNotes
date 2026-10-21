@@ -3,8 +3,7 @@
 plugins {
     alias(libs.plugins.android) apply false
 
-    alias(libs.plugins.kotlinAndroid) apply false
-    alias(libs.plugins.kotlinKapt) apply false
+    alias(libs.plugins.legacyKapt) apply false
 
     alias(libs.plugins.ksp) apply false
 

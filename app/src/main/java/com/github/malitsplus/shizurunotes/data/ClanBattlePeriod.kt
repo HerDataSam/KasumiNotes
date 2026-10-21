@@ -2,6 +2,7 @@ package com.github.malitsplus.shizurunotes.data
 
 import android.text.format.DateFormat
 import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.db.Column
 import com.github.malitsplus.shizurunotes.db.DBHelper
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import java.time.LocalDateTime
@@ -9,14 +10,23 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class ClanBattlePeriod(
-    val clanBattleId: Int,
-    val startTime: LocalDateTime,
-    val endTime: LocalDateTime
+    @Column("clan_battle_id") val clanBattleId: Int,
+    @Column("release_month") val releaseMonth: Int = 0,
+    @Column("start_time") val startTimeString: String = "",
+    @Column("end_time") val endTimeString: String = ""
 ) {
+
+    val startTime: LocalDateTime by lazy {
+        parseDateTime(startTimeString)
+    }
+
+    val endTime: LocalDateTime by lazy {
+        parseDateTime(endTimeString)
+    }
 
     val phaseList = mutableListOf<ClanBattlePhase>().apply {
         DBHelper.get().getClanBattlePhase(clanBattleId)?.forEach {
-            this.add(it.clanBattlePhase)
+            this.add(it)
         }
     }
 
@@ -29,11 +39,11 @@ class ClanBattlePeriod(
 
     init {
         if (phaseList.size > 0) {
-            iconBoss1 = phaseList[0].bossList[0].iconUrl
-            iconBoss2 = phaseList[0].bossList[1].iconUrl
-            iconBoss3 = phaseList[0].bossList[2].iconUrl
-            iconBoss4 = phaseList[0].bossList[3].iconUrl
-            iconBoss5 = phaseList[0].bossList[4].iconUrl
+            iconBoss1 = phaseList[0].bossList.getOrNull(0)?.iconUrl ?: ""
+            iconBoss2 = phaseList[0].bossList.getOrNull(1)?.iconUrl ?: ""
+            iconBoss3 = phaseList[0].bossList.getOrNull(2)?.iconUrl ?: ""
+            iconBoss4 = phaseList[0].bossList.getOrNull(3)?.iconUrl ?: ""
+            iconBoss5 = phaseList[0].bossList.getOrNull(4)?.iconUrl ?: ""
         }
         zodiacImage = when (startTime.monthValue) {
             2 -> R.drawable.zodiac_aquarious
@@ -58,4 +68,19 @@ class ClanBattlePeriod(
         startTime.format(DateTimeFormatter.ofPattern(format))
     }
 
+    private fun parseDateTime(dateStr: String): LocalDateTime {
+        if (dateStr.isBlank()) return LocalDateTime.now()
+        val formatters = listOf(
+            DateTimeFormatter.ofPattern("yyyy/M/d H:m:s"),
+            DateTimeFormatter.ofPattern("yyyy/M/d HH:mm:ss"),
+            DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss"),
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+        )
+        for (formatter in formatters) {
+            try {
+                return LocalDateTime.parse(dateStr, formatter)
+            } catch (_: Exception) {}
+        }
+        return LocalDateTime.now()
+    }
 }

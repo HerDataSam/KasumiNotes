@@ -2,14 +2,35 @@ package com.github.malitsplus.shizurunotes.data
 
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.db.Column
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 class QuestArea(
-    val areaId: Int,
-    val areaName: String,
-    val startTime: LocalDateTime
+    @Column("area_id") val areaId: Int,
+    @Column("area_name") val areaName: String,
+    @Column("map_type") val mapType: Int = 0,
+    @Column("sheet_id") val sheetId: String = "",
+    @Column("que_id") val queId: String = "",
+    @Column("start_time") val startTimeString: String = "",
+    @Column("end_time") val endTimeString: String = ""
 ) {
+    val startTime: LocalDateTime by lazy {
+        var parsed: LocalDateTime? = null
+        val formatters = listOf(
+            DateTimeFormatter.ofPattern("yyyy/MM/dd H:mm:ss"),
+            DateTimeFormatter.ofPattern("yyyy/M/d H:m:s"),
+            DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss")
+        )
+        for (f in formatters) {
+            try {
+                parsed = LocalDateTime.parse(startTimeString, f)
+                break
+            } catch (_: Exception) {}
+        }
+        parsed ?: LocalDateTime.now()
+    }
+
     val areaNum: Int = areaId.rem(1000)
 
     val startTimeStr: String

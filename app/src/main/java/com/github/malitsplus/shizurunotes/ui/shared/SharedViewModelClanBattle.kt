@@ -36,9 +36,8 @@ class SharedViewModelClanBattle : ViewModel() {
             loadingFlag.value = true
             thread(start = true) {
                 val innerPeriodList = mutableListOf<ClanBattlePeriod>()
-                DBHelper.get().getClanBattlePeriod()?.forEach {
-                    val period = it.transToClanBattlePeriod()
-                    if (period.phaseList.size != 0) {
+                DBHelper.get().getClanBattlePeriod()?.forEach { period ->
+                    if (period.phaseList.isNotEmpty()) {
                         innerPeriodList.add(period)
                     }
                 }
@@ -68,8 +67,8 @@ class SharedViewModelClanBattle : ViewModel() {
         if (dungeonList.isEmpty()) {
             thread(start = true) {
                 loadingFlag.postValue(true)
-                DBHelper.get().getDungeons()?.forEach {
-                    dungeonList.add(it.dungeon)
+                DBHelper.get().getDungeons()?.let {
+                    dungeonList.addAll(it)
                 }
                 loadingFlag.postValue(false)
             }
@@ -95,8 +94,8 @@ class SharedViewModelClanBattle : ViewModel() {
             thread(start = true) {
                 loadingFlag.postValue(true)
                 val secretDungeon = selectedSecretDungeon.value!!
-                DBHelper.get().getSecretDungeons(secretDungeon.dungeonAreaId)?.forEach {
-                    secretDungeon.dungeonFloor.add(it.secretDungeon)
+                DBHelper.get().getSecretDungeons(secretDungeon.dungeonAreaId)?.let {
+                    secretDungeon.dungeonFloor.addAll(it)
                 }
                 selectedSecretDungeon.postValue(secretDungeon)
                 loadingFlag.postValue(false)
@@ -108,8 +107,8 @@ class SharedViewModelClanBattle : ViewModel() {
         if (sekaiEventList.isEmpty()) {
             thread(start = true) {
                 loadingFlag.postValue(true)
-                DBHelper.get().getSekaiEvents()?.forEach {
-                    sekaiEventList.add(it.sekaiEvent)
+                DBHelper.get().getSekaiEvents()?.let {
+                    sekaiEventList.addAll(it)
                 }
                 loadingFlag.postValue(false)
             }
@@ -123,18 +122,18 @@ class SharedViewModelClanBattle : ViewModel() {
                 val count = DBHelper.get().getSpecialEventCount()
                 if (count >= 1) {
                     DBHelper.get().getKaiserEvent()?.forEach {
-                        specialBattleList.add(it.kaiserBattle)
+                        it.getKaiserBattle()?.let { battle -> specialBattleList.add(battle) }
                     }
                     DBHelper.get().getKaiserSpecial()?.forEach {
-                        specialBattleList.add(it.kaiserBattle)
+                        it.getKaiserBattle()?.let { battle -> specialBattleList.add(battle) }
                     }
                 }
                 if (count >= 2) {
                     DBHelper.get().getLegionEvent()?.forEach {
-                        specialBattleList.add(it.legionBattle)
+                        it.getLegionBattle()?.let { battle -> specialBattleList.add(battle) }
                     }
                     DBHelper.get().getLegionSpecial()?.forEach {
-                        specialBattleList.add(it.legionBattle)
+                        it.getLegionBattle()?.let { battle -> specialBattleList.add(battle) }
                     }
                 }
                 loadingFlag.postValue(false)

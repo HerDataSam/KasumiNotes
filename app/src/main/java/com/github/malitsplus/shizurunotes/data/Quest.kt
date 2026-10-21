@@ -2,14 +2,40 @@ package com.github.malitsplus.shizurunotes.data
 
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.db.Column
+import com.github.malitsplus.shizurunotes.db.DBHelper
 
 class Quest(
-    val questId: Int,
-    val areaId: Int,
-    val questName: String,
-    val waveGroupList: List<WaveGroup>,
-    val rewardImages: List<Int>
+    @Column("quest_id") val questId: Int,
+    @Column("area_id") val areaId: Int,
+    @Column("quest_name") val questName: String,
+    @Column("wave_group_id_1") val waveGroupId1: Int = 0,
+    @Column("wave_group_id_2") val waveGroupId2: Int = 0,
+    @Column("wave_group_id_3") val waveGroupId3: Int = 0,
+    @Column("reward_image_1") val rewardImage1: Int = 0,
+    @Column("reward_image_2") val rewardImage2: Int = 0,
+    @Column("reward_image_3") val rewardImage3: Int = 0,
+    @Column("reward_image_4") val rewardImage4: Int = 0,
+    @Column("reward_image_5") val rewardImage5: Int = 0
 ) {
+    val waveGroupList: List<WaveGroup> by lazy {
+        val list = mutableListOf<WaveGroup>()
+        val waveGroupIds = listOf(waveGroupId1, waveGroupId2, waveGroupId3).filter { it != 0 }
+        DBHelper.get().getWaveGroupData(waveGroupIds)?.forEach {
+            list.add(it.getWaveGroup(false))
+        }
+        list
+    }
+
+    val rewardImages: List<Int> by lazy {
+        val list = mutableListOf<Int>()
+        listOf(rewardImage1, rewardImage2, rewardImage3, rewardImage4, rewardImage5).forEach { img ->
+            if (img > 100000 || (img in 30000..39999)) {
+                list.add(img)
+            }
+        }
+        list
+    }
 
     fun contains(itemId: Int): Boolean {
         dropList.forEach {
@@ -65,9 +91,7 @@ class Quest(
                     }
                 }
             }
-        }//.also { list -> list.sortByDescending { it.odds } }
-        // TODO: optimize
-        //if (reward.rewardType == 4 || rewardImages.contains(reward.rewardId))
+        }
     }
 
     val dropGold: Int by lazy {

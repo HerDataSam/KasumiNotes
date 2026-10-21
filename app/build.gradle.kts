@@ -1,19 +1,21 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
-    id("com.android.application")
-    kotlin("android")
-    kotlin("kapt")
-    id("com.google.devtools.ksp")
-    id("androidx.navigation.safeargs")
-    id("com.google.android.gms.oss-licenses-plugin")
+    alias(libs.plugins.android)
+    alias(libs.plugins.legacyKapt)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.safeArgs)
+    alias(libs.plugins.ossLicenses)
 }
 
 android {
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.github.herdatasam.kasuminotes"
         minSdk = 23
-        targetSdk = 36
+        //targetSdk = 36
         versionCode = 67
         versionName = "1.2.1k"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -24,7 +26,7 @@ android {
             isShrinkResources = false
             isMinifyEnabled = false
             proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
+                //getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
@@ -40,6 +42,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
+    tasks.withType<KotlinCompile>().configureEach {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_21)
+        }
+    }
+
+    tasks.matching { it.name.contains("OssLicensesCleanUp") }.configureEach {
+        mustRunAfter(tasks.matching { it.name.contains("OssDependencyTask") })
+    }
+
     buildFeatures {
         buildConfig = true
         dataBinding = true
@@ -50,7 +62,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            res.srcDir("src/main/res/items")
+            res.directories.add("src/main/res/items")
         }
     }
 }
@@ -65,7 +77,6 @@ dependencies {
     implementation(libs.navigationFragmentKtx)
     implementation(libs.navigationUiKtx)
     implementation(libs.kotlinReflect)
-    ksp(libs.compiler)
 
     //implementation(libs.lifecycleExtensions)
     implementation(libs.junit)

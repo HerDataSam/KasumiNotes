@@ -9,6 +9,16 @@ import android.text.TextUtils
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.Statics
+import com.github.malitsplus.shizurunotes.data.ClanBattlePeriod
+import com.github.malitsplus.shizurunotes.data.ClanBattlePhase
+import com.github.malitsplus.shizurunotes.data.Dungeon
+import com.github.malitsplus.shizurunotes.data.GachaExchangeLineup
+import com.github.malitsplus.shizurunotes.data.Quest
+import com.github.malitsplus.shizurunotes.data.QuestArea
+import com.github.malitsplus.shizurunotes.data.SecretDungeon
+import com.github.malitsplus.shizurunotes.data.SekaiEvent
+import com.github.malitsplus.shizurunotes.data.TowerArea
+import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.github.malitsplus.shizurunotes.utils.FileUtils
 import com.github.malitsplus.shizurunotes.utils.LogUtils
@@ -233,15 +243,28 @@ class DBHelper private constructor(
             ?: (return null.also { LogUtils.e("constructor is null") })
 
         try {
-            loop@ while (cursor.moveToNext()) {
+            while (cursor.moveToNext()) {
                 if (cursor.isBeforeFirst) continue
 
                 val args = mutableMapOf<KParameter, Any?>()
-                constructor.parameters.forEach { param ->
+                var validRow = true
+
+                for (param in constructor.parameters) {
                     val columnName = param.annotations
                         .filterIsInstance<Column>().firstOrNull()?.name ?: param.name
                     val columnIdx = cursor.getColumnIndex(columnName)
-                    if (columnIdx == -1) continue@loop
+
+                    if (columnIdx == -1 || cursor.isNull(columnIdx)) {
+                        if (param.isOptional) {
+                            continue
+                        } else if (param.type.isMarkedNullable) {
+                            args[param] = null
+                            continue
+                        } else {
+                            validRow = false
+                            break
+                        }
+                    }
 
                     when (param.type.classifier) {
                         Byte::class -> args[param] = cursor.getShort(columnIdx).toByte()
@@ -253,15 +276,25 @@ class DBHelper private constructor(
                         Boolean::class -> args[param] = cursor.getInt(columnIdx) == 1
                         Float::class -> args[param] = cursor.getFloat(columnIdx)
                         Double::class -> args[param] = cursor.getDouble(columnIdx)
-                        else -> if (param.type.isMarkedNullable) {
-                            args[param] = null
+                        else -> {
+                            if (param.isOptional) {
+                                continue
+                            } else if (param.type.isMarkedNullable) {
+                                args[param] = null
+                            } else {
+                                validRow = false
+                                break
+                            }
                         }
                     }
                 }
-                add(constructor.callBy(args))
+
+                if (validRow) {
+                    add(constructor.callBy(args))
+                }
             }
-        } catch (_: Exception) {
-            LogUtils.e("Error converting cursor to ${kClass.simpleName}")
+        } catch (e: Exception) {
+            LogUtils.e("Error converting cursor to ${kClass.simpleName}: ${e.message}")
             return null
         } finally {
             cursor.close()
@@ -977,18 +1010,16 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getClanBattlePeriod(): List<RawClanBattlePeriod>? {
-        return getBeanListByRaw(
-            """
-                SELECT cbp.* 
-                FROM clan_battle_period as cbp
-				INNER JOIN clan_battle_schedule as cbs
-				ON cbp.clan_battle_id = cbs.clan_battle_id
-                WHERE cbp.clan_battle_id > 1014 
-                ORDER BY cbp.clan_battle_id DESC
-                """,
-            RawClanBattlePeriod::class.java
-        )
+    fun getClanBattlePeriod(): List<ClanBattlePeriod>? {
+        val sqlString = """
+            SELECT cbp.* 
+            FROM clan_battle_period as cbp
+            INNER JOIN clan_battle_schedule as cbs
+            ON cbp.clan_battle_id = cbs.clan_battle_id
+            WHERE cbp.clan_battle_id > 1014 
+            ORDER BY cbp.clan_battle_id DESC
+        """
+        return getKotlinListByRaw(sqlString, ClanBattlePeriod::class)
     }
 
     /***
@@ -996,20 +1027,18 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getClanBattleTrainingPeriod(): List<RawClanBattlePeriod>? {
-        return getBeanListByRaw(
-            """
-                SELECT 
-                training_id,
-                clan_battle_id,
-                battle_start_time as start_time,
-                battle_end_time as end_time
-                FROM clan_battle_training_schedule 
-                WHERE clan_battle_id > 1030 
-                ORDER BY clan_battle_id DESC
-                """,
-            RawClanBattlePeriod::class.java
-        )
+    fun getClanBattleTrainingPeriod(): List<ClanBattlePeriod>? {
+        val sqlString = """
+            SELECT 
+            training_id,
+            clan_battle_id,
+            battle_start_time as start_time,
+            battle_end_time as end_time
+            FROM clan_battle_training_schedule 
+            WHERE clan_battle_id > 1030 
+            ORDER BY clan_battle_id DESC
+        """
+        return getKotlinListByRaw(sqlString, ClanBattlePeriod::class)
     }
 
     /***
@@ -1017,21 +1046,19 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getClanBattlePhase(clanBattleId: Int): List<RawClanBattlePhase>? {
-        return getBeanListByRaw(
-            """
-                SELECT DISTINCT 
-                phase 
-                ,wave_group_id_1 
-                ,wave_group_id_2 
-                ,wave_group_id_3 
-                ,wave_group_id_4 
-                ,wave_group_id_5 
-                FROM clan_battle_2_map_data WHERE clan_battle_id=$clanBattleId 
-                ORDER BY phase DESC 
-                """,
-            RawClanBattlePhase::class.java
-        )
+    fun getClanBattlePhase(clanBattleId: Int): List<ClanBattlePhase>? {
+        val sqlString = """
+            SELECT DISTINCT 
+            phase 
+            ,wave_group_id_1 
+            ,wave_group_id_2 
+            ,wave_group_id_3 
+            ,wave_group_id_4 
+            ,wave_group_id_5 
+            FROM clan_battle_2_map_data WHERE clan_battle_id=$clanBattleId 
+            ORDER BY phase DESC 
+        """
+        return getKotlinListByRaw(sqlString, ClanBattlePhase::class)
     }
 
     /***
@@ -1039,19 +1066,13 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getWaveGroupData(waveGroupList: List<Int>): List<RawWaveGroup>? {
-        return getBeanListByRaw(
-            """
-                    SELECT * 
-                    FROM wave_group_data 
-                    WHERE wave_group_id IN ( %s ) 
-                    """.format(
-                waveGroupList.toString()
-                    .replace("[", "")
-                    .replace("]", "")
-            ),
-            RawWaveGroup::class.java
-        )
+    fun getWaveGroupData(waveGroupList: List<Int>): List<WaveGroup>? {
+        val sqlString = """
+            SELECT * 
+            FROM wave_group_data 
+            WHERE wave_group_id IN ( ${waveGroupList.joinToString(", ")} ) 
+        """
+        return getKotlinListByRaw(sqlString, WaveGroup::class)
     }
 
     /***
@@ -1059,15 +1080,13 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getWaveGroupData(waveGroupId: Int): RawWaveGroup? {
-        return getBeanByRaw(
-            """
+    fun getWaveGroupData(waveGroupId: Int): WaveGroup? {
+        val sqlString = """
             SELECT * 
             FROM wave_group_data 
             WHERE wave_group_id = $waveGroupId 
-            """,
-            RawWaveGroup::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, WaveGroup::class)?.firstOrNull()
     }
 
     /***
@@ -1147,7 +1166,8 @@ class DBHelper private constructor(
      * @return
      */
     fun getEnemy(enemyId: Int): RawEnemy? {
-        return getEnemy(listOf(enemyId))?.get(0)
+        return getEnemy(listOf(enemyId))?.firstOrNull()
+            ?: getTowerEnemy(listOf(enemyId))?.firstOrNull()
     }
 
     /***
@@ -1155,15 +1175,13 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getResistData(resistStatusId: Int): RawResistData? {
-        return getBeanByRaw<RawResistData>(
-            """
-                SELECT * 
-                FROM resist_data 
-                WHERE resist_status_id=$resistStatusId  
-                """,
-            RawResistData::class.java
-        )
+    fun getResistData(resistStatusId: Int): ResistData? {
+        val sqlString = """
+            SELECT * 
+            FROM resist_data 
+            WHERE resist_status_id=$resistStatusId  
+        """
+        return getKotlinListByRaw(sqlString, ResistData::class)?.firstOrNull()
     }
 
     /***
@@ -1254,7 +1272,7 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getDungeons(): List<RawDungeon>? {
+    fun getDungeons(): List<Dungeon>? {
         val count = getOne(
             """SELECT COUNT(*) 
                                 FROM sqlite_master 
@@ -1262,8 +1280,7 @@ class DBHelper private constructor(
                                 AND name='dungeon_area'"""
         )
         if (!count.equals("1")) {
-            return getBeanListByRaw(
-                """
+            val sqlString = """
                 SELECT
                 a.dungeon_area_id,
                 a.dungeon_name,
@@ -1273,42 +1290,39 @@ class DBHelper private constructor(
                 dungeon_area_data AS a 
                 JOIN wave_group_data AS b ON a.wave_group_id=b.wave_group_id 
                 ORDER BY a.dungeon_area_id DESC 
-                """,
-                RawDungeon::class.java
-            )
-        }
-        return getBeanListByRaw(
             """
-                SELECT
-                    a.dungeon_area_id 'dungeon_area_id',
-                    a.dungeon_name 'dungeon_name',
-                    a.description 'description',
-                    sp.mode 'mode',
-                    w.*
-                FROM
-                    dungeon_area AS a
-                JOIN dungeon_quest_data AS b ON a.dungeon_area_id = b.dungeon_area_id
-                AND b.quest_type = 4
-                JOIN dungeon_special_battle AS sp ON b.quest_id = sp.quest_id
-                JOIN wave_group_data AS w ON sp.wave_group_id = w.wave_group_id
-                UNION ALL
-                SELECT
-                    a.dungeon_area_id,
-                    a.dungeon_name,
-                    a.description,
-                    0 AS 'mode',
-                    w.*
-                FROM
-                    dungeon_area AS a
-                JOIN dungeon_quest_data AS b ON a.dungeon_area_id = b.dungeon_area_id
-                AND b.quest_type = 3
-                JOIN wave_group_data AS w ON b.wave_group_id = w.wave_group_id
-                ORDER BY
-                    a.dungeon_area_id DESC,
-                    sp.mode DESC
-                """,
-            RawDungeon::class.java
-        )
+            return getKotlinListByRaw(sqlString, Dungeon::class)
+        }
+        val sqlString = """
+            SELECT
+                a.dungeon_area_id 'dungeon_area_id',
+                a.dungeon_name 'dungeon_name',
+                a.description 'description',
+                sp.mode 'mode',
+                w.*
+            FROM
+                dungeon_area AS a
+            JOIN dungeon_quest_data AS b ON a.dungeon_area_id = b.dungeon_area_id
+            AND b.quest_type = 4
+            JOIN dungeon_special_battle AS sp ON b.quest_id = sp.quest_id
+            JOIN wave_group_data AS w ON sp.wave_group_id = w.wave_group_id
+            UNION ALL
+            SELECT
+                a.dungeon_area_id,
+                a.dungeon_name,
+                a.description,
+                0 AS 'mode',
+                w.*
+            FROM
+                dungeon_area AS a
+            JOIN dungeon_quest_data AS b ON a.dungeon_area_id = b.dungeon_area_id
+            AND b.quest_type = 3
+            JOIN wave_group_data AS w ON b.wave_group_id = w.wave_group_id
+            ORDER BY
+                a.dungeon_area_id DESC,
+                sp.mode DESC
+        """
+        return getKotlinListByRaw(sqlString, Dungeon::class)
     }
 
 
@@ -1347,7 +1361,7 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getSecretDungeons(dungeonAreaId: Int): List<RawSecretDungeon>? {
+    fun getSecretDungeons(dungeonAreaId: Int): List<SecretDungeon>? {
         val count = getOne(
             """SELECT COUNT(*) 
                                 FROM sqlite_master 
@@ -1357,28 +1371,26 @@ class DBHelper private constructor(
         if (!count.equals("1")) {
             return null
         }
-        return getBeanListByRaw(
-            """
-                SELECT
-                    a.dungeon_area_id 'dungeon_area_id',
-                    b.difficulty 'difficulty',
-					b.floor_num 'floor_num',
-                    w.*,
-					sch.*
-                FROM
-                    dungeon_area AS a
-                JOIN secret_dungeon_quest_data AS b ON a.dungeon_area_id = b.dungeon_area_id
-                AND (b.quest_type = 5 or b.quest_type = 3)
-                JOIN wave_group_data AS w ON b.wave_group_id = w.wave_group_id
-				JOIN secret_dungeon_schedule AS sch ON a.dungeon_area_id = sch.dungeon_area_id
-                WHERE a.dungeon_area_id = $dungeonAreaId
-                ORDER BY
-                    a.dungeon_area_id DESC,
-                    b.difficulty DESC,
-                    b.floor_num DESC
-                """,
-            RawSecretDungeon::class.java
-        )
+        val sqlString = """
+            SELECT
+                a.dungeon_area_id 'dungeon_area_id',
+                b.difficulty 'difficulty',
+                b.floor_num 'floor_num',
+                w.*,
+                sch.*
+            FROM
+                dungeon_area AS a
+            JOIN secret_dungeon_quest_data AS b ON a.dungeon_area_id = b.dungeon_area_id
+            AND (b.quest_type = 5 or b.quest_type = 3)
+            JOIN wave_group_data AS w ON b.wave_group_id = w.wave_group_id
+            JOIN secret_dungeon_schedule AS sch ON a.dungeon_area_id = sch.dungeon_area_id
+            WHERE a.dungeon_area_id = $dungeonAreaId
+            ORDER BY
+                a.dungeon_area_id DESC,
+                b.difficulty DESC,
+                b.floor_num DESC
+        """
+        return getKotlinListByRaw(sqlString, SecretDungeon::class)
     }
 
     /***
@@ -1386,25 +1398,22 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getSekaiEvents(): List<RawSekaiEvent>? {
-        return getBeanListByRaw(
-            """
-                SELECT
-                a.sekai_id,
-                b.name,
-                b.description,
-                b.boss_time_from,
-                b.boss_time_to,
-                m.sekai_enemy_id
-                FROM sekai_schedule AS a,
-                sekai_top_data AS b
-                LEFT JOIN sekai_boss_mode AS m ON b.sekai_boss_mode_id=m.sekai_boss_mode_id
-                WHERE a.sekai_id=b.sekai_id AND b.boss_hp_from <> 0 
-                ORDER BY b.id asc
-                """,
-            //5
-            RawSekaiEvent::class.java
-        )
+    fun getSekaiEvents(): List<SekaiEvent>? {
+        val sqlString = """
+            SELECT
+            a.sekai_id,
+            b.name,
+            b.description,
+            b.boss_time_from,
+            b.boss_time_to,
+            m.sekai_enemy_id
+            FROM sekai_schedule AS a,
+            sekai_top_data AS b
+            LEFT JOIN sekai_boss_mode AS m ON b.sekai_boss_mode_id=m.sekai_boss_mode_id
+            WHERE a.sekai_id=b.sekai_id AND b.boss_hp_from <> 0 
+            ORDER BY b.id asc
+        """
+        return getKotlinListByRaw(sqlString, SekaiEvent::class)
     }
 
     /***
@@ -1495,44 +1504,35 @@ class DBHelper private constructor(
         }
     }
 
-    fun getKaiserEvent(): List<RawSpecialEvent>? {
-        return getBeanListByRaw(
-            """
+    fun getKaiserEvent(): List<SpecialEvent>? {
+        val sqlString = """
             SELECT
             a.kaiser_boss_id 'boss_id',
             * FROM kaiser_quest_data as a
-			join wave_group_data as b on a.wave_group_id=b.wave_group_id
+            join wave_group_data as b on a.wave_group_id=b.wave_group_id
             WHERE map_type = 1
-            """.trimIndent(),
-            RawSpecialEvent::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, SpecialEvent::class)
     }
 
     fun getKaiserSpecialBossGuess(): Int {
-        val event: List<RawSpecialEvent>? = getBeanListByRaw(
-            """
+        val sqlString = """
             SELECT
             kaiser_boss_id 'boss_id',
             * FROM kaiser_quest_data
             WHERE map_type = 2
-            """.trimIndent(),
-            RawSpecialEvent::class.java
-        )
-        return if (event.isNullOrEmpty())
-            0
-        else
-            event[0].boss_id
+        """
+        val event = getKotlinListByRaw(sqlString, SpecialEvent::class)
+        return if (event.isNullOrEmpty()) 0 else event[0].bossId
     }
 
-    fun getKaiserSpecial(): List<RawSpecialEventBoss>? {
-        return getBeanListByRaw(
-            """
+    fun getKaiserSpecial(): List<SpecialEventBoss>? {
+        val sqlString = """
             SELECT
             * FROM kaiser_special_battle as a
-			join wave_group_data as b on a.wave_group_id=b.wave_group_id
-            """.trimIndent(),
-            RawSpecialEventBoss::class.java
-        )
+            join wave_group_data as b on a.wave_group_id=b.wave_group_id
+        """
+        return getKotlinListByRaw(sqlString, SpecialEventBoss::class)
     }
 
     fun getKaiserRestriction(group: Int): List<RawRestriction>? {
@@ -1545,44 +1545,35 @@ class DBHelper private constructor(
         )
     }
 
-    fun getLegionEvent(): List<RawSpecialEvent>? {
-        return getBeanListByRaw(
-            """
+    fun getLegionEvent(): List<SpecialEvent>? {
+        val sqlString = """
             SELECT
             a.legion_boss_id 'boss_id',
             * FROM legion_quest_data as a
-			join wave_group_data as b on a.wave_group_id=b.wave_group_id
+            join wave_group_data as b on a.wave_group_id=b.wave_group_id
             WHERE map_type = 1
-            """.trimIndent(),
-            RawSpecialEvent::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, SpecialEvent::class)
     }
 
     fun getLegionSpecialBossGuess(): Int {
-        val event: List<RawSpecialEvent>? = getBeanListByRaw(
-            """
+        val sqlString = """
             SELECT
             legion_boss_id 'boss_id',
             * FROM legion_quest_data
             WHERE map_type = 2
-            """.trimIndent(),
-            RawSpecialEvent::class.java
-        )
-        return if (event.isNullOrEmpty())
-            0
-        else
-            event[0].boss_id
+        """
+        val event = getKotlinListByRaw(sqlString, SpecialEvent::class)
+        return if (event.isNullOrEmpty()) 0 else event[0].bossId
     }
 
-    fun getLegionSpecial(): List<RawSpecialEventBoss>? {
-        return getBeanListByRaw(
-            """
+    fun getLegionSpecial(): List<SpecialEventBoss>? {
+        val sqlString = """
             SELECT
             * FROM legion_special_battle as a
-			join wave_group_data as b on a.wave_group_id=b.wave_group_id
-            """.trimIndent(),
-            RawSpecialEventBoss::class.java
-        )
+            join wave_group_data as b on a.wave_group_id=b.wave_group_id
+        """
+        return getKotlinListByRaw(sqlString, SpecialEventBoss::class)
     }
 
     fun getLegionEffect(bossId: Int): List<RawLegionEffectUnit>? {
@@ -1598,25 +1589,17 @@ class DBHelper private constructor(
     /***
      * Quest Area
      */
-    fun getQuestAreas(): List<RawQuestArea>? {
-        return getBeanListByRaw(
-            """
-                SELECT * FROM quest_area_data WHERE area_id < 14000
-                """,
-            RawQuestArea::class.java
-        )
+    fun getQuestAreas(): List<QuestArea>? {
+        val sqlString = "SELECT * FROM quest_area_data WHERE area_id < 14000"
+        return getKotlinListByRaw(sqlString, QuestArea::class)
     }
 
     /***
      * 获取所有Quest
      */
-    fun getQuests(): List<RawQuest>? {
-        return getBeanListByRaw(
-            """
-                SELECT * FROM quest_data WHERE quest_id < 14000000 ORDER BY daily_limit ASC, quest_id DESC 
-                """,
-            RawQuest::class.java
-        )
+    fun getQuests(): List<Quest>? {
+        val sqlString = "SELECT * FROM quest_data WHERE quest_id < 14000000 ORDER BY daily_limit ASC, quest_id DESC"
+        return getKotlinListByRaw(sqlString, Quest::class)
     }
 
     /***
@@ -1707,9 +1690,8 @@ class DBHelper private constructor(
     /***
      * 获取hatsune一般boss数据
      */
-    fun getHatsuneBattle(eventId: Int): List<RawHatsuneBoss>? {
-        return getBeanListByRaw(
-            """
+    fun getHatsuneBattle(eventId: Int): List<HatsuneBoss>? {
+        val sqlString = """
             SELECT
             a.*
             FROM
@@ -1717,39 +1699,34 @@ class DBHelper private constructor(
             WHERE
             event_id = $eventId 
             AND area_id <> 0 
-            """,
-            RawHatsuneBoss::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, HatsuneBoss::class)
     }
 
     /***
      * 获取hatsune SP boss数据
      */
-    fun getHatsuneSP(eventId: Int): List<RawHatsuneSpecialBattle>? {
-        return getBeanListByRaw(
-            """
+    fun getHatsuneSP(eventId: Int): List<HatsuneSpecialBattle>? {
+        val sqlString = """
             SELECT
             a.*
             FROM hatsune_special_battle a
             WHERE event_id = $eventId
-            """,
-            RawHatsuneSpecialBattle::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, HatsuneSpecialBattle::class)
     }
 
     /***
      * 获取hatsune Item数据
      */
-    fun getHatsuneItem(eventId: Int): List<RawHatsuneItem>? {
-        return getBeanListByRaw(
-            """
+    fun getHatsuneItem(eventId: Int): List<HatsuneItem>? {
+        val sqlString = """
             SELECT
             a.*
             FROM hatsune_item a
             WHERE event_id = $eventId
-            """,
-            RawHatsuneItem::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, HatsuneItem::class)
     }
 
     fun getSrtPanel(): List<RawSrtPanel>? {
@@ -1775,44 +1752,36 @@ class DBHelper private constructor(
     /***
      * Get Tower Area
      */
-    fun getTowerArea(): List<RawTowerArea>? {
-        return getBeanListByRaw(
-            """
+    fun getTowerArea(): List<TowerArea>? {
+        val sqlString = """
             SELECT
             a.tower_area_id,
             a.max_floor_num,
             a.cloister_quest_id,
-			b.tower_ex_quest_id,
-			b.wave_group_id,
-			c.start_time
+            b.tower_ex_quest_id,
+            b.wave_group_id,
+            c.start_time
             FROM
             tower_area_data a,
-			tower_ex_quest_data b
-			LEFT JOIN tower_schedule c ON a.tower_area_id = c.max_tower_area_id
-			WHERE a.tower_area_id = b.tower_area_id
-            """,
-            RawTowerArea::class.java
-        )
+            tower_ex_quest_data b
+            LEFT JOIN tower_schedule c ON a.tower_area_id = c.max_tower_area_id
+            WHERE a.tower_area_id = b.tower_area_id
+        """
+        return getKotlinListByRaw(sqlString, TowerArea::class)
     }
 
     /***
      * Get Tower Area
      */
-    fun getTowerWave(waveGroupList: List<Int>): List<RawTowerWave>? {
-        return getBeanListByRaw(
-            """
+    fun getTowerWave(waveGroupList: List<Int>): List<TowerWave>? {
+        val sqlString = """
             SELECT
             a.*
             FROM
             tower_wave_group_data a
-            WHERE wave_group_id IN ( %s ) 
-            """.format(
-                waveGroupList.toString()
-                    .replace("[", "")
-                    .replace("]", "")
-            ),
-            RawTowerWave::class.java
-        )
+            WHERE wave_group_id IN ( ${waveGroupList.joinToString(", ")} ) 
+        """
+        return getKotlinListByRaw(sqlString, TowerWave::class)
     }
 
     /***
@@ -1901,17 +1870,15 @@ class DBHelper private constructor(
     /***
      * Get Tower Cloister
      */
-    fun getTowerCloister(id: Int): RawTowerCloister? {
-        return getBeanByRaw(
-            """
+    fun getTowerCloister(id: Int): TowerCloister? {
+        val sqlString = """
             SELECT
             a.*
             FROM
             tower_cloister_quest_data a
-			WHERE a.tower_cloister_quest_id = $id
-            """,
-            RawTowerCloister::class.java
-        )
+            WHERE a.tower_cloister_quest_id = $id
+        """
+        return getKotlinListByRaw(sqlString, TowerCloister::class)?.firstOrNull()
     }
 
     fun getAbyssSchedule(nowTimeString: String?): List<AbyssSchedule>? {

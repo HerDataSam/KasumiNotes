@@ -1,9 +1,8 @@
 [versions]
 androidMavenGradlePlugin = "2.1"
-gradle = "8.12.3"
-kotlin = "2.2.0"
-compiler = "3.1.4"
-ksp = "2.2.0-2.0.2"
+gradle = "9.1.0"
+kotlin = "2.3.10"
+ksp = "2.3.6"
 
 appcompat = "1.7.1"
 coreKtx = "1.18.0"
@@ -37,13 +36,13 @@ room = "2.8.4"
 android = { id = "com.android.application", version.ref = "gradle" }
 kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlinKapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
+legacyKapt = { id = "com.android.legacy-kapt", version.ref = "gradle" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 safeArgs = { id = "androidx.navigation.safeargs", version.ref = "navigation" }
 ossLicenses = { id = "com.google.android.gms.oss-licenses-plugin", version.ref = "ossLicensesPlugin" }
 
 [libraries]
 androidMavenGradlePlugin = { module = "com.github.dcendents:android-maven-gradle-plugin", version.ref = "androidMavenGradlePlugin" }
-compiler = { module = "com.android.databinding:compiler", version.ref = "compiler" }
 gradle = { module = "com.android.tools.build:gradle", version.ref = "gradle" }
 coreKtx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 kotlinReflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
