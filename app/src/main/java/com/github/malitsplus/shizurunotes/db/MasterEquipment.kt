@@ -13,33 +13,33 @@ class MasterEquipment {
         val rawEquipmentEnhanceList = DBHelper.get().getEquipmentEnhance()
 
         val equipmentPieceMap = mutableMapOf<Int, EquipmentPiece>()
-        val rawEquipmentPieceList = DBHelper.get().getEquipmentPiece()
+        val equipmentPieceList = DBHelper.get().getEquipmentPiece()
 
-        rawEquipmentPieceList?.forEach {
-            equipmentPieceMap[it.equipment_id] = it.equipmentPiece
+        equipmentPieceList?.forEach {
+            equipmentPieceMap[it.id] = it
         }
 
         rawEquipmentList?.forEach {
             var enhanceProperty: Property = Property()
             if (rawEquipmentEnhanceList != null) {
                 for (enhance in rawEquipmentEnhanceList) {
-                    if (it.equipment_id == enhance.equipment_id) {
+                    if (it.equipmentId == enhance.equipmentId) {
                         enhanceProperty = enhance.property
                         break
                     }
                 }
             }
 
-            equipmentMap[it.equipment_id] = Equipment(
-                it.equipment_id,
-                it.equipment_name,
+            equipmentMap[it.equipmentId] = Equipment(
+                it.equipmentId,
+                it.equipmentName,
                 it.description.replace("\\n", " "),
-                it.promotion_level,
-                it.craft_flg,
-                it.equipment_enhance_point,
-                it.sale_price,
-                it.require_level,
-                it.max_equipment_enhance_level,
+                it.promotionLevel,
+                it.craftFlg,
+                it.equipmentEnhancePoint,
+                it.salePrice,
+                it.requireLevel,
+                it.maxEquipmentEnhanceLevel,
                 it.property,
                 listOf(enhanceProperty),
                 it.catalog,
@@ -49,24 +49,24 @@ class MasterEquipment {
 
         //填充装备构造树
         rawEquipmentList?.forEach { raw ->
-            if (raw.craft_flg == 1) {
+            if (raw.craftFlg == 1) {
                 val craftMap = mutableMapOf<Item, Int>()
-                equipmentMap[raw.equipment_id]?.let { equipment ->
+                equipmentMap[raw.equipmentId]?.let { equipment ->
                     for (i in 1..10) {
-                        val itemId = Utils.getValueFromObject(raw, "condition_equipment_id_$i") as Int
+                        val itemId = Utils.getValueFromObject(raw, "conditionEquipmentId$i") as Int
                         if (itemId != 0) {
                             when (itemId) {
                                 in 101000..112999, in 10001000..10999999 -> {
                                     equipmentMap[itemId]?.let {
                                         it.upperEquipmentList.add(equipment)
                                         it.upperEquipmentList.addAll(equipment.upperEquipmentList)
-                                        craftMap[it] = Utils.getValueFromObject(raw, "consume_num_$i") as Int
+                                        craftMap[it] = Utils.getValueFromObject(raw, "consumeNum$i") as Int
                                     }
                                 }
 
                                 in 113000..139999, in 11000000..12999999 -> {
                                     equipmentPieceMap[itemId]?.let { piece ->
-                                        craftMap[piece] = Utils.getValueFromObject(raw, "consume_num_$i") as Int
+                                        craftMap[piece] = Utils.getValueFromObject(raw, "consumeNum$i") as Int
                                     }
                                 }
                             }

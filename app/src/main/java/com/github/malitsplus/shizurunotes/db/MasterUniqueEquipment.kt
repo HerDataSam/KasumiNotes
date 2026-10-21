@@ -14,25 +14,25 @@ class MasterUniqueEquipment {
             it.getCharaUniqueEquipment(chara).apply {
                 val map = mutableMapOf<Item, Int>()
                 for (i in 1..10) {
-                    val itemId = Utils.getValueFromObject(it, "item_id_$i") as Int
+                    val itemId = Utils.getValueFromObject(it, "itemId$i") as Int
                     if (itemId in 140000..140001) {
                         DBHelper.get().getEquipmentPiece(itemId)?.let { piece ->
                             map[EquipmentPiece(
-                                piece.equipment_id,
-                                piece.equipment_name,
+                                piece.id,
+                                piece.name,
                                 piece.description,
-                                piece.equipment_id / 10 * 10
-                            )] = Utils.getValueFromObject(it, "consume_num_$i") as Int
+                                piece.id / 10 * 10
+                            )] = Utils.getValueFromObject(it, "consumeNum$i") as Int
                         }
                     } else if (itemId in 25000..39999) {
                         DBHelper.get().getItemData(itemId)?.let { item ->
                             map[GeneralItem(
-                                item.item_id,
-                                item.item_name,
+                                item.itemId,
+                                item.itemName,
                                 ItemType.GENERAL_ITEM,
                                 item.description,
-                                item.item_id
-                            )] = Utils.getValueFromObject(it, "consume_num_$i") as Int
+                                item.itemId
+                            )] = Utils.getValueFromObject(it, "consumeNum$i") as Int
                         }
                     }
                 }

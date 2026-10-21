@@ -79,11 +79,9 @@ class SharedViewModelClanBattle : ViewModel() {
         if (secretDungeonList.value.isNullOrEmpty()) {
             thread(start = true) {
                 loadingFlag.postValue(true)
-                val dungeonList = mutableListOf<SecretDungeonPeriod>()
-                DBHelper.get().getSecretDungeonPeriods()?.forEach {
-                    dungeonList.add(it.secretDungeonPeriod)
+                DBHelper.get().getSecretDungeonPeriods()?.let {
+                    secretDungeonList.postValue(it)
                 }
-                secretDungeonList.postValue(dungeonList)
                 loadingFlag.postValue(false)
             }
         }

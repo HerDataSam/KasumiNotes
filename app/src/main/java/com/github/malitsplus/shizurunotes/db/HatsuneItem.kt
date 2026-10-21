@@ -30,11 +30,11 @@ class HatsuneItem(
                 DBHelper.get().getItemData(itemId)?.let { rawItem ->
                     materials.add(
                         GeneralItem(
-                            rawItem.item_id,
-                            rawItem.item_name,
+                            rawItem.itemId,
+                            rawItem.itemName,
                             ItemType.GENERAL_ITEM,
                             rawItem.description,
-                            rawItem.item_id,
+                            rawItem.itemId,
                             99
                         )
                     )

@@ -12,12 +12,16 @@ import com.github.malitsplus.shizurunotes.common.Statics
 import com.github.malitsplus.shizurunotes.data.ClanBattlePeriod
 import com.github.malitsplus.shizurunotes.data.ClanBattlePhase
 import com.github.malitsplus.shizurunotes.data.Dungeon
+import com.github.malitsplus.shizurunotes.data.EnemyRewardData
+import com.github.malitsplus.shizurunotes.data.EquipmentPiece
 import com.github.malitsplus.shizurunotes.data.GachaExchangeLineup
 import com.github.malitsplus.shizurunotes.data.Quest
 import com.github.malitsplus.shizurunotes.data.QuestArea
 import com.github.malitsplus.shizurunotes.data.SecretDungeon
+import com.github.malitsplus.shizurunotes.data.SecretDungeonPeriod
 import com.github.malitsplus.shizurunotes.data.SekaiEvent
 import com.github.malitsplus.shizurunotes.data.TowerArea
+import com.github.malitsplus.shizurunotes.data.UnitCoefficient
 import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.github.malitsplus.shizurunotes.utils.FileUtils
@@ -518,7 +522,7 @@ class DBHelper private constructor(
     /***
      * 获取角色基础数据
      */
-    fun getCharaBase(): List<RawUnitBasic>? {
+    fun getCharaBase(): List<UnitBasic>? {
         val isConvertible =
             getOne("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='unit_conversion'")!! != "0"
 
@@ -531,98 +535,90 @@ class DBHelper private constructor(
         else
             """"""
 
-        return getBeanListByRaw(
-            """
-                SELECT ud.unit_id
-                ,ud.unit_name
-                ,ud.kana
-                ,ud.prefab_id
-                ,ud.move_speed
-                ,ud.search_area_width
-                ,ud.atk_type
-                ,ud.normal_atk_cast_time
-                ,ud.guild_id
-                ,ud.comment
-                ,ud.start_time
-                ,up.age
-                ,up.guild
-                ,up.race
-                ,up.height
-                ,up.weight
-                ,up.birth_month
-                ,up.birth_day
-                ,up.blood_type
-                ,up.favorite
-                ,up.voice
-                ,up.catch_copy
-                ,up.self_text
-                ,ut.talent_id
-                $uc_id
-                ,IFNULL(au.unit_name, ud.unit_name) 'actual_name' 
-                FROM unit_data AS ud 
-                JOIN unit_profile AS up ON ud.unit_id = up.unit_id 
-                LEFT JOIN actual_unit_background AS au ON substr(ud.unit_id,1,4) = substr(au.unit_id,1,4)
-                LEFT JOIN unit_talent AS ut ON ud.unit_id = ut.unit_id
-                $uc_table
-                WHERE ud.comment <> ''
-                AND ud.unit_id < 400000 
-                """,
-            RawUnitBasic::class.java
-        )
+        val sqlString = """
+            SELECT ud.unit_id
+            ,ud.unit_name
+            ,ud.kana
+            ,ud.prefab_id
+            ,ud.move_speed
+            ,ud.search_area_width
+            ,ud.atk_type
+            ,ud.normal_atk_cast_time
+            ,ud.guild_id
+            ,ud.comment
+            ,ud.start_time
+            ,up.age
+            ,up.guild
+            ,up.race
+            ,up.height
+            ,up.weight
+            ,up.birth_month
+            ,up.birth_day
+            ,up.blood_type
+            ,up.favorite
+            ,up.voice
+            ,up.catch_copy
+            ,up.self_text
+            ,ut.talent_id
+            $uc_id
+            ,IFNULL(au.unit_name, ud.unit_name) 'actual_name' 
+            FROM unit_data AS ud 
+            JOIN unit_profile AS up ON ud.unit_id = up.unit_id 
+            LEFT JOIN actual_unit_background AS au ON substr(ud.unit_id,1,4) = substr(au.unit_id,1,4)
+            LEFT JOIN unit_talent AS ut ON ud.unit_id = ut.unit_id
+            $uc_table
+            WHERE ud.comment <> ''
+            AND ud.unit_id < 400000 
+        """
+        return getKotlinListByRaw(sqlString, UnitBasic::class)
     }
 
     /***
      * 获取角色星级数据
      */
-    fun getUnitRarity(unitId: Int): RawUnitRarity? {
-        return getBeanByRaw<RawUnitRarity>(
-            """
-                SELECT * 
-                FROM unit_rarity 
-                WHERE unit_id=$unitId 
-                ORDER BY rarity DESC 
-                """,
-            RawUnitRarity::class.java
-        )
+    fun getUnitRarity(unitId: Int): UnitRarity? {
+        val sqlString = """
+            SELECT * 
+            FROM unit_rarity 
+            WHERE unit_id=$unitId 
+            ORDER BY rarity DESC 
+        """
+        return getKotlinListByRaw(sqlString, UnitRarity::class)?.firstOrNull()
     }
 
     /***
      * 获取角色星级数据
      */
-    fun getUnitRarityList(unitId: Int): List<RawUnitRarity>? {
-        return getBeanListByRaw(
-            """
-                SELECT * 
-                FROM unit_rarity 
-                WHERE unit_id=$unitId 
-                ORDER BY rarity DESC 
-                """,
-            RawUnitRarity::class.java
-        )
+    fun getUnitRarityList(unitId: Int): List<UnitRarity>? {
+        val sqlString = """
+            SELECT * 
+            FROM unit_rarity 
+            WHERE unit_id=$unitId 
+            ORDER BY rarity DESC 
+        """
+        return getKotlinListByRaw(sqlString, UnitRarity::class)
     }
 
     /***
      * 获取角色剧情数据
      */
-    fun getCharaStoryStatus(charaId: Int): List<RawCharaStoryStatus>? {
-        return getBeanListByRaw(
-            """
-                SELECT a.*, d.love_level
-                FROM chara_story_status AS a 
-                INNER JOIN story_detail AS d ON d.story_id = a.story_id
-                WHERE chara_id_1 = $charaId 
-                OR chara_id_2 = $charaId 
-                OR chara_id_3 = $charaId 
-                OR chara_id_4 = $charaId 
-                OR chara_id_5 = $charaId 
-                OR chara_id_6 = $charaId 
-                OR chara_id_7 = $charaId 
-                OR chara_id_8 = $charaId 
-                OR chara_id_9 = $charaId 
-                OR chara_id_10 = $charaId 
-                """,
-            RawCharaStoryStatus::class.java
-        )
+    fun getCharaStoryStatus(charaId: Int): List<CharaStoryStatusData>? {
+        val sqlString = """
+            SELECT a.*, d.love_level
+            FROM chara_story_status AS a 
+            INNER JOIN story_detail AS d ON d.story_id = a.story_id
+            WHERE chara_id_1 = $charaId 
+            OR chara_id_2 = $charaId 
+            OR chara_id_3 = $charaId 
+            OR chara_id_4 = $charaId 
+            OR chara_id_5 = $charaId 
+            OR chara_id_6 = $charaId 
+            OR chara_id_7 = $charaId 
+            OR chara_id_8 = $charaId 
+            OR chara_id_9 = $charaId 
+            OR chara_id_10 = $charaId 
+        """
+        return getKotlinListByRaw(sqlString, CharaStoryStatusData::class)
     }
 
     /***
@@ -630,28 +626,24 @@ class DBHelper private constructor(
      * @param unitId 角色id
      * @return
      */
-    fun getCharaPromotionStatus(unitId: Int): List<RawPromotionStatus>? {
-        return getBeanListByRaw(
-            """
-                SELECT * 
-                FROM unit_promotion_status 
-                WHERE unit_id=$unitId 
-                ORDER BY promotion_level DESC 
-                """,
-            RawPromotionStatus::class.java
-        )
+    fun getCharaPromotionStatus(unitId: Int): List<PromotionStatus>? {
+        val sqlString = """
+            SELECT * 
+            FROM unit_promotion_status 
+            WHERE unit_id=$unitId 
+            ORDER BY promotion_level DESC 
+        """
+        return getKotlinListByRaw(sqlString, PromotionStatus::class)
     }
 
-    fun getCharaPromotionBonus(unitId: Int): List<RawPromotionStatus>? {
-        return getBeanListByRaw(
-            """
-                SELECT * 
-                FROM promotion_bonus 
-                WHERE unit_id=$unitId 
-                ORDER BY promotion_level DESC 
-                """,
-            RawPromotionStatus::class.java
-        )
+    fun getCharaPromotionBonus(unitId: Int): List<PromotionStatus>? {
+        val sqlString = """
+            SELECT * 
+            FROM promotion_bonus 
+            WHERE unit_id=$unitId 
+            ORDER BY promotion_level DESC 
+        """
+        return getKotlinListByRaw(sqlString, PromotionStatus::class)
     }
 
     /***
@@ -659,16 +651,14 @@ class DBHelper private constructor(
      * @param unitId 角色id
      * @return
      */
-    fun getCharaPromotion(unitId: Int): List<RawUnitPromotion>? {
-        return getBeanListByRaw(
-            """
-                SELECT * 
-                FROM unit_promotion 
-                WHERE unit_id=$unitId
-                ORDER BY promotion_level DESC 
-                """,
-            RawUnitPromotion::class.java
-        )
+    fun getCharaPromotion(unitId: Int): List<UnitPromotion>? {
+        val sqlString = """
+            SELECT * 
+            FROM unit_promotion 
+            WHERE unit_id=$unitId
+            ORDER BY promotion_level DESC 
+        """
+        return getKotlinListByRaw(sqlString, UnitPromotion::class)
     }
 
     /***
@@ -676,61 +666,57 @@ class DBHelper private constructor(
      * @param slots 装备ids
      * @return
      */
-    fun getEquipments(slots: ArrayList<Int>?): List<RawEquipmentData>? {
-        return getBeanListByRaw(
-            """
-                SELECT 
-                a.*
-                ,b.max_equipment_enhance_level 
-                FROM equipment_data a, 
-                ( SELECT promotion_level, max( equipment_enhance_level ) max_equipment_enhance_level FROM equipment_enhance_data GROUP BY promotion_level ) b 
-                WHERE a.promotion_level = b.promotion_level 
-                AND a.equipment_id IN ( ${Utils.splitIntegerWithComma(slots)} ) 
-                """,
-            RawEquipmentData::class.java
-        )
+    fun getEquipments(slots: ArrayList<Int>?): List<EquipmentData>? {
+        val sqlString = """
+            SELECT 
+            a.*
+            ,b.max_equipment_enhance_level 
+            FROM equipment_data a, 
+            ( SELECT promotion_level, max( equipment_enhance_level ) max_equipment_enhance_level FROM equipment_enhance_data GROUP BY promotion_level ) b 
+            WHERE a.promotion_level = b.promotion_level 
+            AND a.equipment_id IN ( ${Utils.splitIntegerWithComma(slots)} ) 
+        """
+        return getKotlinListByRaw(sqlString, EquipmentData::class)
     }
 
     /***
      * 获取所有装备数据
      */
-    fun getEquipmentAll(): List<RawEquipmentData>? {
-        return getBeanListByRaw(
-            """
-                SELECT 
-                a.* 
-                ,ifnull(b.max_equipment_enhance_level, 0) 'max_equipment_enhance_level'
-                ,e.description 'catalog' 
-                ,substr(a.equipment_id,3,1) * 10 + substr(a.equipment_id,6,1) 'rarity' 
-                ,f.condition_equipment_id_1
-                ,f.consume_num_1
-                ,f.condition_equipment_id_2
-                ,f.consume_num_2
-                ,f.condition_equipment_id_3
-                ,f.consume_num_3
-                ,f.condition_equipment_id_4
-                ,f.consume_num_4
-                ,f.condition_equipment_id_5
-                ,f.consume_num_5
-                ,f.condition_equipment_id_6
-                ,f.consume_num_6
-                ,f.condition_equipment_id_7
-                ,f.consume_num_7
-                ,f.condition_equipment_id_8
-                ,f.consume_num_8
-                ,f.condition_equipment_id_9
-                ,f.consume_num_9
-                ,f.condition_equipment_id_10
-                ,f.consume_num_10
-                FROM equipment_data a  
-                LEFT JOIN ( SELECT promotion_level, max( equipment_enhance_level ) max_equipment_enhance_level FROM equipment_enhance_data GROUP BY promotion_level ) b ON a.promotion_level = b.promotion_level 
-                LEFT JOIN equipment_enhance_rate AS e ON a.equipment_id=e.equipment_id
-                LEFT JOIN equipment_craft AS f ON a.equipment_id = f.equipment_id
-                WHERE a.equipment_id < 113000 or (a.equipment_id > 1000000 and a.equipment_id < 11000000)
-                ORDER BY a.require_level DESC, a.equipment_id ASC 
-                """,//substr(a.equipment_id,3,1) * 10 + substr(a.equipment_id,6,1) DESC,
-            RawEquipmentData::class.java
-        )
+    fun getEquipmentAll(): List<EquipmentData>? {
+        val sqlString = """
+            SELECT 
+            a.* 
+            ,ifnull(b.max_equipment_enhance_level, 0) 'max_equipment_enhance_level'
+            ,e.description 'catalog' 
+            ,substr(a.equipment_id,3,1) * 10 + substr(a.equipment_id,6,1) 'rarity' 
+            ,f.condition_equipment_id_1
+            ,f.consume_num_1
+            ,f.condition_equipment_id_2
+            ,f.consume_num_2
+            ,f.condition_equipment_id_3
+            ,f.consume_num_3
+            ,f.condition_equipment_id_4
+            ,f.consume_num_4
+            ,f.condition_equipment_id_5
+            ,f.consume_num_5
+            ,f.condition_equipment_id_6
+            ,f.consume_num_6
+            ,f.condition_equipment_id_7
+            ,f.consume_num_7
+            ,f.condition_equipment_id_8
+            ,f.consume_num_8
+            ,f.condition_equipment_id_9
+            ,f.consume_num_9
+            ,f.condition_equipment_id_10
+            ,f.consume_num_10
+            FROM equipment_data a  
+            LEFT JOIN ( SELECT promotion_level, max( equipment_enhance_level ) max_equipment_enhance_level FROM equipment_enhance_data GROUP BY promotion_level ) b ON a.promotion_level = b.promotion_level 
+            LEFT JOIN equipment_enhance_rate AS e ON a.equipment_id=e.equipment_id
+            LEFT JOIN equipment_craft AS f ON a.equipment_id = f.equipment_id
+            WHERE a.equipment_id < 113000 or (a.equipment_id > 1000000 and a.equipment_id < 11000000)
+            ORDER BY a.require_level DESC, a.equipment_id ASC 
+        """
+        return getKotlinListByRaw(sqlString, EquipmentData::class)
     }
 
     /***
@@ -738,15 +724,13 @@ class DBHelper private constructor(
      * @param slots 装备ids
      * @return
      */
-    fun getEquipmentEnhance(slots: ArrayList<Int>?): List<RawEquipmentEnhanceData>? {
-        return getBeanListByRaw(
-            """
-                SELECT * 
-                FROM equipment_enhance_rate 
-                WHERE equipment_id IN ( ${Utils.splitIntegerWithComma(slots)} ) 
-                """,
-            RawEquipmentEnhanceData::class.java
-        )
+    fun getEquipmentEnhance(slots: ArrayList<Int>?): List<EquipmentEnhanceData>? {
+        val sqlString = """
+            SELECT * 
+            FROM equipment_enhance_rate 
+            WHERE equipment_id IN ( ${Utils.splitIntegerWithComma(slots)} ) 
+        """
+        return getKotlinListByRaw(sqlString, EquipmentEnhanceData::class)
     }
 
     /***
@@ -754,28 +738,24 @@ class DBHelper private constructor(
      * @param id 装备ids
      * @return
      */
-    fun getEquipmentEnhance(equipmentId: Int): RawEquipmentEnhanceData? {
-        return getBeanByRaw(
-            """
-                SELECT * 
-                FROM equipment_enhance_rate 
-                WHERE equipment_id = $equipmentId 
-                """,
-            RawEquipmentEnhanceData::class.java
-        )
+    fun getEquipmentEnhance(equipmentId: Int): EquipmentEnhanceData? {
+        val sqlString = """
+            SELECT * 
+            FROM equipment_enhance_rate 
+            WHERE equipment_id = $equipmentId 
+        """
+        return getKotlinListByRaw(sqlString, EquipmentEnhanceData::class)?.firstOrNull()
     }
 
     /***
      * 获取所有装备强化数据
      */
-    fun getEquipmentEnhance(): List<RawEquipmentEnhanceData>? {
-        return getBeanListByRaw(
-            """
-                SELECT * 
-                FROM equipment_enhance_rate 
-                """,
-            RawEquipmentEnhanceData::class.java
-        )
+    fun getEquipmentEnhance(): List<EquipmentEnhanceData>? {
+        val sqlString = """
+            SELECT * 
+            FROM equipment_enhance_rate 
+        """
+        return getKotlinListByRaw(sqlString, EquipmentEnhanceData::class)
     }
 
     /***
@@ -783,7 +763,7 @@ class DBHelper private constructor(
      * @param unitId 角色id
      * @return
      */
-    fun getUniqueEquipment(unitId: Int): List<RawUniqueEquipmentData>? {
+    fun getUniqueEquipment(unitId: Int): List<UniqueEquipmentData>? {
         var uniqueEquipmentTableName = "unit_unique_equipment"
         val uniqueEquipmentTableCount = getOne(
             """
@@ -796,37 +776,35 @@ class DBHelper private constructor(
             uniqueEquipmentTableName = "unit_unique_equip"
         }
 
-        return getBeanListByRaw(
-            """
-                SELECT e.*
-                ,c.item_id_1
-                ,c.consume_num_1
-                ,c.item_id_2
-                ,c.consume_num_2
-                ,c.item_id_3
-                ,c.consume_num_3
-                ,c.item_id_4
-                ,c.consume_num_4
-                ,c.item_id_5
-                ,c.consume_num_5
-                ,c.item_id_6
-                ,c.consume_num_6
-                ,c.item_id_7
-                ,c.consume_num_7
-                ,c.item_id_8
-                ,c.consume_num_8 
-                ,c.item_id_9
-                ,c.consume_num_9
-                ,c.item_id_10
-                ,c.consume_num_10
-                ,u.equip_slot
-                FROM unique_equipment_data AS e 
-                JOIN $uniqueEquipmentTableName AS u ON e.equipment_id=u.equip_id 
-                LEFT JOIN unique_equipment_craft AS c ON e.equipment_id=c.equip_id
-                WHERE u.unit_id=$unitId 
-                """,
-            RawUniqueEquipmentData::class.java
-        )
+        val sqlString = """
+            SELECT e.*
+            ,c.item_id_1
+            ,c.consume_num_1
+            ,c.item_id_2
+            ,c.consume_num_2
+            ,c.item_id_3
+            ,c.consume_num_3
+            ,c.item_id_4
+            ,c.consume_num_4
+            ,c.item_id_5
+            ,c.consume_num_5
+            ,c.item_id_6
+            ,c.consume_num_6
+            ,c.item_id_7
+            ,c.consume_num_7
+            ,c.item_id_8
+            ,c.consume_num_8 
+            ,c.item_id_9
+            ,c.consume_num_9
+            ,c.item_id_10
+            ,c.consume_num_10
+            ,u.equip_slot
+            FROM unique_equipment_data AS e 
+            JOIN $uniqueEquipmentTableName AS u ON e.equipment_id=u.equip_id 
+            LEFT JOIN unique_equipment_craft AS c ON e.equipment_id=c.equip_id
+            WHERE u.unit_id=$unitId 
+        """
+        return getKotlinListByRaw(sqlString, UniqueEquipmentData::class)
     }
 
     /***
@@ -834,7 +812,7 @@ class DBHelper private constructor(
      * @param unitId 角色id
      * @return
      */
-    fun getUniqueEquipmentEnhance(unitId: Int, equipSlot: Int): List<RawUniqueEquipmentEnhanceData>? {
+    fun getUniqueEquipmentEnhance(unitId: Int, equipSlot: Int): List<UniqueEquipmentEnhanceData>? {
         var enhanceTableName = "unique_equip_enhance_rate"
         val enhanceTableCount = getOne(
             """
@@ -859,25 +837,21 @@ class DBHelper private constructor(
             uniqueEquipmentTableName = "unit_unique_equip"
         }
 
-        return getBeanListByRaw(
-            """
-                SELECT e.* 
-                FROM $enhanceTableName AS e 
-                JOIN $uniqueEquipmentTableName AS u ON e.equipment_id=u.equip_id 
-                WHERE u.unit_id=$unitId and u.equip_slot=$equipSlot
-                """,
-            RawUniqueEquipmentEnhanceData::class.java
-        )
+        val sqlString = """
+            SELECT e.* 
+            FROM $enhanceTableName AS e 
+            JOIN $uniqueEquipmentTableName AS u ON e.equipment_id=u.equip_id 
+            WHERE u.unit_id=$unitId and u.equip_slot=$equipSlot
+        """
+        return getKotlinListByRaw(sqlString, UniqueEquipmentEnhanceData::class)
     }
 
-    fun getUniqueEquipmentRankUp(unitId: Int): List<RawUniqueEquipmentRankUp>? {
-        return getBeanListByRaw(
-            """
-                SELECT r.*
-                FROM unique_equipment_rankup as r
-                """,
-            RawUniqueEquipmentRankUp::class.java
-        )
+    fun getUniqueEquipmentRankUp(unitId: Int): List<UniqueEquipmentRankUp>? {
+        val sqlString = """
+            SELECT r.*
+            FROM unique_equipment_rankup as r
+        """
+        return getKotlinListByRaw(sqlString, UniqueEquipmentRankUp::class)
     }
 
     /***
@@ -885,19 +859,17 @@ class DBHelper private constructor(
      * @param unitID
      * @return
      */
-    fun getUnlockRarity6(unitId: Int): List<RawUnlockRarity6>? {
-        return getBeanListByRaw(
-            """
-                SELECT * 
-                FROM unlock_rarity_6 as u
-                WHERE u.unit_id=$unitId
-                AND u.unlock_level > 0
-                """,
-            RawUnlockRarity6::class.java
-        )
+    fun getUnlockRarity6(unitId: Int): List<UnlockRarity6Data>? {
+        val sqlString = """
+            SELECT * 
+            FROM unlock_rarity_6 as u
+            WHERE u.unit_id=$unitId
+            AND u.unlock_level > 0
+        """
+        return getKotlinListByRaw(sqlString, UnlockRarity6Data::class)
     }
 
-    fun getExEquipmentAll(): List<RawEquipmentData>? {
+    fun getExEquipmentAll(): List<EquipmentData>? {
         val count = getOne(
             """
             SELECT COUNT(*) 
@@ -906,7 +878,6 @@ class DBHelper private constructor(
             AND name='ex_equipment_data'"""
         )
         if (!count.equals("1")) {
-
             return null
         } else
             return null
@@ -917,15 +888,13 @@ class DBHelper private constructor(
      * @param itemId
      * @return
      */
-    fun getItemData(itemId: Int): RawItemData? {
-        return getBeanByRaw(
-            """
-                SELECT *
-                FROM item_data as i
-                WHERE i.item_id=$itemId
-                """,
-            RawItemData::class.java
-        )
+    fun getItemData(itemId: Int): ItemData? {
+        val sqlString = """
+            SELECT *
+            FROM item_data as i
+            WHERE i.item_id=$itemId
+        """
+        return getKotlinListByRaw(sqlString, ItemData::class)?.firstOrNull()
     }
 
     /***
@@ -933,15 +902,13 @@ class DBHelper private constructor(
      * @param unitId
      * @return
      */
-    fun getUnitSkillData(unitId: Int): RawUnitSkillData? {
-        return getBeanByRaw<RawUnitSkillData>(
-            """
-                SELECT * 
-                FROM unit_skill_data 
-                WHERE unit_id=$unitId 
-                """,
-            RawUnitSkillData::class.java
-        )
+    fun getUnitSkillData(unitId: Int): UnitSkillData? {
+        val sqlString = """
+            SELECT * 
+            FROM unit_skill_data 
+            WHERE unit_id=$unitId 
+        """
+        return getKotlinListByRaw(sqlString, UnitSkillData::class)?.firstOrNull()
     }
 
     /***
@@ -949,15 +916,13 @@ class DBHelper private constructor(
      * @param skillId
      * @return
      */
-    fun getSkillData(skillId: Int): RawSkillData? {
-        return getBeanByRaw<RawSkillData>(
-            """
-                SELECT * 
-                FROM skill_data 
-                WHERE skill_id=$skillId 
-                """,
-            RawSkillData::class.java
-        )
+    fun getSkillData(skillId: Int): SkillData? {
+        val sqlString = """
+            SELECT * 
+            FROM skill_data 
+            WHERE skill_id=$skillId 
+        """
+        return getKotlinListByRaw(sqlString, SkillData::class)?.firstOrNull()
     }
 
     /***
@@ -965,27 +930,23 @@ class DBHelper private constructor(
      * @param actionId
      * @return
      */
-    fun getSkillAction(actionId: Int): RawSkillAction? {
-        return getBeanByRaw<RawSkillAction>(
-            """
-                SELECT * 
-                FROM skill_action 
-                WHERE action_id=$actionId 
-                """,
-            RawSkillAction::class.java
-        )
+    fun getSkillAction(actionId: Int): SkillAction? {
+        val sqlString = """
+            SELECT * 
+            FROM skill_action 
+            WHERE action_id=$actionId 
+        """
+        return getKotlinListByRaw(sqlString, SkillAction::class)?.firstOrNull()
     }
 
-    fun getSkillActionClasses(): List<RawSkillAction>? {
-        return getBeanListByRaw(
-            """
-                select DISTINCT action_type 
-                from skill_action 
-				where action_id < 200000000
-                order by action_type ASC                
-                """,
-            RawSkillAction::class.java
-        )
+    fun getSkillActionClasses(): List<SkillAction>? {
+        val sqlString = """
+            select DISTINCT action_type 
+            from skill_action 
+            where action_id < 200000000
+            order by action_type ASC                
+        """
+        return getKotlinListByRaw(sqlString, SkillAction::class)
     }
 
     /***
@@ -993,16 +954,14 @@ class DBHelper private constructor(
      * @param unitId
      * @return
      */
-    fun getUnitAttackPattern(unitId: Int): List<RawUnitAttackPattern>? {
-        return getBeanListByRaw(
-            """
+    fun getUnitAttackPattern(unitId: Int): List<UnitAttackPattern>? {
+        val sqlString = """
             SELECT * 
             FROM unit_attack_pattern 
             WHERE unit_id=$unitId 
             ORDER BY pattern_id 
-            """,
-            RawUnitAttackPattern::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, UnitAttackPattern::class)
     }
 
     /***
@@ -1094,70 +1053,64 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getEnemy(enemyIdList: List<Int>): List<RawEnemy>? {
+    fun getEnemy(enemyIdList: List<Int>): List<EnemyData>? {
         val enemyParameter = if (UserSettings.get().getUserServer() == "jp")
             "(SELECT * FROM enemy_parameter UNION ALL SELECT * FROM sre_enemy_parameter)"
         else
             "enemy_parameter"
-        return getBeanListByRaw(
-            """
-                    SELECT 
-                    a.* 
-                    ,b.union_burst 
-                    ,b.union_burst_evolution 
-                    ,b.main_skill_1 
-                    ,b.main_skill_evolution_1 
-                    ,b.main_skill_2 
-                    ,b.main_skill_evolution_2 
-                    ,b.ex_skill_1 
-                    ,b.ex_skill_evolution_1 
-                    ,b.main_skill_3 
-                    ,b.main_skill_4 
-                    ,b.main_skill_5 
-                    ,b.main_skill_6 
-                    ,b.main_skill_7 
-                    ,b.main_skill_8 
-                    ,b.main_skill_9 
-                    ,b.main_skill_10 
-                    ,b.ex_skill_2 
-                    ,b.ex_skill_evolution_2 
-                    ,b.ex_skill_3 
-                    ,b.ex_skill_evolution_3 
-                    ,b.ex_skill_4 
-                    ,b.ex_skill_evolution_4 
-                    ,b.ex_skill_5 
-                    ,b.sp_skill_1 
-                    ,b.ex_skill_evolution_5 
-                    ,b.sp_skill_2 
-                    ,b.sp_skill_3 
-                    ,b.sp_skill_4 
-                    ,b.sp_skill_5 
-                    ,c.child_enemy_parameter_1 
-                    ,c.child_enemy_parameter_2 
-                    ,c.child_enemy_parameter_3 
-                    ,c.child_enemy_parameter_4 
-                    ,c.child_enemy_parameter_5 
-                    ,u.prefab_id 
-                    ,u.atk_type 
-                    ,u.normal_atk_cast_time
-					,u.search_area_width
-                    ,u.comment
-                    ,u.unit_name
-                    FROM 
-                    unit_skill_data b 
-                    ,$enemyParameter a 
-                    LEFT JOIN enemy_m_parts c ON a.enemy_id = c.enemy_id 
-                    LEFT JOIN unit_enemy_data u ON a.unit_id = u.unit_id 
-                    WHERE 
-                    a.unit_id = b.unit_id 
-                    AND a.enemy_id in ( %s )  
-                    """.format(
-                enemyIdList.toString()
-                    .replace("[", "")
-                    .replace("]", "")
-            ),
-            RawEnemy::class.java
-        )
+        val sqlString = """
+            SELECT 
+            a.* 
+            ,b.union_burst 
+            ,b.union_burst_evolution 
+            ,b.main_skill_1 
+            ,b.main_skill_evolution_1 
+            ,b.main_skill_2 
+            ,b.main_skill_evolution_2 
+            ,b.ex_skill_1 
+            ,b.ex_skill_evolution_1 
+            ,b.main_skill_3 
+            ,b.main_skill_4 
+            ,b.main_skill_5 
+            ,b.main_skill_6 
+            ,b.main_skill_7 
+            ,b.main_skill_8 
+            ,b.main_skill_9 
+            ,b.main_skill_10 
+            ,b.ex_skill_2 
+            ,b.ex_skill_evolution_2 
+            ,b.ex_skill_3 
+            ,b.ex_skill_evolution_3 
+            ,b.ex_skill_4 
+            ,b.ex_skill_evolution_4 
+            ,b.ex_skill_5 
+            ,b.sp_skill_1 
+            ,b.ex_skill_evolution_5 
+            ,b.sp_skill_2 
+            ,b.sp_skill_3 
+            ,b.sp_skill_4 
+            ,b.sp_skill_5 
+            ,c.child_enemy_parameter_1 
+            ,c.child_enemy_parameter_2 
+            ,c.child_enemy_parameter_3 
+            ,c.child_enemy_parameter_4 
+            ,c.child_enemy_parameter_5 
+            ,u.prefab_id 
+            ,u.atk_type 
+            ,u.normal_atk_cast_time
+            ,u.search_area_width
+            ,u.comment
+            ,u.unit_name
+            FROM 
+            unit_skill_data b 
+            ,$enemyParameter a 
+            LEFT JOIN enemy_m_parts c ON a.enemy_id = c.enemy_id 
+            LEFT JOIN unit_enemy_data u ON a.unit_id = u.unit_id 
+            WHERE 
+            a.unit_id = b.unit_id 
+            AND a.enemy_id in ( ${enemyIdList.joinToString(", ")} )  
+        """
+        return getKotlinListByRaw(sqlString, EnemyData::class)
     }
 
     /***
@@ -1165,7 +1118,7 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getEnemy(enemyId: Int): RawEnemy? {
+    fun getEnemy(enemyId: Int): EnemyData? {
         return getEnemy(listOf(enemyId))?.firstOrNull()
             ?: getTowerEnemy(listOf(enemyId))?.firstOrNull()
     }
@@ -1187,80 +1140,76 @@ class DBHelper private constructor(
     /***
      * 获取友方召唤物
      */
-    fun getUnitMinion(minionId: Int): RawUnitMinion? {
-        return getBeanByRaw<RawUnitMinion>(
-            """
-                SELECT
-                a.*,
-                b.union_burst,
-                b.union_burst_evolution,
-                b.main_skill_1,
-                b.main_skill_evolution_1,
-                b.main_skill_2,
-                b.main_skill_evolution_2,
-                b.ex_skill_1,
-                b.ex_skill_evolution_1,
-                b.main_skill_3,
-                b.main_skill_4,
-                b.main_skill_5,
-                b.main_skill_6,
-                b.main_skill_7,
-                b.main_skill_8,
-                b.main_skill_9,
-                b.main_skill_10,
-                b.ex_skill_2,
-                b.ex_skill_evolution_2,
-                b.ex_skill_3,
-                b.ex_skill_evolution_3,
-                b.ex_skill_4,
-                b.ex_skill_evolution_4,
-                b.ex_skill_5,
-                b.sp_skill_1,
-                b.ex_skill_evolution_5,
-                b.sp_skill_2,
-                b.sp_skill_3,
-                b.sp_skill_4,
-                b.sp_skill_5
-            FROM
-                unit_skill_data b,
-                unit_data a
-            WHERE
-                a.unit_id = b.unit_id
-                AND a.unit_id = $minionId
-                """,
-            RawUnitMinion::class.java
-        )
+    fun getUnitMinion(minionId: Int): UnitMinion? {
+        val sqlString = """
+            SELECT
+            a.*,
+            b.union_burst,
+            b.union_burst_evolution,
+            b.main_skill_1,
+            b.main_skill_evolution_1,
+            b.main_skill_2,
+            b.main_skill_evolution_2,
+            b.ex_skill_1,
+            b.ex_skill_evolution_1,
+            b.main_skill_3,
+            b.main_skill_4,
+            b.main_skill_5,
+            b.main_skill_6,
+            b.main_skill_7,
+            b.main_skill_8,
+            b.main_skill_9,
+            b.main_skill_10,
+            b.ex_skill_2,
+            b.ex_skill_evolution_2,
+            b.ex_skill_3,
+            b.ex_skill_evolution_3,
+            b.ex_skill_4,
+            b.ex_skill_evolution_4,
+            b.ex_skill_5,
+            b.sp_skill_1,
+            b.ex_skill_evolution_5,
+            b.sp_skill_2,
+            b.sp_skill_3,
+            b.sp_skill_4,
+            b.sp_skill_5
+        FROM
+            unit_skill_data b,
+            unit_data a
+        WHERE
+            a.unit_id = b.unit_id
+            AND a.unit_id = $minionId
+        """
+        return getKotlinListByRaw(sqlString, UnitMinion::class)?.firstOrNull()
     }
 
     /***
      * 获取敌方召唤物
      */
-    fun getEnemyMinion(enemyId: Int): RawEnemy? {
-        return getBeanByRaw<RawEnemy>(
-            """
-                SELECT
-                d.unit_name,
-                d.prefab_id,
-                d.search_area_width,
-                d.atk_type,
-                d.move_speed,
-                a.*,
-                b.*,
-                d.normal_atk_cast_time,
-                c.child_enemy_parameter_1,
-                c.child_enemy_parameter_2,
-                c.child_enemy_parameter_3,
-                c.child_enemy_parameter_4,
-                c.child_enemy_parameter_5
-                FROM
-                enemy_parameter a
-                JOIN unit_skill_data AS b ON a.unit_id = b.unit_id
-                JOIN unit_enemy_data AS d ON a.unit_id = d.unit_id
-                LEFT JOIN enemy_m_parts c ON a.enemy_id = c.enemy_id
-                WHERE a.enemy_id = $enemyId
-                """,
-            RawEnemy::class.java
-        )
+    fun getEnemyMinion(enemyId: Int): EnemyData? {
+        val sqlString = """
+            SELECT
+            d.unit_name,
+            d.prefab_id,
+            d.search_area_width,
+            d.atk_type,
+            d.move_speed,
+            a.*,
+            b.*,
+            d.normal_atk_cast_time,
+            c.child_enemy_parameter_1,
+            c.child_enemy_parameter_2,
+            c.child_enemy_parameter_3,
+            c.child_enemy_parameter_4,
+            c.child_enemy_parameter_5
+            FROM
+            enemy_parameter a
+            JOIN unit_skill_data AS b ON a.unit_id = b.unit_id
+            JOIN unit_enemy_data AS d ON a.unit_id = d.unit_id
+            LEFT JOIN enemy_m_parts c ON a.enemy_id = c.enemy_id
+            WHERE a.enemy_id = $enemyId
+        """
+        return getKotlinListByRaw(sqlString, EnemyData::class)?.firstOrNull()
     }
 
     fun getStills() {
@@ -1331,7 +1280,7 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getSecretDungeonPeriods(): List<SecretDungeonSchedule>? {
+    fun getSecretDungeonPeriods(): List<SecretDungeonPeriod>? {
         val count = getOne(
             """SELECT COUNT(*) 
                                 FROM sqlite_master 
@@ -1341,19 +1290,17 @@ class DBHelper private constructor(
         if (!count.equals("1")) {
             return null
         }
-        return getKotlinListByRaw(
-            """
-                SELECT
-                    a.dungeon_name 'dungeon_name',
-                    a.description 'description',
-					sch.*
-                FROM dungeon_area AS a
-				JOIN secret_dungeon_schedule AS sch ON a.dungeon_area_id = sch.dungeon_area_id
-                ORDER BY
-                    a.dungeon_area_id DESC
-                """,
-            SecretDungeonSchedule::class
-        )
+        val sqlString = """
+            SELECT
+                a.dungeon_name 'dungeon_name',
+                a.description 'description',
+                sch.*
+            FROM dungeon_area AS a
+            JOIN secret_dungeon_schedule AS sch ON a.dungeon_area_id = sch.dungeon_area_id
+            ORDER BY
+                a.dungeon_area_id DESC
+        """
+        return getKotlinListByRaw(sqlString, SecretDungeonPeriod::class)
     }
 
     /***
@@ -1421,65 +1368,59 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getSekaiEnemy(enemyIdList: List<Int>): List<RawEnemy>? {
-        return getBeanListByRaw(
-            """
-                    SELECT 
-                    a.* 
-                    ,b.union_burst 
-                    ,b.union_burst_evolution 
-                    ,b.main_skill_1 
-                    ,b.main_skill_evolution_1 
-                    ,b.main_skill_2 
-                    ,b.main_skill_evolution_2 
-                    ,b.ex_skill_1 
-                    ,b.ex_skill_evolution_1 
-                    ,b.main_skill_3 
-                    ,b.main_skill_4 
-                    ,b.main_skill_5 
-                    ,b.main_skill_6 
-                    ,b.main_skill_7 
-                    ,b.main_skill_8 
-                    ,b.main_skill_9 
-                    ,b.main_skill_10 
-                    ,b.ex_skill_2 
-                    ,b.ex_skill_evolution_2 
-                    ,b.ex_skill_3 
-                    ,b.ex_skill_evolution_3 
-                    ,b.ex_skill_4 
-                    ,b.ex_skill_evolution_4 
-                    ,b.ex_skill_5 
-                    ,b.sp_skill_1 
-                    ,b.ex_skill_evolution_5 
-                    ,b.sp_skill_2 
-                    ,b.sp_skill_3 
-                    ,b.sp_skill_4 
-                    ,b.sp_skill_5 
-                    ,c.child_enemy_parameter_1 
-                    ,c.child_enemy_parameter_2 
-                    ,c.child_enemy_parameter_3 
-                    ,c.child_enemy_parameter_4 
-                    ,c.child_enemy_parameter_5 
-                    ,u.prefab_id 
-                    ,u.atk_type 
-                    ,u.normal_atk_cast_time
-					,u.search_area_width
-                    ,u.unit_name
-                    FROM 
-                    unit_skill_data b 
-                    ,sekai_enemy_parameter a 
-                    LEFT JOIN enemy_m_parts c ON a.sekai_enemy_id = c.enemy_id 
-                    LEFT JOIN unit_enemy_data u ON a.unit_id = u.unit_id 
-                    WHERE 
-                    a.unit_id = b.unit_id 
-                    AND a.sekai_enemy_id in ( %s )  
-                    """.format(
-                enemyIdList.toString()
-                    .replace("[", "")
-                    .replace("]", "")
-            ),
-            RawEnemy::class.java
-        )
+    fun getSekaiEnemy(enemyIdList: List<Int>): List<EnemyData>? {
+        val sqlString = """
+            SELECT 
+            a.* 
+            ,b.union_burst 
+            ,b.union_burst_evolution 
+            ,b.main_skill_1 
+            ,b.main_skill_evolution_1 
+            ,b.main_skill_2 
+            ,b.main_skill_evolution_2 
+            ,b.ex_skill_1 
+            ,b.ex_skill_evolution_1 
+            ,b.main_skill_3 
+            ,b.main_skill_4 
+            ,b.main_skill_5 
+            ,b.main_skill_6 
+            ,b.main_skill_7 
+            ,b.main_skill_8 
+            ,b.main_skill_9 
+            ,b.main_skill_10 
+            ,b.ex_skill_2 
+            ,b.ex_skill_evolution_2 
+            ,b.ex_skill_3 
+            ,b.ex_skill_evolution_3 
+            ,b.ex_skill_4 
+            ,b.ex_skill_evolution_4 
+            ,b.ex_skill_5 
+            ,b.sp_skill_1 
+            ,b.ex_skill_evolution_5 
+            ,b.sp_skill_2 
+            ,b.sp_skill_3 
+            ,b.sp_skill_4 
+            ,b.sp_skill_5 
+            ,c.child_enemy_parameter_1 
+            ,c.child_enemy_parameter_2 
+            ,c.child_enemy_parameter_3 
+            ,c.child_enemy_parameter_4 
+            ,c.child_enemy_parameter_5 
+            ,u.prefab_id 
+            ,u.atk_type 
+            ,u.normal_atk_cast_time
+            ,u.search_area_width
+            ,u.unit_name
+            FROM 
+            unit_skill_data b 
+            ,sekai_enemy_parameter a 
+            LEFT JOIN enemy_m_parts c ON a.sekai_enemy_id = c.enemy_id 
+            LEFT JOIN unit_enemy_data u ON a.unit_id = u.unit_id 
+            WHERE 
+            a.unit_id = b.unit_id 
+            AND a.sekai_enemy_id in ( ${enemyIdList.joinToString(", ")} )  
+        """
+        return getKotlinListByRaw(sqlString, EnemyData::class)
     }
 
     /***
@@ -1487,8 +1428,8 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getSekaiEnemy(enemyId: Int): RawEnemy? {
-        return getSekaiEnemy(listOf(enemyId))?.get(0)
+    fun getSekaiEnemy(enemyId: Int): EnemyData? {
+        return getSekaiEnemy(listOf(enemyId))?.firstOrNull()
     }
 
     fun getSpecialEventCount(): Int {
@@ -1535,14 +1476,12 @@ class DBHelper private constructor(
         return getKotlinListByRaw(sqlString, SpecialEventBoss::class)
     }
 
-    fun getKaiserRestriction(group: Int): List<RawRestriction>? {
-        return getBeanListByRaw(
-            """
+    fun getKaiserRestriction(group: Int): List<Restriction>? {
+        val sqlString = """
             SELECT * FROM kaiser_restriction_group
             WHERE restriction_group_id = $group
-            """.trimIndent(),
-            RawRestriction::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, Restriction::class)
     }
 
     fun getLegionEvent(): List<SpecialEvent>? {
@@ -1576,14 +1515,12 @@ class DBHelper private constructor(
         return getKotlinListByRaw(sqlString, SpecialEventBoss::class)
     }
 
-    fun getLegionEffect(bossId: Int): List<RawLegionEffectUnit>? {
-        return getBeanListByRaw(
-            """
+    fun getLegionEffect(bossId: Int): List<LegionEffectUnit>? {
+        val sqlString = """
             SELECT * FROM legion_effective_unit
             WHERE legion_boss_id = $bossId
-            """.trimIndent(),
-            RawLegionEffectUnit::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, LegionEffectUnit::class)
     }
 
     /***
@@ -1605,19 +1542,13 @@ class DBHelper private constructor(
     /***
      * 获取掉落奖励
      */
-    fun getEnemyRewardData(dropRewardIdList: List<Int>): List<RawEnemyRewardData>? {
-        return getBeanListByRaw(
-            """
-                SELECT * 
-                FROM enemy_reward_data 
-                WHERE drop_reward_id IN ( %s ) 
-                """.format(
-                dropRewardIdList.toString()
-                    .replace("[", "")
-                    .replace("]", "")
-            ),
-            RawEnemyRewardData::class.java
-        )
+    fun getEnemyRewardData(dropRewardIdList: List<Int>): List<EnemyRewardData>? {
+        val sqlString = """
+            SELECT * 
+            FROM enemy_reward_data 
+            WHERE drop_reward_id IN ( ${dropRewardIdList.joinToString(", ")} ) 
+        """
+        return getKotlinListByRaw(sqlString, EnemyRewardData::class)
     }
 
     /***
@@ -1634,12 +1565,12 @@ class DBHelper private constructor(
     /***
      * 获取free gacha日程
      */
-    fun getFreeGachaSchedule(nowTimeString: String?): List<RawScheduleFreeGacha>? {
+    fun getFreeGachaSchedule(nowTimeString: String?): List<ScheduleFreeGacha>? {
         var sqlString = " SELECT * FROM campaign_freegacha "
         nowTimeString?.let {
             sqlString += " WHERE end_time > '$it' "
         }
-        return getBeanListByRaw(sqlString, RawScheduleFreeGacha::class.java)
+        return getKotlinListByRaw(sqlString, ScheduleFreeGacha::class)
     }
 
     fun getGachaSchedule(nowTimeString: String?): List<GachaData>? {
@@ -1664,12 +1595,12 @@ class DBHelper private constructor(
     /***
      * 获取露娜塔日程
      */
-    fun getSecretDungeonSchedule(nowTimeString: String?): List<SecretDungeonSchedule>? {
+    fun getSecretDungeonSchedule(nowTimeString: String?): List<SecretDungeonPeriod>? {
         var sqlString = " SELECT * FROM secret_dungeon_schedule "
         nowTimeString?.let {
             sqlString += " WHERE end_time > '$it' "
         }
-        return getBeanListByRaw(sqlString, SecretDungeonSchedule::class.java)
+        return getKotlinListByRaw(sqlString, SecretDungeonPeriod::class)
     }
 
     /***
@@ -1729,13 +1660,9 @@ class DBHelper private constructor(
         return getKotlinListByRaw(sqlString, HatsuneItem::class)
     }
 
-    fun getSrtPanel(): List<RawSrtPanel>? {
-        return getBeanListByRaw(
-            """
-            SELECT * FROM srt_panel ORDER BY panel_id, reading_id ASC
-            """,
-            RawSrtPanel::class.java
-        )
+    fun getSrtPanel(): List<SrtPanelData>? {
+        val sqlString = "SELECT * FROM srt_panel ORDER BY panel_id, reading_id ASC"
+        return getKotlinListByRaw(sqlString, SrtPanelData::class)
     }
 
     /***
@@ -1789,66 +1716,60 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getTowerEnemy(enemyIdList: List<Int>): List<RawEnemy>? {
-        return getBeanListByRaw(
-            """
-                    SELECT 
-                    a.* 
-                    ,b.union_burst 
-                    ,b.union_burst_evolution 
-                    ,b.main_skill_1 
-                    ,b.main_skill_evolution_1 
-                    ,b.main_skill_2 
-                    ,b.main_skill_evolution_2 
-                    ,b.ex_skill_1 
-                    ,b.ex_skill_evolution_1 
-                    ,b.main_skill_3 
-                    ,b.main_skill_4 
-                    ,b.main_skill_5 
-                    ,b.main_skill_6 
-                    ,b.main_skill_7 
-                    ,b.main_skill_8 
-                    ,b.main_skill_9 
-                    ,b.main_skill_10 
-                    ,b.ex_skill_2 
-                    ,b.ex_skill_evolution_2 
-                    ,b.ex_skill_3 
-                    ,b.ex_skill_evolution_3 
-                    ,b.ex_skill_4 
-                    ,b.ex_skill_evolution_4 
-                    ,b.ex_skill_5 
-                    ,b.sp_skill_1 
-                    ,b.ex_skill_evolution_5 
-                    ,b.sp_skill_2 
-                    ,b.sp_skill_3 
-                    ,b.sp_skill_4 
-                    ,b.sp_skill_5 
-                    ,c.child_enemy_parameter_1 
-                    ,c.child_enemy_parameter_2 
-                    ,c.child_enemy_parameter_3 
-                    ,c.child_enemy_parameter_4 
-                    ,c.child_enemy_parameter_5 
-                    ,u.prefab_id 
-                    ,u.atk_type 
-                    ,u.normal_atk_cast_time
-					,u.search_area_width
-                    ,u.comment
-                    ,u.unit_name
-                    FROM 
-                    unit_skill_data b 
-                    ,tower_enemy_parameter a 
-                    LEFT JOIN enemy_m_parts c ON a.enemy_id = c.enemy_id 
-                    LEFT JOIN unit_enemy_data u ON a.unit_id = u.unit_id 
-                    WHERE 
-                    a.unit_id = b.unit_id 
-                    AND a.enemy_id in ( %s )  
-                    """.format(
-                enemyIdList.toString()
-                    .replace("[", "")
-                    .replace("]", "")
-            ),
-            RawEnemy::class.java
-        )
+    fun getTowerEnemy(enemyIdList: List<Int>): List<EnemyData>? {
+        val sqlString = """
+            SELECT 
+            a.* 
+            ,b.union_burst 
+            ,b.union_burst_evolution 
+            ,b.main_skill_1 
+            ,b.main_skill_evolution_1 
+            ,b.main_skill_2 
+            ,b.main_skill_evolution_2 
+            ,b.ex_skill_1 
+            ,b.ex_skill_evolution_1 
+            ,b.main_skill_3 
+            ,b.main_skill_4 
+            ,b.main_skill_5 
+            ,b.main_skill_6 
+            ,b.main_skill_7 
+            ,b.main_skill_8 
+            ,b.main_skill_9 
+            ,b.main_skill_10 
+            ,b.ex_skill_2 
+            ,b.ex_skill_evolution_2 
+            ,b.ex_skill_3 
+            ,b.ex_skill_evolution_3 
+            ,b.ex_skill_4 
+            ,b.ex_skill_evolution_4 
+            ,b.ex_skill_5 
+            ,b.sp_skill_1 
+            ,b.ex_skill_evolution_5 
+            ,b.sp_skill_2 
+            ,b.sp_skill_3 
+            ,b.sp_skill_4 
+            ,b.sp_skill_5 
+            ,c.child_enemy_parameter_1 
+            ,c.child_enemy_parameter_2 
+            ,c.child_enemy_parameter_3 
+            ,c.child_enemy_parameter_4 
+            ,c.child_enemy_parameter_5 
+            ,u.prefab_id 
+            ,u.atk_type 
+            ,u.normal_atk_cast_time
+            ,u.search_area_width
+            ,u.comment
+            ,u.unit_name
+            FROM 
+            unit_skill_data b 
+            ,tower_enemy_parameter a 
+            LEFT JOIN enemy_m_parts c ON a.enemy_id = c.enemy_id 
+            LEFT JOIN unit_enemy_data u ON a.unit_id = u.unit_id 
+            WHERE 
+            a.unit_id = b.unit_id 
+            AND a.enemy_id in ( ${enemyIdList.joinToString(", ")} )  
+        """
+        return getKotlinListByRaw(sqlString, EnemyData::class)
     }
 
     /***
@@ -1908,39 +1829,33 @@ class DBHelper private constructor(
     /***
      * 获取装备碎片
      */
-    fun getEquipmentPiece(): List<RawEquipmentPiece>? {
-        return getBeanListByRaw(
-            """
+    fun getEquipmentPiece(): List<EquipmentPiece>? {
+        val sqlString = """
             SELECT 
             a.*, 
             b.equipment_id 'crafted'
             FROM equipment_data as a
             LEFT JOIN equipment_craft as b on a.equipment_id = b.condition_equipment_id_1 
             WHERE a.equipment_id >= 113000
-            """,
-            RawEquipmentPiece::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, EquipmentPiece::class)
     }
 
-    fun getEquipmentPiece(pieceId: Int): RawEquipmentPiece? {
-        return getBeanByRaw(
-            """
+    fun getEquipmentPiece(pieceId: Int): EquipmentPiece? {
+        val sqlString = """
             SELECT 
             a.*, 
             b.equipment_id 'crafted'
             FROM equipment_data as a
             LEFT JOIN equipment_craft as b on a.equipment_id = b.condition_equipment_id_1 
             WHERE a.equipment_id = $pieceId
-            """,
-            RawEquipmentPiece::class.java
-        )
+        """
+        return getKotlinListByRaw(sqlString, EquipmentPiece::class)?.firstOrNull()
     }
 
-    fun getUnitCoefficient(): RawUnitCoefficient? {
-        return getBeanByRaw(
-            "SELECT * FROM unit_status_coefficient",
-            RawUnitCoefficient::class.java
-        )
+    fun getUnitCoefficient(): UnitCoefficient? {
+        val sqlString = "SELECT * FROM unit_status_coefficient"
+        return getKotlinListByRaw(sqlString, UnitCoefficient::class)?.firstOrNull()
     }
 
     /***

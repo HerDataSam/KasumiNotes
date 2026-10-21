@@ -3,6 +3,7 @@ package com.github.malitsplus.shizurunotes.data
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.Statics
+import com.github.malitsplus.shizurunotes.db.Column
 import java.lang.Integer.min
 
 class Equipment(
@@ -122,10 +123,10 @@ class Equipment(
 }
 
 class EquipmentPiece(
-    private val id: Int,
-    private val name: String,
-    private val description: String,
-    private val crafted: Int
+    @Column("equipment_id") val id: Int,
+    @Column("equipment_name") val name: String,
+    val description: String = "",
+    val crafted: Int = 0
 ) : Item {
     override val itemId: Int = id
     override val itemName: String = name

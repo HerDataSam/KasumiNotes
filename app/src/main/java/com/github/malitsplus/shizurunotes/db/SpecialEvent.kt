@@ -16,13 +16,13 @@ class SpecialEvent(
 ) {
     fun getKaiserBattle(): SpecialBattle? {
         val rawRestriction = DBHelper.get().getKaiserRestriction(bossId)
-        val charaList = rawRestriction?.map { it.unit_id } ?: emptyList()
+        val charaList = rawRestriction?.map { it.unitId } ?: emptyList()
         return commonPart(charaList)
     }
 
     fun getLegionBattle(): SpecialBattle? {
         val rawLegionEffectUnits = DBHelper.get().getLegionEffect(bossId)
-        val charaList = rawLegionEffectUnits?.map { it.unit_id } ?: emptyList()
+        val charaList = rawLegionEffectUnits?.map { it.unitId } ?: emptyList()
         return commonPart(charaList)
     }
 

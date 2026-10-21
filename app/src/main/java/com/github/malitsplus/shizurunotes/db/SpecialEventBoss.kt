@@ -18,7 +18,7 @@ class SpecialEventBoss(
     fun getKaiserBattle(): SpecialBattle? {
         val bossId = DBHelper.get().getKaiserSpecialBossGuess()
         val rawRestriction = DBHelper.get().getKaiserRestriction(bossId)
-        val charaList = rawRestriction?.map { it.unit_id } ?: emptyList()
+        val charaList = rawRestriction?.map { it.unitId } ?: emptyList()
         val bossName = I18N.getString(R.string.text_kaiser_mode, mode)
         return commonPart(bossId, bossName, charaList)
     }
@@ -26,7 +26,7 @@ class SpecialEventBoss(
     fun getLegionBattle(): SpecialBattle? {
         val bossId = DBHelper.get().getKaiserSpecialBossGuess()
         val rawLegionEffectUnits = DBHelper.get().getLegionEffect(bossId)
-        val charaList = rawLegionEffectUnits?.map { it.unit_id } ?: emptyList()
+        val charaList = rawLegionEffectUnits?.map { it.unitId } ?: emptyList()
         val bossName = I18N.getString(R.string.text_boss_mode, mode)
         return commonPart(bossId, bossName, charaList)
     }

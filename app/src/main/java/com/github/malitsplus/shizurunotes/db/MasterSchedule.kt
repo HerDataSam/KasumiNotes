@@ -56,7 +56,7 @@ class MasterSchedule {
             scheduleList.add(
                 EventSchedule(
                     it.dungeonAreaId, "", EventType.SecretDungeon,
-                    LocalDateTime.parse(it.startTime, formatter), LocalDateTime.parse(it.endTime, formatter)
+                    it.startTime, it.endTime
                 )
             )
         }
@@ -109,9 +109,9 @@ class MasterSchedule {
             DBHelper.get().getFreeGachaSchedule(null)?.forEach {
                 scheduleList.add(
                     EventSchedule(
-                        it.campaign_id, "", EventType.Gacha,
-                        LocalDateTime.parse(it.start_time, formatter),
-                        LocalDateTime.parse(it.end_time, formatter)
+                        it.campaignId, "", EventType.Gacha,
+                        LocalDateTime.parse(it.startTime, formatter),
+                        LocalDateTime.parse(it.endTime, formatter)
                     )
                 )
             }

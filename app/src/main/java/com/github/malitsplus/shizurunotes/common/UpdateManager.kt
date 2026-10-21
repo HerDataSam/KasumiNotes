@@ -20,7 +20,7 @@ import com.github.malitsplus.shizurunotes.common.I18N.application
 import com.github.malitsplus.shizurunotes.db.ActionPrefab
 import com.github.malitsplus.shizurunotes.db.DBExtensionRepository
 import com.github.malitsplus.shizurunotes.db.ExtensionDB
-import com.github.malitsplus.shizurunotes.db.RawSkillPrefab
+import com.github.malitsplus.shizurunotes.db.SkillPrefabData
 import com.github.malitsplus.shizurunotes.user.UserData
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.github.malitsplus.shizurunotes.utils.BrotliUtils
@@ -580,9 +580,9 @@ class UpdateManager private constructor(
                 }
             }
             val fileContents = stringBuilder.toString()
-            val prefab = JsonUtils.getBeanFromJson<RawSkillPrefab>(fileContents, RawSkillPrefab::class.java)
+            val prefab = JsonUtils.getBeanFromJson<SkillPrefabData>(fileContents, SkillPrefabData::class.java)
             // TODO: attack
-            val skillInfoData = mutableListOf<RawSkillPrefab.SkillInfoData>()
+            val skillInfoData = mutableListOf<SkillPrefabData.SkillInfoData>()
             skillInfoData.addAll(prefab.UnionBurstList)
             skillInfoData.addAll(prefab.MainSkillList)
             skillInfoData.addAll(prefab.SpecialSkillList)
@@ -590,7 +590,7 @@ class UpdateManager private constructor(
             skillInfoData.addAll(prefab.UnionBurstEvolutionList)
             skillInfoData.addAll(prefab.MainSkillEvolutionList)
             skillInfoData.addAll(prefab.SubUnionBurstList)
-            //skillInfoData.add(RawSkillPrefab.SkillInfoData(prefab.Attack))
+            //skillInfoData.add(SkillPrefabData.SkillInfoData(prefab.Attack))
 
             val actionPrefabList = mutableListOf<ActionPrefab>()
             skillInfoData.forEach { skillData ->

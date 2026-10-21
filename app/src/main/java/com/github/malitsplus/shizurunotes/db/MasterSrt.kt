@@ -7,11 +7,11 @@ class MasterSrt {
         val srtPanelList = mutableListOf<SrtPanel>()
         DBHelper.get().getSrtPanel()?.forEach {
             val srtPanel = SrtPanel(
-                it.reading_id,
+                it.readingId,
                 it.reading,
-                it.read_type,
-                it.panel_id,
-                it.detail_text
+                it.readType,
+                it.panelId,
+                it.detailText
             )
 
             srtPanelList.add(srtPanel)

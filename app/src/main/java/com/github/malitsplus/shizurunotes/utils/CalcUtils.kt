@@ -5,6 +5,7 @@ import com.github.malitsplus.shizurunotes.data.UnitCoefficient
 import com.github.malitsplus.shizurunotes.db.DBHelper
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 class CalcUtils {
@@ -22,11 +23,7 @@ class CalcUtils {
         }
 
         fun getTPStackRatioDamage(searchAreaWidth: Int): Double {
-            return when {
-                searchAreaWidth <= 300 -> 0.5
-                searchAreaWidth > 600 -> 0.5
-                else -> 0.5
-            }
+            return 0.5
         }
 
         fun getTPRecoveryFromDamage(
@@ -84,41 +81,42 @@ class CalcUtils {
                 property = property.plus(passiveSkillProperty.reverse())
             }
 
-            val unitCoefficient = DBHelper.get().getUnitCoefficient()?.coefficient ?: UnitCoefficient()
+            val unitCoefficient = DBHelper.get().getUnitCoefficient() ?: UnitCoefficient()
+            val coefProperty = unitCoefficient.property ?: Property()
             // calculate combat power of charaProperty
-            var powerSum = property.multiplyElementWise(unitCoefficient.Property)
+            var powerSum = property.multiplyElementWise(coefProperty)
 
             var skillSum = 0.0
             // consider all skill levels are the same with chara level
             // UB
             if (displayRarity >= 6) {
-                skillSum += unitCoefficient.ub_evolution_slv_coefficient.times(displayLevel)
-                skillSum += unitCoefficient.ub_evolution_coefficient
+                skillSum += unitCoefficient.ubEvolutionSlvCoefficient * displayLevel
+                skillSum += unitCoefficient.ubEvolutionCoefficient
             } else {
                 skillSum += displayLevel * 1.0
             }
             // skill 1
             if (displayUniqueEquipmentLevel > 0) {
-                skillSum += unitCoefficient.skill1_evolution_slv_coefficient.times(displayLevel)
-                skillSum += unitCoefficient.skill1_evolution_coefficient
+                skillSum += unitCoefficient.skill1EvolutionSlvCoefficient * displayLevel
+                skillSum += unitCoefficient.skill1EvolutionCoefficient
             } else {
                 skillSum += displayLevel * 1.0
             }
-            // skill 2 (no evolution yet)
+            // skill 2
             if (displayUniqueEquipmentLevel2 > 0) {
-                skillSum += unitCoefficient.skill2_evolution_slv_coefficient.times(displayLevel)
-                skillSum += unitCoefficient.skill2_evolution_coefficient
+                skillSum += unitCoefficient.skill2EvolutionSlvCoefficient * displayLevel
+                skillSum += unitCoefficient.skill2EvolutionCoefficient
             } else {
                 skillSum += displayLevel * 1.0
             }
             // EX skill
             if (displayRarity >= 5) {
-                skillSum += unitCoefficient.exskill_evolution_coefficient
+                skillSum += unitCoefficient.exskillEvolutionCoefficient.toDouble()
             }
             skillSum += displayLevel * 1.0
 
-            powerSum += skillSum.times(unitCoefficient.skill_lv_coefficient)
-            return Math.pow(powerSum, unitCoefficient.overall_coefficient).roundToInt()
+            powerSum += skillSum * unitCoefficient.skillLvCoefficient
+            return powerSum.pow(unitCoefficient.overallCoefficient).roundToInt()
         }
     }
 }

@@ -26,11 +26,13 @@ class SekaiEventAdapter(
                     thisSekaiEvent.startTime.format(formatter),
                     thisSekaiEvent.endTime.format(timeFormatter)
                 )
-            clickListener = View.OnClickListener {
-                sharedClanBattle.mSetSelectedBoss(thisSekaiEvent.SekaiBoss)
-                it.findNavController().navigate(
-                    SekaiEventFragmentDirections.actionNavSekaiEventToNavEnemy()
-                )
+            clickListener = View.OnClickListener { view ->
+                thisSekaiEvent.SekaiBoss?.let { boss ->
+                    sharedClanBattle.mSetSelectedBoss(boss)
+                    view.findNavController().navigate(
+                        SekaiEventFragmentDirections.actionNavSekaiEventToNavEnemy()
+                    )
+                }
             }
             executePendingBindings()
         }

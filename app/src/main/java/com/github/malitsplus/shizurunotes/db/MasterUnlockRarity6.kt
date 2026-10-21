@@ -10,25 +10,25 @@ class MasterUnlockRarity6 {
         val rarity6StatusList = mutableListOf<Rarity6Status>()
         var countItem = 0
         DBHelper.get().getUnlockRarity6(chara.unitId)?.forEach {
-            if (it.unlock_flag == 1) { // unlocked
-                DBHelper.get().getItemData(it.material_id)?.let { item ->
+            if (it.unlockFlag == 1) { // unlocked
+                DBHelper.get().getItemData(it.materialId)?.let { item ->
                     rarity6StatusList.add(
                         Rarity6Status(
                             GeneralItem(
-                                item.item_id,
-                                item.item_name,
+                                item.itemId,
+                                item.itemName,
                                 ItemType.GENERAL_ITEM,
                                 item.description,
-                                item.item_id
+                                item.itemId
                             ),
-                            countItem + it.material_count,
+                            countItem + it.materialCount,
                             it.property
                         )
                     )
                 }
                 countItem = 0
             } else {
-                countItem += it.material_count
+                countItem += it.materialCount
             }
         }
         return rarity6StatusList

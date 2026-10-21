@@ -175,7 +175,7 @@ class Skill(
         }
     }
 
-    val actions: List<Action> = mutableListOf()
+    val actions: MutableList<Action> = mutableListOf()
     var actionRawList: List<ActionRaw> = ArrayList()
     var skillType = 0
     var skillAreaWidth = 0
@@ -246,7 +246,7 @@ class Skill(
                         // https://github.com/MalitsPlus/ShizuruNotes/issues/63
                         DBHelper.get().getCharaPromotionStatus(unitId)?.forEach {
                             minion?.apply {
-                                promotionStatuses[it.promotion_level] = it.promotionStatus
+                                promotionStatuses[it.promotionLevel] = it.promotionStatus
                             }
                         }
                         DBHelper.get().getUnitAttackPattern(unitId)?.forEach {

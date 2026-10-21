@@ -42,13 +42,14 @@ class SekaiEvent(
         }
     }
 
-    val SekaiBoss: Enemy by lazy {
-        DBHelper.get().getSekaiEnemy(SekaiBossId)?.enemy ?: Enemy(SekaiBossId)
+    val SekaiBoss: Enemy? by lazy {
+        DBHelper.get().getSekaiEnemy(SekaiBossId)?.enemy
     }
 
     val sekaiEventName: String get() = name
 
     val sekaiEventText: String by lazy {
-        "$name - ${SekaiBoss.name}"
+        val bossName = SekaiBoss?.name ?: ""
+        "$name - $bossName"
     }
 }

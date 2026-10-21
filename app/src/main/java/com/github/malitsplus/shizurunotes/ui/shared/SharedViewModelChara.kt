@@ -240,15 +240,15 @@ class SharedViewModelChara : ViewModel() {
             //loveLevel = it.love_level
 
             // add love_level
-            if (it.chara_id_1 == chara.charaId) {
+            if (it.charaId1 == chara.charaId) {
                 chara.storyStatusList.add(it.getCharaStoryStatus(chara))
                 //chara.storyProperty[it.love_level] = property
             } else {
-                if (chara.otherStoryProperty[it.chara_id_1].isNullOrEmpty()) {
-                    chara.otherStoryProperty[it.chara_id_1] = mutableListOf(it.getCharaStoryStatus(chara))
+                if (chara.otherStoryProperty[it.charaId1].isNullOrEmpty()) {
+                    chara.otherStoryProperty[it.charaId1] = mutableListOf(it.getCharaStoryStatus(chara))
                     //chara.otherStoryProperty[charaId]?.set(1, Property())
                 } else {
-                    chara.otherStoryProperty[it.chara_id_1]?.add(it.getCharaStoryStatus(chara))
+                    chara.otherStoryProperty[it.charaId1]?.add(it.getCharaStoryStatus(chara))
                 }
             }
         }
@@ -281,7 +281,7 @@ class SharedViewModelChara : ViewModel() {
     private fun setCharaPromotionStatus(chara: Chara) {
         val promotionStatus = mutableMapOf<Int, Property>()
         get().getCharaPromotionStatus(chara.unitId)?.forEach {
-            promotionStatus[it.promotion_level] = it.promotionStatus
+            promotionStatus[it.promotionLevel] = it.promotionStatus
         }
         chara.promotionStatus = promotionStatus
 
@@ -289,7 +289,7 @@ class SharedViewModelChara : ViewModel() {
         val maxPromotionLevel = promotionStatus.keys.maxByOrNull { it } ?: 1
         if (maxPromotionLevel >= 20) {
             get().getCharaPromotionBonus(chara.unitId)?.forEach {
-                promotionBonus[it.promotion_level] = it.promotionStatus
+                promotionBonus[it.promotionLevel] = it.promotionStatus
             }
         }
         chara.promotionBonus = promotionBonus
@@ -305,11 +305,11 @@ class SharedViewModelChara : ViewModel() {
                 equipmentMap[id]?.let {
                     equipmentList.add(it)
                     equipmentLevel.add(it.maxEnhanceLevel)
-                    it.addCharaEquipmentLink(chara.unitId, chara.prefabId, chara.searchAreaWidth, slots.promotion_level)
+                    it.addCharaEquipmentLink(chara.unitId, chara.prefabId, chara.searchAreaWidth, slots.promotionLevel)
                 }
             }
-            rankEquipments[slots.promotion_level] = equipmentList
-            displayEquipments[slots.promotion_level] = equipmentLevel
+            rankEquipments[slots.promotionLevel] = equipmentList
+            displayEquipments[slots.promotionLevel] = equipmentLevel
         }
         chara.rankEquipments = rankEquipments
         chara.displayEquipments = displayEquipments

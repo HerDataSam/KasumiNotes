@@ -15,7 +15,7 @@ class SkillActionClassListViewModel : ViewModel() {
             val skillClasses = DBHelper.get().getSkillActionClasses()
 
             skillClasses?.forEach {
-                field.add(SkillClassVT(Pair(it.action_type, ActionParameter.description(it.action_type))))
+                field.add(SkillClassVT(Pair(it.actionType, ActionParameter.description(it.actionType))))
             }
             return field
         }
