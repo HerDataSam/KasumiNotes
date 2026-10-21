@@ -24,11 +24,7 @@ class ClanBattlePeriod(
         parseDateTime(endTimeString)
     }
 
-    val phaseList = mutableListOf<ClanBattlePhase>().apply {
-        DBHelper.get().getClanBattlePhase(clanBattleId)?.forEach {
-            this.add(it)
-        }
-    }
+    val phaseList = mutableListOf<ClanBattlePhase>()
 
     var iconBoss1: String = ""
     var iconBoss2: String = ""
@@ -38,13 +34,6 @@ class ClanBattlePeriod(
     var zodiacImage: Int
 
     init {
-        if (phaseList.size > 0) {
-            iconBoss1 = phaseList[0].bossList.getOrNull(0)?.iconUrl ?: ""
-            iconBoss2 = phaseList[0].bossList.getOrNull(1)?.iconUrl ?: ""
-            iconBoss3 = phaseList[0].bossList.getOrNull(2)?.iconUrl ?: ""
-            iconBoss4 = phaseList[0].bossList.getOrNull(3)?.iconUrl ?: ""
-            iconBoss5 = phaseList[0].bossList.getOrNull(4)?.iconUrl ?: ""
-        }
         zodiacImage = when (startTime.monthValue) {
             2 -> R.drawable.zodiac_aquarious
             3 -> R.drawable.zodiac_pisces
@@ -59,6 +48,17 @@ class ClanBattlePeriod(
             12 -> R.drawable.zodiac_sagittarious
             1 -> R.drawable.zodiac_capricorn
             else -> R.drawable.mic_chara_icon_place_holder
+        }
+    }
+
+    fun loadBossIcons() {
+        val icons = DBHelper.get().getClanBattleBossIcons(clanBattleId)
+        if (icons.size >= 5) {
+            iconBoss1 = icons[0]
+            iconBoss2 = icons[1]
+            iconBoss3 = icons[2]
+            iconBoss4 = icons[3]
+            iconBoss5 = icons[4]
         }
     }
 

@@ -975,10 +975,65 @@ class DBHelper private constructor(
             FROM clan_battle_period as cbp
             INNER JOIN clan_battle_schedule as cbs
             ON cbp.clan_battle_id = cbs.clan_battle_id
+            INNER JOIN clan_battle_2_map_data as map
+            ON cbp.clan_battle_id = map.clan_battle_id
             WHERE cbp.clan_battle_id > 1014 
+            GROUP BY cbp.clan_battle_id
             ORDER BY cbp.clan_battle_id DESC
         """
         return getKotlinListByRaw(sqlString, ClanBattlePeriod::class)
+    }
+
+    /***
+     * 获取会战Boss图标
+     * @param clanBattleId
+     * @return
+     */
+    fun getClanBattleBossIcons(clanBattleId: Int): List<String> {
+        if (!FileUtils.checkFile(FileUtils.getDbFilePath())) return emptyList()
+
+        val mapSql = "SELECT wave_group_id_1, wave_group_id_2, wave_group_id_3, wave_group_id_4, wave_group_id_5 FROM clan_battle_2_map_data WHERE clan_battle_id = $clanBattleId LIMIT 1"
+        val cursorMap = readableDatabase.rawQuery(mapSql, null)
+        val waveGroupIds = mutableListOf<Int>()
+        if (cursorMap.moveToFirst()) {
+            for (i in 0 until 5) {
+                val waveId = cursorMap.getInt(i)
+                if (waveId != 0) {
+                    waveGroupIds.add(waveId)
+                }
+            }
+        }
+        cursorMap.close()
+        if (waveGroupIds.isEmpty()) return emptyList()
+
+        val enemyParameter = if (UserSettings.get().getUserServer() == "jp")
+            "(SELECT * FROM enemy_parameter UNION ALL SELECT * FROM sre_enemy_parameter)"
+        else
+            "enemy_parameter"
+
+        val iconUrls = mutableListOf<String>()
+        for (waveId in waveGroupIds) {
+            val sqlString = """
+                SELECT u.prefab_id
+                FROM wave_group_data w
+                JOIN $enemyParameter e ON w.enemy_id_1 = e.enemy_id
+                JOIN unit_enemy_data u ON e.unit_id = u.unit_id
+                WHERE w.wave_group_id = $waveId
+                LIMIT 1
+            """
+            val cursor = readableDatabase.rawQuery(sqlString, null)
+            if (cursor.moveToFirst()) {
+                val prefabId = cursor.getInt(0)
+                val iconUrl = if (prefabId in 100000..199999) {
+                    Statics.SHADOW_ICON_URL.format(prefabId + 30)
+                } else {
+                    Statics.ICON_URL.format(prefabId)
+                }
+                iconUrls.add(iconUrl)
+            }
+            cursor.close()
+        }
+        return iconUrls
     }
 
     /***

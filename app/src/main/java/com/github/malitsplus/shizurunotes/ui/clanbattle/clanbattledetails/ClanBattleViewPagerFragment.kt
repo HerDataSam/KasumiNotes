@@ -32,24 +32,25 @@ class ClanBattleViewPagerFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        //sharedViewModel.loadBossData()
+        sharedViewModel.loadBossData()
         sharedViewModel.selectedPeriod.observe(viewLifecycleOwner) {
-            binding.clanBattleProgressBar.visibility = if (it.phaseList[0].bossList.isEmpty()) {
-                View.VISIBLE
+            if (it == null) return@observe
+            if (it.phaseList.isEmpty()) {
+                binding.clanBattleProgressBar.visibility = View.VISIBLE
             } else {
-                View.GONE
+                binding.clanBattleProgressBar.visibility = View.GONE
+                period = it
+                val tabLayout = binding.clanBattleViewPagerTab
+                val viewPager = binding.clanBattleViewPager2
+                viewPager.adapter =
+                    ClanBattleViewPagerAdapter(
+                        this,
+                        period.phaseList
+                    )
+                TabLayoutMediator(tabLayout, viewPager) { tab, position ->
+                    tab.text = getTabTitle(position)
+                }.attach()
             }
-            period = it
-            val tabLayout = binding.clanBattleViewPagerTab
-            val viewPager = binding.clanBattleViewPager2
-            viewPager.adapter =
-                ClanBattleViewPagerAdapter(
-                    this,
-                    period.phaseList
-                )
-            TabLayoutMediator(tabLayout, viewPager) { tab, position ->
-                tab.text = getTabTitle(position)
-            }.attach()
         }
 
         binding.clanBattleViewPagerToolbar.setNavigationOnClickListener {

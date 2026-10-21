@@ -37,9 +37,8 @@ class SharedViewModelClanBattle : ViewModel() {
             thread(start = true) {
                 val innerPeriodList = mutableListOf<ClanBattlePeriod>()
                 DBHelper.get().getClanBattlePeriod()?.forEach { period ->
-                    if (period.phaseList.isNotEmpty()) {
-                        innerPeriodList.add(period)
-                    }
+                    period.loadBossIcons()
+                    innerPeriodList.add(period)
                 }
                 periodList.postValue(innerPeriodList)
                 loadingFlag.postValue(false)
@@ -49,15 +48,14 @@ class SharedViewModelClanBattle : ViewModel() {
 
     fun loadBossData() {
         selectedPeriod.value?.let { period ->
-            period.phaseList.let { phaseList ->
-                if (phaseList[0].bossList.isEmpty()) {
-                    loadingFlag.value = true
-                    thread(start = true) {
-                        period.phaseList.forEach { _ ->
-                        }
-                        selectedPeriod.postValue(period)
-                        loadingFlag.postValue(false)
+            if (period.phaseList.isEmpty()) {
+                loadingFlag.value = true
+                thread(start = true) {
+                    DBHelper.get().getClanBattlePhase(period.clanBattleId)?.let {
+                        period.phaseList.addAll(it)
                     }
+                    selectedPeriod.postValue(period)
+                    loadingFlag.postValue(false)
                 }
             }
         }
