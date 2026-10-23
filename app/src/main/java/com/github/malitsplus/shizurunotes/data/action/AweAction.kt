@@ -1,66 +1,49 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import java.math.RoundingMode
+import java.util.ArrayList
 
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
+class AweAction : ActionParameter() {
 
-public class AweAction extends ActionParameter {
+    enum class AweType(val value: Int) {
+        Unknown(-1),
+        UBAndAtk(1),
+        UBOnly(2);
 
-    protected AweType aweType;
-    protected List<ActionValue> durationValues = new ArrayList<>();
-    protected List<ActionValue> percentValues = new ArrayList<>();
-
-    @Override
-    protected void childInit() {
-        super.childInit();
-        durationValues.add(new ActionValue(actionValue3, actionValue4, null));
-        percentValues.add(new ActionValue(actionValue1, actionValue2, null));
-        aweType = AweType.parse(actionDetail1);
-    }
-
-    @Override
-    public String localizedDetail(int level, Property property) {
-        switch (aweType) {
-            case ubAndSkill:
-                return I18N.getString(R.string.Reduce_s1_damage_or_instant_healing_effect_of_union_burst_and_main_skills_cast_by_s2_for_s3_sec,
-                        buildExpression(level, percentValues, RoundingMode.UNNECESSARY, property),
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-            case ubOnly:
-                return I18N.getString(R.string.Reduce_s1_damage_or_instant_healing_effect_of_union_burst_cast_by_s2_for_s3_sec,
-                        buildExpression(level, percentValues, RoundingMode.UNNECESSARY, property),
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-            default:
-                return super.localizedDetail(level, property);
-        }
-    }
-
-    enum AweType {
-        unknown(-1),
-        ubOnly(0),
-        ubAndSkill(1);
-
-        private final int value;
-
-        AweType(int value) {
-            this.value = value;
-        }
-
-        public static AweType parse(int value) {
-            for (AweType item : AweType.values()) {
-                if (item.getValue() == value)
-                    return item;
+        companion object {
+            @JvmStatic
+            fun parse(value: Int): AweType {
+                return entries.find { it.value == value } ?: Unknown
             }
-            return unknown;
         }
+    }
 
-        public int getValue() {
-            return value;
-        }
+    private var aweType: AweType = AweType.Unknown
+    private var durationValues: MutableList<ActionValue> = ArrayList()
+
+    override fun childInit() {
+        aweType = AweType.parse(actionDetail1)
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
+        durationValues.add(ActionValue(actionValue3, actionValue4, null))
+    }
+
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val percentExpr = buildExpression(level, property)
+        val durationExpr = buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
+
+        return I18N.getString(
+            R.string.s1_s2_s3_s4_s5_for_s6_sec_s7,
+            I18N.getString(R.string.Reduce),
+            targetClause,
+            percentExpr,
+            "%",
+            I18N.getString(R.string.Energy_Recovery_Rate),
+            durationExpr,
+            ""
+        )
     }
 }

@@ -1,27 +1,17 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.data.PropertyKey;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
 
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
-
-public class EnchantLifeStealAction extends ActionParameter {
-
-    private final List<ActionValue> stackValues = new ArrayList<>();
-
-    @Override
-    protected void childInit() {
-        actionValues.add(new ActionValue(actionValue1, actionValue2, null));
-        stackValues.add(new ActionValue(actionValue3, actionValue4, null));
+class EnchantLifeStealAction : ActionParameter() {
+    override fun childInit() {
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        return I18N.getString(R.string.Add_additional_s1_s2_to_s3_for_next_s4_attacks,
-                buildExpression(level, property), PropertyKey.lifeSteal.description(), targetParameter.buildTargetClause(), buildExpression(level, stackValues, RoundingMode.FLOOR, property));
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val valExpr = buildExpression(level, property)
+        return I18N.getString(R.string.s1_s2_s3_s4_s5_for_s6_sec_s7, I18N.getString(R.string.Raise), targetClause, valExpr, "", I18N.getString(R.string.Life_Steal), "", "")
     }
 }

@@ -1,58 +1,37 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.utils.Utils;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
 
-public class ModeChangeAction extends ActionParameter {
+class ModeChangeAction : ActionParameter() {
 
-    private ModeChangeType modeChangeType;
+    enum class ModeChangeType(val value: Int) {
+        Unknown(0),
+        Time(1),
+        Energy(2),
+        Release(3);
 
-    @Override
-    protected void childInit() {
-        modeChangeType = ModeChangeType.parse(actionDetail1);
-    }
-
-    @Override
-    public String localizedDetail(int level, Property property) {
-        switch (modeChangeType) {
-            case time:
-                return I18N.getString(R.string.Change_attack_pattern_to_d1_for_s2_sec,
-                        actionDetail2 % 10, actionValue1.valueString());
-            case energy:
-                return I18N.getString(R.string.Cost_s1_TP_sec_change_attack_pattern_to_d2_until_TP_is_zero,
-                        Utils.roundDownDouble(actionValue1.value), actionDetail2 % 10);
-            case release:
-                return I18N.getString(R.string.Change_attack_pattern_back_to_d_after_effect_over,
-                        actionDetail2 % 10);
-            default:
-                return super.localizedDetail(level, property);
-        }
-    }
-
-    enum ModeChangeType {
-        unknown(0),
-        time(1),
-        energy(2),
-        release(3);
-
-        private final int value;
-
-        ModeChangeType(int value) {
-            this.value = value;
-        }
-
-        public static ModeChangeType parse(int value) {
-            for (ModeChangeType item : ModeChangeType.values()) {
-                if (item.getValue() == value)
-                    return item;
+        companion object {
+            @JvmStatic
+            fun parse(value: Int): ModeChangeType {
+                return entries.find { it.value == value } ?: Unknown
             }
-            return unknown;
         }
+    }
 
-        public int getValue() {
-            return value;
+    private var modeChangeType: ModeChangeType = ModeChangeType.Unknown
+
+    override fun childInit() {
+        modeChangeType = ModeChangeType.parse(actionDetail1)
+    }
+
+    override fun localizedDetail(level: Int, property: Property?): String {
+        return when (modeChangeType) {
+            ModeChangeType.Time -> I18N.getString(R.string.Change_attack_pattern_to_d1_for_s2_sec, actionDetail2, actionValue1.valueString())
+            ModeChangeType.Energy -> I18N.getString(R.string.Cost_s1_TP_sec_change_attack_pattern_to_d2_until_TP_is_zero, actionValue1.valueString(), actionDetail2)
+            ModeChangeType.Release -> I18N.getString(R.string.Change_attack_pattern_back_to_d_after_effect_over, actionDetail2)
+            else -> super.localizedDetail(level, property)
         }
     }
 }

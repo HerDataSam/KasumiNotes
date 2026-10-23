@@ -1,65 +1,44 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.utils.Utils;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import java.math.RoundingMode
+import java.util.ArrayList
 
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
+class ChangeSpeedOverwriteFieldAction : ActionParameter() {
 
-public class ChangeSpeedOverwriteFieldAction extends ActionParameter {
+    enum class SpeedType(val value: Int) {
+        Unknown(0),
+        Slow(1),
+        Haste(2);
 
-    protected List<ActionValue> durationValues = new ArrayList<>();
-    protected SpeedChangeType speedChangeType;
-
-    @Override
-    protected void childInit() {
-        super.childInit();
-        speedChangeType = ChangeSpeedOverwriteFieldAction.SpeedChangeType.parse(actionDetail1);
-        actionValues.add(new ActionValue(actionValue1, actionValue2, null));
-        durationValues.add(new ActionValue(actionValue3, actionValue4, null));
+        companion object {
+            @JvmStatic
+            fun parse(value: Int): SpeedType {
+                return entries.find { it.value == value } ?: Unknown
+            }
+        }
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        return I18N.getString(R.string.Deploys_a_field_of_radius_d1_which_s2_attack_speed_of_s3_for_s4_sec,
-                (int) actionValue5.value,
-                speedChangeType.description(),
-                Utils.roundDouble(Double.parseDouble(buildExpression(level, RoundingMode.UNNECESSARY, property)) * 100),
-                buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
-        );
+    private var speedType: SpeedType = SpeedType.Unknown
+    private var durationValues: MutableList<ActionValue> = ArrayList()
+
+    override fun childInit() {
+        speedType = SpeedType.parse(actionDetail1)
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
+        durationValues.add(ActionValue(actionValue3, actionValue4, null))
     }
 
-    protected enum SpeedChangeType {
-        slow(1),
-        haste(2);
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val speedExpr = buildExpression(level, RoundingMode.UNNECESSARY, property)
+        val durationExpr = buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
 
-        private final int value;
-
-        SpeedChangeType(int value) {
-            this.value = value;
-        }
-
-        public static ChangeSpeedOverwriteFieldAction.SpeedChangeType parse(int value) {
-            for (ChangeSpeedOverwriteFieldAction.SpeedChangeType item : ChangeSpeedOverwriteFieldAction.SpeedChangeType.values()) {
-                if (item.getValue() == value)
-                    return item;
-            }
-            return haste;
-        }
-
-        public int getValue() {
-            return value;
-        }
-
-        public String description() {
-            if (value == 1) {
-                return I18N.getString(R.string.Reduce);
-            } else {
-                return I18N.getString(R.string.Raise);
-            }
+        return when (speedType) {
+            SpeedType.Slow -> I18N.getString(R.string.Reduce_s1_d2_attack_speed_for_s3_sec, targetClause, speedExpr.toIntOrNull() ?: 0, durationExpr)
+            SpeedType.Haste -> I18N.getString(R.string.Raise_s1_d2_attack_speed_for_s3_sec, targetClause, speedExpr.toIntOrNull() ?: 0, durationExpr)
+            else -> super.localizedDetail(level, property)
         }
     }
 }

@@ -72,14 +72,17 @@ class IfForChildrenAction : ActionParameter() {
                 )
             } else {
                 when {
-                    (actionDetail1 in 600..699) || actionDetail1 == 710 -> I18N.getString(R.string.use_d1_to_s2_in_state_of_ID_d3, actionDetail2 % 100, targetParameter.buildTargetClause(true), actionDetail1 - 600)
+                    (actionDetail1 in 200..299) || (actionDetail1 in 600..699) || actionDetail1 == 710 -> {
+                        val markId = if (actionDetail1 >= 600) actionDetail1 - 600 else actionDetail1 - 200
+                        I18N.getString(R.string.use_d1_to_s2_in_state_of_ID_d3, actionDetail2 % 100, targetParameter.buildTargetClause(true), markId)
+                    }
                     actionDetail1 == 700 -> I18N.getString(R.string.use_d1_to_s2_if_it_is_alone, actionDetail2 % 100, targetParameter.buildTargetClause(true))
                     actionDetail1 in 901..999 -> I18N.getString(R.string.use_d1_if_s2_HP_is_below_d3, actionDetail2 % 100, targetParameter.buildTargetClause(true), actionDetail1 - 900)
                     actionDetail1 == 1300 -> I18N.getString(R.string.use_d1_to_s2_if_target_is_not_magical_type, actionDetail2 % 100, targetParameter.buildTargetClause(true))
                     actionDetail1 == 1800 -> I18N.getString(R.string.Performs_d1_to_s2_if_it_is_a_multi_target_unit, actionDetail2 % 100, targetParameter.buildTargetClause())
                     actionDetail1 == 1900 -> I18N.getString(R.string.Performs_d1_on_s2_if_the_target_possesses_a_barrier, actionDetail2 % 100, targetParameter.buildTargetClause(true))
-                    actionDetail1 in 6000..6999 -> {
-                        val markId = actionDetail1 - 6000
+                    actionDetail1 in 2000..2999 || actionDetail1 in 6000..6999 -> {
+                        val markId = if (actionDetail1 >= 6000) actionDetail1 - 6000 else actionDetail1 - 2000
                         val stacks = max(actionValue3.value.toInt(), 1)
                         if (stacks <= 1) {
                             I18N.getString(R.string.use_d1_to_s2_in_state_of_ID_d3, actionDetail2 % 100, targetParameter.buildTargetClause(true), markId)
@@ -100,14 +103,17 @@ class IfForChildrenAction : ActionParameter() {
                 )
             } else {
                 when {
-                    (actionDetail1 in 600..699) || actionDetail1 == 710 -> I18N.getString(R.string.use_d1_to_s2_if_not_in_state_of_ID_d3, actionDetail3 % 100, targetParameter.buildTargetClause(true), actionDetail1 - 600)
+                    (actionDetail1 in 200..299) || (actionDetail1 in 600..699) || actionDetail1 == 710 -> {
+                        val markId = if (actionDetail1 >= 600) actionDetail1 - 600 else actionDetail1 - 200
+                        I18N.getString(R.string.use_d1_to_s2_if_not_in_state_of_ID_d3, actionDetail3 % 100, targetParameter.buildTargetClause(true), markId)
+                    }
                     actionDetail1 == 700 -> I18N.getString(R.string.use_d1_to_s2_if_it_is_not_alone, actionDetail3 % 100, targetParameter.buildTargetClause(true))
                     actionDetail1 in 901..999 -> I18N.getString(R.string.use_d1_if_s2_HP_is_not_below_d3, actionDetail3 % 100, targetParameter.buildTargetClause(true), actionDetail1 - 900)
                     actionDetail1 == 1300 -> I18N.getString(R.string.use_d1_to_s2_if_target_is_magical_type, actionDetail3 % 100, targetParameter.buildTargetClause(true))
                     actionDetail1 == 1800 -> I18N.getString(R.string.Performs_d1_to_s2_if_it_is_not_a_multi_target_unit, actionDetail3 % 100, targetParameter.buildTargetClause())
                     actionDetail1 == 1900 -> I18N.getString(R.string.Performs_d1_on_s2_if_the_target_does_not_possess_a_barrier, actionDetail3 % 100, targetParameter.buildTargetClause(true))
-                    actionDetail1 in 6000..6999 -> {
-                        val markId = actionDetail1 - 6000
+                    actionDetail1 in 2000..2999 || actionDetail1 in 6000..6999 -> {
+                        val markId = if (actionDetail1 >= 6000) actionDetail1 - 6000 else actionDetail1 - 2000
                         val stacks = max(actionValue3.value.toInt(), 1)
                         if (stacks <= 1) {
                             I18N.getString(R.string.use_d1_to_s2_if_not_in_state_of_ID_d3, actionDetail3 % 100, targetParameter.buildTargetClause(true), markId)
@@ -124,7 +130,7 @@ class IfForChildrenAction : ActionParameter() {
     override fun localizedDetail(level: Int, property: Property?): String {
         if (actionDetail1 == 100 || actionDetail1 == 101 || actionDetail1 == 200 || actionDetail1 == 300 || actionDetail1 == 500 || actionDetail1 == 501
             || actionDetail1 == 502 || actionDetail1 == 503 || actionDetail1 == 504 || actionDetail1 == 511 || actionDetail1 == 512
-            || (actionDetail1 in 600..899) || (actionDetail1 in 901..999)
+            || (actionDetail1 in 200..299) || (actionDetail1 in 600..899) || (actionDetail1 in 901..999) || (actionDetail1 in 2000..2999)
             || actionDetail1 == 1300 || actionDetail1 == 1400 || actionDetail1 == 1600
             || actionDetail1 == 1800 || actionDetail1 == 1900 || (actionDetail1 in 6000..6999) || getStatusDescription(actionDetail1).isNotEmpty()
         ) {

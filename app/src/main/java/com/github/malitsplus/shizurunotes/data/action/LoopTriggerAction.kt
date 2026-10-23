@@ -1,56 +1,40 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
 
-public class LoopTriggerAction extends ActionParameter {
+class LoopTriggerAction : ActionParameter() {
 
-    protected TriggerType triggerType;
+    enum class TriggerType(val value: Int) {
+        Unknown(0),
+        Damage(1),
+        Hp(2);
 
-    @Override
-    protected void childInit() {
-        super.childInit();
-        actionValues.add(new ActionValue(actionValue1, actionValue2, null));
-        triggerType = TriggerType.parse(actionDetail1);
-    }
-
-    @Override
-    public String localizedDetail(int level, Property property) {
-        switch (triggerType) {
-            case damaged:
-                return I18N.getString(R.string.Condition_s1_chance_use_d2_when_takes_damage_within_s3_sec,
-                        buildExpression(level, property), actionDetail2 % 10, actionValue4.valueString());
-            default:
-                return super.localizedDetail(level, property);
-        }
-    }
-
-    enum TriggerType {
-        unknown(0),
-        dodge(1),
-        damaged(2),
-        hp(3),
-        dead(4),
-        criticalDamaged(5),
-        getCriticalDamagedWithSummon(6);
-
-        private final int value;
-
-        TriggerType(int value) {
-            this.value = value;
-        }
-
-        public static TriggerType parse(int value) {
-            for (TriggerType item : TriggerType.values()) {
-                if (item.getValue() == value)
-                    return item;
+        companion object {
+            @JvmStatic
+            fun parse(value: Int): TriggerType {
+                return entries.find { it.value == value } ?: Unknown
             }
-            return unknown;
         }
+    }
 
-        public int getValue() {
-            return value;
+    private var triggerType: TriggerType = TriggerType.Unknown
+
+    override fun childInit() {
+        triggerType = TriggerType.parse(actionDetail1)
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
+    }
+
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+
+        return when (triggerType) {
+            TriggerType.Damage -> I18N.getString(
+                R.string.Trigger_action_d1_on_target_s2,
+                actionDetail2 % 10, targetClause
+            )
+            else -> super.localizedDetail(level, property)
         }
     }
 }

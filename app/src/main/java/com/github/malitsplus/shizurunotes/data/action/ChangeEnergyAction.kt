@@ -1,29 +1,23 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import java.math.RoundingMode
 
-import java.math.RoundingMode;
-
-public class ChangeEnergyAction extends ActionParameter {
-
-    @Override
-    protected void childInit() {
-        actionValues.add(new ActionValue(actionValue1, actionValue2, null));
+class ChangeEnergyAction : ActionParameter() {
+    override fun childInit() {
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        switch (actionDetail1) {
-            case 1:
-                if (targetParameter.targetType == TargetType.self) {
-                    return I18N.getString(R.string.Restore_s1_s2_TP, targetParameter.buildTargetClause(), buildExpression(level, null, RoundingMode.CEILING, property, false, true, false, ClassModifier.unknown, false));
-                } else {
-                    return I18N.getString(R.string.Restore_s1_s2_TP, targetParameter.buildTargetClause(), buildExpression(level, RoundingMode.CEILING, property));
-                }
-            default:
-                return I18N.getString(R.string.Make_s1_lose_s2_TP, targetParameter.buildTargetClause(), buildExpression(level, RoundingMode.CEILING, property));
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val expr = buildExpression(level, null, RoundingMode.CEILING, property, false, true, false, ClassModifier.Unknown, false)
+
+        return if (actionValue1.value >= 0) {
+            I18N.getString(R.string.Restore_s1_s2_TP, targetClause, expr)
+        } else {
+            I18N.getString(R.string.Make_s1_lose_s2_TP, targetClause, expr)
         }
     }
 }

@@ -61,8 +61,16 @@ class IfForAllAction : ActionParameter() {
                 when (actionDetail1) {
                     in 0..99 -> I18N.getString(R.string.d1_chance_use_d2, actionDetail1, actionDetail2 % 100)
                     599 -> I18N.getString(R.string.use_d1_if_s2_has_any_dot_debuff, actionDetail2 % 100, targetParameter.buildTargetClause())
-                    in 600..699, in 6000..6999 -> {
-                        val markId = if (actionDetail1 >= 6000) actionDetail1 - 6000 else actionDetail1 - 600
+                    in 200..299, in 600..699, in 2000..2999, in 6000..6999 -> {
+                        val markId = if (actionDetail1 >= 6000) {
+                            actionDetail1 - 6000
+                        } else if (actionDetail1 >= 2000) {
+                            actionDetail1 - 2000
+                        } else if (actionDetail1 >= 600) {
+                            actionDetail1 - 600
+                        } else {
+                            actionDetail1 - 200
+                        }
                         val stacks = max(actionValue3.value.toInt(), 1)
                         if (stacks <= 1) {
                             I18N.getString(R.string.use_d1_to_s2_in_state_of_ID_d3, actionDetail2 % 100, targetParameter.buildTargetClause(true), markId)
@@ -98,8 +106,16 @@ class IfForAllAction : ActionParameter() {
                 when (actionDetail1) {
                     in 0..99 -> I18N.getString(R.string.d1_chance_use_d2, 100 - actionDetail1, actionDetail3 % 100)
                     599 -> I18N.getString(R.string.use_d1_if_s2_has_no_dot_debuff, actionDetail3 % 100, targetParameter.buildTargetClause())
-                    in 600..699, in 6000..6999 -> {
-                        val markId = if (actionDetail1 >= 6000) actionDetail1 - 6000 else actionDetail1 - 600
+                    in 200..299, in 600..699, in 2000..2999, in 6000..6999 -> {
+                        val markId = if (actionDetail1 >= 6000) {
+                            actionDetail1 - 6000
+                        } else if (actionDetail1 >= 2000) {
+                            actionDetail1 - 2000
+                        } else if (actionDetail1 >= 600) {
+                            actionDetail1 - 600
+                        } else {
+                            actionDetail1 - 200
+                        }
                         val stacks = max(actionValue3.value.toInt(), 1)
                         if (stacks <= 1) {
                             I18N.getString(R.string.use_d1_to_s2_if_not_in_state_of_ID_d3, actionDetail3 % 100, targetParameter.buildTargetClause(true), markId)

@@ -31,6 +31,7 @@ class Skill(
         UB_EVO("UB+"),
         MAIN1("M1"),
         MAIN1_EVO("M1+"),
+        MAIN1_EVO_PRO("M1++"),
         MAIN2("M2"),
         MAIN2_EVO("M2+"),
         MAIN3("M3"),
@@ -44,6 +45,7 @@ class Skill(
         SPUB("SPUB"),
         SP1("S1"),
         SP1_EVO("S1+"),
+        SP1_EVO_PRO("S1++"),
         SP2("S2"),
         SP2_EVO("S2+"),
         SP3("S3"),
@@ -102,6 +104,9 @@ class Skill(
                 MAIN1_EVO ->
                     I18N.getStringWithSpace(R.string.main_skill_1_evo)
 
+                MAIN1_EVO_PRO ->
+                    I18N.getStringWithSpace(R.string.main_skill_1_evo) + "+"
+
                 MAIN2_EVO ->
                     I18N.getStringWithSpace(R.string.main_skill_2_evo)
 
@@ -113,6 +118,9 @@ class Skill(
 
                 SP1_EVO ->
                     I18N.getStringWithSpace(R.string.sp_skill_1_evo)
+
+                SP1_EVO_PRO ->
+                    I18N.getStringWithSpace(R.string.sp_skill_1_evo) + "+"
 
                 SP2 ->
                     I18N.getStringWithSpace(R.string.sp_skill_2)

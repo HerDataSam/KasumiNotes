@@ -1,34 +1,33 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.data.PropertyKey;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import com.github.malitsplus.shizurunotes.data.PropertyKey
 
-public class HealAction extends ActionParameter {
+class HealAction : ActionParameter() {
 
-    private ClassModifier healClass;
-    private PercentModifier percentModifier;
+    private var healClass: ClassModifier = ClassModifier.Unknown
+    private var percentModifier: PercentModifier = PercentModifier.Number
 
-    @Override
-    protected void childInit() {
-        healClass = ClassModifier.parse(actionDetail1);
-        percentModifier = PercentModifier.parse((int) actionValue1.value);
-        switch (healClass) {
-            case magical:
-                actionValues.add(new ActionValue(actionValue4, actionValue5, PropertyKey.magicStr));
-                actionValues.add(new ActionValue(actionValue2, actionValue3, null));
-                break;
-            case physical:
-                actionValues.add(new ActionValue(actionValue4, actionValue5, PropertyKey.atk));
-                actionValues.add(new ActionValue(actionValue2, actionValue3, null));
-                break;
-            default:
+    override fun childInit() {
+        healClass = ClassModifier.parse(actionDetail1)
+        percentModifier = PercentModifier.parse(actionValue1.value.toInt())
+
+        when (healClass) {
+            ClassModifier.Magical -> actionValues.add(ActionValue(actionValue2, actionValue3, PropertyKey.magicStr))
+            ClassModifier.Physical -> actionValues.add(ActionValue(actionValue2, actionValue3, PropertyKey.atk))
+            else -> {}
         }
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        return I18N.getString(R.string.Restore_s1_s2_s3_HP, targetParameter.buildTargetClause(), buildExpression(level, null, null, property, true, false, false, ClassModifier.unknown, false), percentModifier.description());
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val expr = buildExpression(level, null, null, property, true, false, false, ClassModifier.Unknown, false)
+
+        return I18N.getString(
+            R.string.Restore_s1_s2_s3_HP,
+            targetClause, expr, percentModifier.description()
+        )
     }
 }

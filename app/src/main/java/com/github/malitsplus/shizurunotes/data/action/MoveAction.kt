@@ -1,79 +1,67 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.utils.Utils;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import kotlin.math.abs
 
-public class MoveAction extends ActionParameter {
+class MoveAction : ActionParameter() {
 
-    private MoveType moveType;
+    enum class MoveType(val value: Int) {
+        Unknown(0),
+        TargetReturn(1),
+        SelfReturn(2),
+        Target(3),
+        Direction(4),
+        TargetSpeed(5),
+        DirectionSpeed(6),
+        Direction2(7);
 
-    @Override
-    protected void childInit() {
-        moveType = MoveType.parse(actionDetail1);
-    }
-
-    @Override
-    public String localizedDetail(int level, Property property) {
-        switch (moveType) {
-            case targetReturn:
-                return I18N.getString(R.string.Change_self_position_to_s_then_return, targetParameter.buildTargetClause());
-            case absoluteReturn:
-                if (actionValue1.value > 0)
-                    return I18N.getString(R.string.Change_self_position_s_forward_then_return, Utils.roundDownDouble(actionValue1.value));
-                else
-                    return I18N.getString(R.string.Change_self_position_s_backward_then_return, Utils.roundDownDouble(-actionValue1.value));
-            case target:
-                return I18N.getString(R.string.Change_self_position_to_s, targetParameter.buildTargetClause());
-            case absolute:
-            case absoluteWithoutDirection:
-                if (actionValue1.value > 0)
-                    return I18N.getString(R.string.Change_self_position_s_forward, Utils.roundDownDouble(actionValue1.value));
-                else
-                    return I18N.getString(R.string.Change_self_position_s_backward, Utils.roundDownDouble(-actionValue1.value));
-            case targetByVelocity:
-                if (actionValue1.value > 0)
-                    return I18N.getString(R.string.Move_to_s1_in_front_of_s2_with_velocity_s3_sec, Utils.roundDownDouble(actionValue1.value), targetParameter.buildTargetClause(), actionValue2.valueString());
-                else
-                    return I18N.getString(R.string.Move_to_s1_behind_of_s2_with_velocity_s3_sec, Utils.roundDownDouble(-actionValue1.value), targetParameter.buildTargetClause(), actionValue2.valueString());
-            case absoluteByVelocity:
-                if (actionValue1.value > 0)
-                    return I18N.getString(R.string.Move_forward_s1_with_velocity_s2_sec, Utils.roundDownDouble(actionValue1.value), actionValue2.valueString());
-                else
-                    return I18N.getString(R.string.Move_backward_s1_with_velocity_s2_sec, Utils.roundDownDouble(-actionValue1.value), actionValue2.valueString());
-            default:
-                return super.localizedDetail(level, property);
-        }
-    }
-
-    enum MoveType {
-        unknown(0),
-        targetReturn(1),
-        absoluteReturn(2),
-        target(3),
-        absolute(4),
-        targetByVelocity(5),
-        absoluteByVelocity(6),
-        absoluteWithoutDirection(7);
-
-        private final int value;
-
-        MoveType(int value) {
-            this.value = value;
-        }
-
-        public static MoveType parse(int value) {
-            for (MoveType item : MoveType.values()) {
-                if (item.getValue() == value)
-                    return item;
+        companion object {
+            @JvmStatic
+            fun parse(value: Int): MoveType {
+                return entries.find { it.value == value } ?: Unknown
             }
-            return unknown;
-        }
-
-        public int getValue() {
-            return value;
         }
     }
 
+    private var moveType: MoveType = MoveType.Unknown
+
+    override fun childInit() {
+        moveType = MoveType.parse(actionDetail1)
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
+    }
+
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val distance = abs(actionValue1.value.toInt())
+        val speed = actionValue2.value.toInt()
+        val isForward = actionValue1.value >= 0
+
+        return when (moveType) {
+            MoveType.TargetReturn -> if (isForward) {
+                I18N.getString(R.string.Change_self_position_s_forward_then_return, distance)
+            } else {
+                I18N.getString(R.string.Change_self_position_s_backward_then_return, distance)
+            }
+            MoveType.SelfReturn -> if (isForward) {
+                I18N.getString(R.string.Change_self_position_s_forward_then_return, distance)
+            } else {
+                I18N.getString(R.string.Change_self_position_s_backward_then_return, distance)
+            }
+            MoveType.Target -> I18N.getString(R.string.Change_self_position_to_s, targetClause)
+            MoveType.Direction, MoveType.Direction2 -> if (isForward) {
+                I18N.getString(R.string.Change_self_position_s_forward, distance)
+            } else {
+                I18N.getString(R.string.Change_self_position_s_backward, distance)
+            }
+            MoveType.TargetSpeed -> I18N.getString(R.string.Move_to_s1_in_front_of_s2_with_velocity_s3_sec, distance, targetClause, speed)
+            MoveType.DirectionSpeed -> if (isForward) {
+                I18N.getString(R.string.Move_to_s1_in_front_of_s2_with_velocity_s3_sec, distance, targetClause, speed)
+            } else {
+                I18N.getString(R.string.Move_to_s1_behind_of_s2_with_velocity_s3_sec, distance, targetClause, speed)
+            }
+            else -> super.localizedDetail(level, property)
+        }
+    }
 }

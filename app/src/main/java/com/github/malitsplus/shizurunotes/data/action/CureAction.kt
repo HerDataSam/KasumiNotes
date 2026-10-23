@@ -1,16 +1,13 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.data.Property;
+import com.github.malitsplus.shizurunotes.data.Property
 
-public class CureAction extends ActionParameter {
-
-    @Override
-    protected void childInit() {
-        super.childInit();
+class CureAction : ActionParameter() {
+    override fun childInit() {
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        return super.localizedDetail(level, property);
+    override fun localizedDetail(level: Int, property: Property?): String {
+        return super.localizedDetail(level, property)
     }
 }

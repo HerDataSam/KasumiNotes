@@ -1,71 +1,59 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import java.math.RoundingMode
+import java.util.ArrayList
 
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
+class CharmAction : ActionParameter() {
 
-public class CharmAction extends ActionParameter {
+    enum class CharmType(val value: Int) {
+        Unknown(-1),
+        Charm(0),
+        Confusion(1);
 
-    private final List<ActionValue> chanceValues = new ArrayList<>();
-    private final List<ActionValue> durationValues = new ArrayList<>();
-    private CharmType charmType;
-
-    @Override
-    protected void childInit() {
-        charmType = CharmType.parse(actionDetail1);
-        durationValues.add(new ActionValue(actionValue1, actionValue2, null));
-        switch (charmType) {
-            case charm:
-                chanceValues.add(new ActionValue(actionValue3.value, actionValue4.value * 100, eActionValue.VALUE3, eActionValue.VALUE4, null));
-                break;
-            default:
-                chanceValues.add(new ActionValue(actionValue3.value * 100, actionValue4.value * 100, eActionValue.VALUE3, eActionValue.VALUE4, null));
-                break;
-        }
-    }
-
-    @Override
-    public String localizedDetail(int level, Property property) {
-        switch (charmType) {
-            case charm:
-                return I18N.getString(
-                        R.string.Charm_s1_with_s2_chance_for_s3_sec,
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, chanceValues, RoundingMode.UNNECESSARY, property),
-                        buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
-                );
-            case confusion:
-                return I18N.getString(R.string.Confuse_s1_with_s2_chance_for_s3_sec, targetParameter.buildTargetClause(), buildExpression(level, chanceValues, RoundingMode.UNNECESSARY, property), buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-            default:
-                return super.localizedDetail(level, property);
-        }
-    }
-
-    enum CharmType {
-        unknown(-1),
-        charm(0),
-        confusion(1);
-
-        private final int value;
-
-        CharmType(int value) {
-            this.value = value;
-        }
-
-        public static CharmType parse(int value) {
-            for (CharmType item : CharmType.values()) {
-                if (item.getValue() == value)
-                    return item;
+        companion object {
+            @JvmStatic
+            fun parse(value: Int): CharmType {
+                return entries.find { it.value == value } ?: Unknown
             }
-            return unknown;
         }
+    }
 
-        public int getValue() {
-            return value;
+    private var charmType: CharmType = CharmType.Unknown
+    private var chanceValues: MutableList<ActionValue> = ArrayList()
+    private var durationValues: MutableList<ActionValue> = ArrayList()
+
+    override fun childInit() {
+        charmType = CharmType.parse(actionDetail1)
+        durationValues.add(ActionValue(actionValue1, actionValue2, null))
+
+        if (actionDetail2 == 1) {
+            chanceValues.add(ActionValue(actionValue3.value, actionValue4.value * 100, EActionValue.Value3, EActionValue.Value4, null))
+        } else if (actionDetail2 == 2) {
+            chanceValues.add(ActionValue(actionValue3.value * 100, actionValue4.value * 100, EActionValue.Value3, EActionValue.Value4, null))
+        }
+    }
+
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val durationExpr = buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
+
+        return when (charmType) {
+            CharmType.Charm -> if (actionDetail2 == 0) {
+                I18N.getString(R.string.s1_s2_for_s3_sec, I18N.getString(R.string.Charm), targetClause, durationExpr)
+            } else {
+                val chanceExpr = buildExpression(level, chanceValues, RoundingMode.UNNECESSARY, property)
+                I18N.getString(R.string.Charm_s1_with_s2_chance_for_s3_sec, targetClause, chanceExpr, durationExpr)
+            }
+            CharmType.Confusion -> if (actionDetail2 == 0) {
+                I18N.getString(R.string.s1_s2_for_s3_sec, I18N.getString(R.string.Confuse), targetClause, durationExpr)
+            } else {
+                val chanceExpr = buildExpression(level, chanceValues, RoundingMode.UNNECESSARY, property)
+                I18N.getString(R.string.Confuse_s1_with_s2_chance_for_s3_sec, targetClause, chanceExpr, durationExpr)
+            }
+            else -> super.localizedDetail(level, property)
         }
     }
 }

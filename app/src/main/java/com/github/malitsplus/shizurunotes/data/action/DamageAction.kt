@@ -1,83 +1,38 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.data.PropertyKey;
-import com.github.malitsplus.shizurunotes.utils.Utils;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import com.github.malitsplus.shizurunotes.data.PropertyKey
+import java.math.RoundingMode
 
-import java.math.RoundingMode;
+class DamageAction : ActionParameter() {
 
-public class DamageAction extends ActionParameter {
+    private var damageClass: ClassModifier = ClassModifier.Unknown
+    private var criticalModifier: CriticalModifier = CriticalModifier.Normal
 
-    protected ClassModifier damageClass;
-    protected CriticalModifier criticalModifier;
-    protected DecideTargetAtkType decideTargetAtkType;
-
-    @Override
-    protected void childInit() {
-        damageClass = ClassModifier.parse(actionDetail1);
-        criticalModifier = CriticalModifier.parse((int) actionValue5.value);
-        decideTargetAtkType = DecideTargetAtkType.parse(actionDetail2);
-
-        switch (damageClass) {
-            case magical:
-                actionValues.add(new ActionValue(actionValue1, actionValue2, null));
-                actionValues.add(new ActionValue(actionValue3, actionValue4, PropertyKey.magicStr));
-                break;
-            case physical:
-            case inevitablePhysical:
-                actionValues.add(new ActionValue(actionValue1, actionValue2, null));
-                actionValues.add(new ActionValue(actionValue3, actionValue4, PropertyKey.atk));
-                break;
-            default:
-        }
-    }
-
-    @Override
-    public String localizedDetail(int level, Property property) {
-        StringBuilder string = new StringBuilder();
-        switch (criticalModifier) {
-            case normal:
-                string.append(I18N.getString(R.string.Deal_s1_s2_damage_to_s3,
-                        buildExpression(level, actionValues, RoundingMode.DOWN, property, false, false, true, damageClass, false),
-                        damageClass.description(), targetParameter.buildTargetClause()));
-                break;
-            case critical:
-                string.append(I18N.getString(R.string.Deal_s1_s2_damage_to_s3_and_this_attack_is_ensured_critical,
-                        buildExpression(level, actionValues, RoundingMode.DOWN, property, false, false, true, damageClass, false),
-                        damageClass.description(), targetParameter.buildTargetClause(), Utils.roundIfNeed(actionValue5.value)));
-                break;
-        }
-        if (actionValue6.value != 0) {
-            string.append(I18N.getString(R.string.Critical_damage_is_s_times_as_normal_damage, 2 * actionValue6.value));
-        }
-        if (decideTargetAtkType == DecideTargetAtkType.lowerDef) {
-            string.append(I18N.getString(R.string.This_damage_type_is_judged_by_the_lower_defence_value_of_targeted_enemy));
-        }
-        return string.toString();
-    }
-
-    enum DecideTargetAtkType {
-        bySource(0),
-        lowerDef(1);
-
-        private final int value;
-
-        DecideTargetAtkType(int value) {
-            this.value = value;
-        }
-
-        public static DamageAction.DecideTargetAtkType parse(int value) {
-            for (DamageAction.DecideTargetAtkType item : DamageAction.DecideTargetAtkType.values()) {
-                if (item.getValue() == value)
-                    return item;
+    override fun childInit() {
+        damageClass = ClassModifier.parse(actionDetail1)
+        criticalModifier = CriticalModifier.parse(actionValue5.value.toInt())
+        when (damageClass) {
+            ClassModifier.Physical, ClassModifier.InevitablePhysical -> {
+                actionValues.add(ActionValue(actionValue2, actionValue3, PropertyKey.atk))
             }
-            return bySource;
+            ClassModifier.Magical -> {
+                actionValues.add(ActionValue(actionValue2, actionValue3, PropertyKey.magicStr))
+            }
+            else -> {}
         }
+    }
 
-        public int getValue() {
-            return value;
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val expr = buildExpression(level, null, RoundingMode.FLOOR, property, false, false, true, damageClass, false)
+
+        return when (criticalModifier) {
+            CriticalModifier.Normal -> I18N.getString(R.string.Deal_s1_s2_damage_to_s3, expr, damageClass.description(), targetClause)
+            CriticalModifier.Critical -> I18N.getString(R.string.Deal_s1_s2_damage_to_s3_and_this_attack_is_ensured_critical, expr, damageClass.description(), targetClause) +
+                    if (actionValue6.value > 0) I18N.getString(R.string.Critical_damage_is_s_times_as_normal_damage, actionValue6.valueString()) else ""
         }
     }
 }

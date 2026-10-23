@@ -1,66 +1,44 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import java.math.RoundingMode
+import java.util.ArrayList
 
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
+class ChangeSpeedOverlapAction : ActionParameter() {
 
-public class ChangeSpeedOverlapAction extends ActionParameter {
+    enum class SpeedType(val value: Int) {
+        Unknown(0),
+        Slow(1),
+        Haste(2);
 
-    protected SpeedChangeType speedChangeType;
-    protected List<ActionValue> durationValues = new ArrayList<>();
-
-    @Override
-    protected void childInit() {
-        speedChangeType = SpeedChangeType.parse(actionDetail1);
-        actionValues.add(new ActionValue(actionValue1.multiply(100), actionValue2.multiply(100), null));
-        durationValues.add(new ActionValue(actionValue3, actionValue4, null));
-    }
-
-    @Override
-    public String localizedDetail(int level, Property property) {
-        try {
-            if (speedChangeType == SpeedChangeType.slow) {
-                return I18N.getString(R.string.Decrease_s1_ATK_SPD_by_s2_for_s3_sec,
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, RoundingMode.UNNECESSARY, property),
-                        buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-            } else if (speedChangeType == SpeedChangeType.haste) {
-                return I18N.getString(R.string.Increase_s1_ATK_SPD_by_s2_for_s3_sec,
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, RoundingMode.UNNECESSARY, property),
-                        buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-            } else {
-                return super.localizedDetail(level, property);
+        companion object {
+            @JvmStatic
+            fun parse(value: Int): SpeedType {
+                return entries.find { it.value == value } ?: Unknown
             }
-        } catch (Exception ex) {
-            return super.localizedDetail(level, property);
         }
     }
 
-    protected enum SpeedChangeType {
-        slow(1),
-        haste(2);
+    private var speedType: SpeedType = SpeedType.Unknown
+    private var durationValues: MutableList<ActionValue> = ArrayList()
 
-        private final int value;
+    override fun childInit() {
+        speedType = SpeedType.parse(actionDetail1)
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
+        durationValues.add(ActionValue(actionValue3, actionValue4, null))
+    }
 
-        SpeedChangeType(int value) {
-            this.value = value;
-        }
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val speedExpr = buildExpression(level, RoundingMode.UNNECESSARY, property)
+        val durationExpr = buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
 
-        public static SpeedChangeType parse(int value) {
-            for (SpeedChangeType item : SpeedChangeType.values()) {
-                if (item.getValue() == value)
-                    return item;
-            }
-            return haste;
-        }
-
-        public int getValue() {
-            return value;
+        return when (speedType) {
+            SpeedType.Slow -> I18N.getString(R.string.Reduce_s1_d2_attack_speed_for_s3_sec, targetClause, speedExpr.toIntOrNull() ?: 0, durationExpr)
+            SpeedType.Haste -> I18N.getString(R.string.Raise_s1_d2_attack_speed_for_s3_sec, targetClause, speedExpr.toIntOrNull() ?: 0, durationExpr)
+            else -> super.localizedDetail(level, property)
         }
     }
 }

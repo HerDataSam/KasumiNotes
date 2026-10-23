@@ -1,52 +1,46 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import java.math.RoundingMode
 
-import java.math.RoundingMode;
+class EnchantStrikeBackAction : BarrierAction() {
 
-public class EnchantStrikeBackAction extends BarrierAction {
-    @Override
-    protected void childInit() {
-        super.childInit();
+    override fun childInit() {
+        barrierType = BarrierType.parse(actionDetail1)
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        switch (barrierType) {
-            case physicalGuard:
-                return I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_when_taking_physical_damage,
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, actionValues, RoundingMode.CEILING, property, false, false, true, ClassModifier.physical, false),
-                        actionValue3.valueString());
-            case magicalGuard:
-                return I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_when_taking_magical_damage,
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, actionValues, RoundingMode.CEILING, property, false, false, true, ClassModifier.magical, false),
-                        actionValue3.valueString());
-            case physicalDrain:
-                return I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_and_recover_the_same_HP_when_taking_physical_damage,
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, actionValues, RoundingMode.CEILING, property, true, false, true, ClassModifier.physical, false),
-                        actionValue3.valueString());
-            case magicalDrain:
-                return I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_and_recover_the_same_HP_when_taking_magical_damage,
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, actionValues, RoundingMode.CEILING, property, true, false, true, ClassModifier.magical, false),
-                        actionValue3.valueString());
-            case bothGuard:
-                return I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_when_taking_damage,
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, actionValues, RoundingMode.CEILING, property, false, false, true, ClassModifier.unknown, false),
-                        actionValue3.valueString());
-            case bothDrain:
-                return I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_and_recover_the_same_HP_when_taking_damage,
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, actionValues, RoundingMode.CEILING, property, true, false, true, ClassModifier.unknown, false),
-                        actionValue3.valueString());
-            default:
-                return super.localizedDetail(level, property);
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+
+        return when (barrierType) {
+            BarrierType.physicalGuard -> {
+                val expr = buildExpression(level, actionValues, RoundingMode.CEILING, property, false, false, true, ClassModifier.Physical, false)
+                I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_when_taking_physical_damage, targetClause, expr, actionValue3.valueString())
+            }
+            BarrierType.magicalGuard -> {
+                val expr = buildExpression(level, actionValues, RoundingMode.CEILING, property, false, false, true, ClassModifier.Magical, false)
+                I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_when_taking_magical_damage, targetClause, expr, actionValue3.valueString())
+            }
+            BarrierType.physicalDrain -> {
+                val expr = buildExpression(level, actionValues, RoundingMode.CEILING, property, true, false, true, ClassModifier.Physical, false)
+                I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_and_recover_the_same_HP_when_taking_physical_damage, targetClause, expr, actionValue3.valueString())
+            }
+            BarrierType.magicalDrain -> {
+                val expr = buildExpression(level, actionValues, RoundingMode.CEILING, property, true, false, true, ClassModifier.Magical, false)
+                I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_and_recover_the_same_HP_when_taking_magical_damage, targetClause, expr, actionValue3.valueString())
+            }
+            BarrierType.bothGuard -> {
+                val expr = buildExpression(level, actionValues, RoundingMode.CEILING, property, false, false, true, ClassModifier.Unknown, false)
+                I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_when_taking_damage, targetClause, expr, actionValue3.valueString())
+            }
+            BarrierType.bothDrain -> {
+                val expr = buildExpression(level, actionValues, RoundingMode.CEILING, property, true, false, true, ClassModifier.Unknown, false)
+                I18N.getString(R.string.Cast_a_barrier_on_s1_to_strike_back_s2_damage_and_recover_the_same_HP_when_taking_damage, targetClause, expr, actionValue3.valueString())
+            }
+            else -> super.localizedDetail(level, property)
         }
     }
 }

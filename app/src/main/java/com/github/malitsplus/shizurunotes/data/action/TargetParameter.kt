@@ -1,48 +1,33 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Skill;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Skill
 
-enum TargetAssignment {
+enum class TargetAssignment(val value: Int) {
     none(0),
     enemy(1),
     friendly(2),
     all(3);
 
-    private final int value;
-
-    TargetAssignment(int value) {
-        this.value = value;
-    }
-
-    public static TargetAssignment parse(int value) {
-        for (TargetAssignment item : TargetAssignment.values()) {
-            if (item.getValue() == value)
-                return item;
+    companion object {
+        @JvmStatic
+        fun parse(value: Int): TargetAssignment {
+            return entries.find { it.value == value } ?: none
         }
-        return none;
     }
 
-    public int getValue() {
-        return value;
-    }
-
-    public String description() {
-        switch (this) {
-            case enemy:
-                return I18N.getString(R.string.enemy);
-            case friendly:
-                return I18N.getString(R.string.friendly);
-            case all:
-                return I18N.getString(R.string.both_sides);
-            default:
-                return "";
+    fun description(): String {
+        return when (this) {
+            enemy -> I18N.getString(R.string.enemy)
+            friendly -> I18N.getString(R.string.friendly)
+            all -> I18N.getString(R.string.both_sides)
+            else -> ""
         }
     }
 }
 
-enum TargetNumber {
+enum class TargetNumber(val value: Int) {
     first(0),
     second(1),
     third(2),
@@ -50,43 +35,26 @@ enum TargetNumber {
     fifth(4),
     other(5);
 
-    private final int value;
-
-    TargetNumber(int value) {
-        this.value = value;
-    }
-
-    public static TargetNumber parse(int value) {
-        for (TargetNumber item : TargetNumber.values()) {
-            if (item.getValue() == value)
-                return item;
+    companion object {
+        @JvmStatic
+        fun parse(value: Int): TargetNumber {
+            return entries.find { it.value == value } ?: other
         }
-        return other;
     }
 
-    public int getValue() {
-        return value;
-    }
-
-    public String description() {
-        switch (this) {
-            case first:
-                return I18N.getString(R.string.first);
-            case second:
-                return I18N.getString(R.string.second);
-            case third:
-                return I18N.getString(R.string.third);
-            case fourth:
-                return I18N.getString(R.string.fourth);
-            case fifth:
-                return I18N.getString(R.string.fifth);
-            default:
-                return "";
+    fun description(): String {
+        return when (this) {
+            first -> I18N.getString(R.string.first)
+            second -> I18N.getString(R.string.second)
+            third -> I18N.getString(R.string.third)
+            fourth -> I18N.getString(R.string.fourth)
+            fifth -> I18N.getString(R.string.fifth)
+            else -> ""
         }
     }
 }
 
-enum TargetType {
+enum class TargetType(val value: Int) {
     unknown(-1),
     zero(0),
     none(1),
@@ -130,285 +98,181 @@ enum TargetType {
     bothAtkAscending(39),
     energyAscBackWithoutOwner(41),
     parentTargetParts(42),
-    atkDecForwardWithoutOwner(43);
+    atkDecForwardWithoutOwner(43),
+    hpAscBackWithoutOwner(44),
+    defAscending(45),
+    magicDefAscending(46),
+    flight(47),
+    magicStrDecForwardWithoutOwner(50),
+    atkDecForwardWithoutMagic(51),
+    elementFire(14001),
+    elementWater(14002),
+    elementWind(14003),
+    elementLight(14004),
+    elementDark(14005);
 
-    private final int value;
-
-    TargetType(int value) {
-        this.value = value;
+    enum class ExclusiveAllType {
+        not, exclusive, halfExclusive
     }
 
-    public static TargetType parse(int value) {
-        for (TargetType item : TargetType.values()) {
-            if (item.getValue() == value)
-                return item;
-        }
-        return unknown;
-    }
-
-    public int getValue() {
-        return value;
-    }
-
-    public ExclusiveAllType exclusiveWithAll() {
-        switch (this) {
-            case unknown:
-            case magic:
-            case physics:
-            case summon:
-            case boss:
-                return ExclusiveAllType.not;
-            case nearWithoutSelf:
-                return ExclusiveAllType.halfExclusive;
-            default:
-                return ExclusiveAllType.exclusive;
+    companion object {
+        @JvmStatic
+        fun parse(value: Int): TargetType {
+            return when (value) {
+                14001, 15001 -> elementFire
+                14002, 15002 -> elementWater
+                14003, 15003 -> elementWind
+                14004, 15004 -> elementLight
+                14005, 15005 -> elementDark
+                else -> entries.find { it.value == value } ?: unknown
+            }
         }
     }
 
-    public boolean ignoresOne() {
-        switch (this) {
-            case unknown:
-            case random:
-            case randomOnce:
-            case absolute:
-            case summon:
-            case selfSummonRandom:
-            case allSummonRandom:
-            case magic:
-            case physics:
-                return false;
-            default:
-                return true;
+    fun exclusiveWithAll(): ExclusiveAllType {
+        return when (this) {
+            unknown, magic, physics, summon, boss -> ExclusiveAllType.not
+            nearWithoutSelf -> ExclusiveAllType.halfExclusive
+            else -> ExclusiveAllType.exclusive
         }
     }
 
-    public String description() {
-        switch (this) {
-            case unknown:
-                return I18N.getString(R.string.unknown);
-            case random:
-            case randomOnce:
-                return I18N.getString(R.string.random);
-            case zero:
-            case near:
-            case none:
-                return I18N.getString(R.string.the_nearest);
-            case far:
-                return I18N.getString(R.string.the_farthest);
-            case hpAscending:
-            case hpAscendingOrNear:
-                return I18N.getString(R.string.the_lowest_HP_ratio);
-            case hpAscendingOrNearForward:
-                return I18N.getString(R.string.the_lowest_HP);
-            case hpDescendingOrNearForward:
-                return I18N.getString(R.string.the_highest_HP);
-            case hpDescending:
-            case hpDescendingOrNear:
-                return I18N.getString(R.string.the_highest_HP_ratio);
-            case self:
-                return I18N.getString(R.string.self);
-            case forward:
-                return I18N.getString(R.string.the_most_backward);
-            case backward:
-                return I18N.getString(R.string.the_most_forward);
-            case absolute:
-                return I18N.getString(R.string.targets_within_the_scope);
-            case tpDescending:
-            case tpDescendingOrNear:
-            case tpDescendingOrMaxForward:
-                return I18N.getString(R.string.the_highest_TP);
-            case tpAscending:
-            case tpReducing:
-            case tpAscendingOrNear:
-                return I18N.getString(R.string.the_lowest_TP);
-            case atkDescending:
-            case atkDescendingOrNear:
-                return I18N.getString(R.string.the_highest_ATK);
-            case atkAscending:
-            case atkAscendingOrNear:
-                return I18N.getString(R.string.the_lowest_ATK);
-            case magicSTRDescending:
-            case magicSTRDescendingOrNear:
-                return I18N.getString(R.string.the_highest_Magic_STR);
-            case magicSTRAscending:
-            case magicSTRAscendingOrNear:
-                return I18N.getString(R.string.the_lowest_Magic_STR);
-            case summon:
-                return I18N.getString(R.string.minion);
-            case physics:
-                return I18N.getString(R.string.physics);
-            case magic:
-                return I18N.getString(R.string.magic);
-            case allSummonRandom:
-                return I18N.getString(R.string.random_minion);
-            case selfSummonRandom:
-                return I18N.getString(R.string.random_self_minion);
-            case boss:
-                return I18N.getString(R.string.boss);
-            case shadow:
-                return I18N.getString(R.string.shadow);
-            case nearWithoutSelf:
-                return I18N.getString(R.string.nearest_without_self);
-            case bothAtkDescending:
-                return I18N.getString(R.string.the_highest_ATK_or_Magic_STR);
-            case bothAtkAscending:
-                return I18N.getString(R.string.the_lowest_ATK_or_Magic_STR);
-            case energyAscBackWithoutOwner:
-                return I18N.getString(R.string.the_lowest_TP_except_self);
-            case parentTargetParts:
-                return I18N.getString(R.string.parts);
-            case atkDecForwardWithoutOwner:
-                return I18N.getString(R.string.the_highest_ATK_except_caster);
-            default:
-                return "";
+    fun ignoresOne(): Boolean {
+        return when (this) {
+            unknown, random, randomOnce, absolute, summon, selfSummonRandom, allSummonRandom, magic, physics -> false
+            else -> true
         }
     }
 
-    public String description(TargetCount targetCount, String localizedCount) {
-        String localizedModifier = localizedCount == null ? targetCount.description() : localizedCount;
-        switch (this) {
-            case unknown:
-                return I18N.getString(R.string.s_unknown_type, localizedModifier);
-            case zero:
-            case near:
-            case none:
-                return I18N.getString(R.string.s_nearest, localizedModifier);
-            case far:
-                return I18N.getString(R.string.s_farthest, localizedModifier);
-            case hpAscending:
-                return I18N.getString(R.string.s_lowest_HP_ratio, localizedModifier);
-            case hpDescending:
-                return I18N.getString(R.string.s_highest_HP_ratio, localizedModifier);
-            case hpAscendingOrNearForward:
-                return I18N.getString(R.string.s_lowest_HP, localizedModifier);
-            case hpDescendingOrNearForward:
-                return I18N.getString(R.string.s_highest_HP, localizedModifier);
-            case forward:
-                return I18N.getString(R.string.s_most_backward, localizedModifier);
-            case backward:
-                return I18N.getString(R.string.s_most_forward, localizedModifier);
-            case tpDescending:
-            case tpDescendingOrNear:
-            case tpDescendingOrMaxForward:
-                return I18N.getString(R.string.s_highest_TP, localizedModifier);
-            case tpAscending:
-            case tpReducing:
-            case tpAscendingOrNear:
-                return I18N.getString(R.string.s_lowest_TP, localizedModifier);
-            case atkDescending:
-            case atkDescendingOrNear:
-                return I18N.getString(R.string.s_highest_ATK, localizedModifier);
-            case atkAscending:
-            case atkAscendingOrNear:
-                return I18N.getString(R.string.s_lowest_ATK, localizedModifier);
-            case magicSTRDescending:
-            case magicSTRDescendingOrNear:
-                return I18N.getString(R.string.s_highest_Magic_STR, localizedModifier);
-            case magicSTRAscending:
-            case magicSTRAscendingOrNear:
-                return I18N.getString(R.string.s_lowest_Magic_STR, localizedModifier);
-            case random:
-            case randomOnce:
-                return I18N.getString(R.string.s_random, localizedModifier);
-            case summon:
-                return I18N.getString(R.string.s_minion, localizedModifier);
-            case physics:
-                return I18N.getString(R.string.s_physics, localizedModifier);
-            case magic:
-                return I18N.getString(R.string.s_magic, localizedModifier);
-            case boss:
-                return I18N.getString(R.string.s_boss, localizedModifier);
-            case shadow:
-                return I18N.getString(R.string.s_shadow, localizedModifier);
-            case nearWithoutSelf:
-                return I18N.getString(R.string.s_nearest_without_self, localizedModifier);
-            case bothAtkDescending:
-                return I18N.getString(R.string.s_the_highest_ATK_or_Magic_STR, localizedModifier);
-            case bothAtkAscending:
-                return I18N.getString(R.string.s_the_lowest_ATK_or_Magic_STR, localizedModifier);
-            case energyAscBackWithoutOwner:
-                return I18N.getString(R.string.s_the_lowest_TP_except_self, localizedModifier);
-            case atkDecForwardWithoutOwner:
-                return I18N.getString(R.string.s1_the_highest_ATK_except_caster);
-            default:
-                return description();
+    fun description(): String {
+        return when (this) {
+            unknown -> I18N.getString(R.string.unknown)
+            random, randomOnce -> I18N.getString(R.string.random)
+            zero, near, none -> I18N.getString(R.string.the_nearest)
+            far -> I18N.getString(R.string.the_farthest)
+            hpAscending, hpAscendingOrNear -> I18N.getString(R.string.the_lowest_HP_ratio)
+            hpAscendingOrNearForward -> I18N.getString(R.string.the_lowest_HP)
+            hpDescendingOrNearForward -> I18N.getString(R.string.the_highest_HP)
+            hpDescending, hpDescendingOrNear -> I18N.getString(R.string.the_highest_HP_ratio)
+            self -> I18N.getString(R.string.self)
+            forward -> I18N.getString(R.string.the_most_backward)
+            backward -> I18N.getString(R.string.the_most_forward)
+            absolute -> I18N.getString(R.string.targets_within_the_scope)
+            tpDescending, tpDescendingOrNear, tpDescendingOrMaxForward -> I18N.getString(R.string.the_highest_TP)
+            tpAscending, tpReducing, tpAscendingOrNear -> I18N.getString(R.string.the_lowest_TP)
+            atkDescending, atkDescendingOrNear -> I18N.getString(R.string.the_highest_ATK)
+            atkAscending, atkAscendingOrNear -> I18N.getString(R.string.the_lowest_ATK)
+            magicSTRDescending, magicSTRDescendingOrNear -> I18N.getString(R.string.the_highest_Magic_STR)
+            magicSTRAscending, magicSTRAscendingOrNear -> I18N.getString(R.string.the_lowest_Magic_STR)
+            summon -> I18N.getString(R.string.minion)
+            physics -> I18N.getString(R.string.physics)
+            magic -> I18N.getString(R.string.magic)
+            allSummonRandom -> I18N.getString(R.string.random_minion)
+            selfSummonRandom -> I18N.getString(R.string.random_self_minion)
+            boss -> I18N.getString(R.string.boss)
+            shadow -> I18N.getString(R.string.shadow)
+            nearWithoutSelf -> I18N.getString(R.string.nearest_without_self)
+            bothAtkDescending -> I18N.getString(R.string.the_highest_ATK_or_Magic_STR)
+            bothAtkAscending -> I18N.getString(R.string.the_lowest_ATK_or_Magic_STR)
+            energyAscBackWithoutOwner -> I18N.getString(R.string.the_lowest_TP_except_self)
+            parentTargetParts -> I18N.getString(R.string.parts)
+            atkDecForwardWithoutOwner -> I18N.getString(R.string.the_highest_ATK_except_caster)
+            hpAscBackWithoutOwner -> I18N.getString(R.string.the_lowest_HP_except_self)
+            defAscending -> I18N.getString(R.string.the_lowest_DEF)
+            magicDefAscending -> I18N.getString(R.string.the_lowest_Magic_DEF)
+            flight -> I18N.getString(R.string.flying_status)
+            magicStrDecForwardWithoutOwner -> I18N.getString(R.string.the_highest_Magic_STR_except_caster)
+            atkDecForwardWithoutMagic -> I18N.getString(R.string.the_highest_ATK_except_caster_and_magic)
+            elementFire -> I18N.getString(R.string.element_fire)
+            elementWater -> I18N.getString(R.string.element_water)
+            elementWind -> I18N.getString(R.string.element_wind)
+            elementLight -> I18N.getString(R.string.element_light)
+            elementDark -> I18N.getString(R.string.element_dark)
+            else -> ""
         }
     }
 
-    public String description(TargetNumber targetNumber, String localizedNumber) {
+    fun description(targetCount: TargetCount, localizedCount: String?): String {
+        val localizedModifier = localizedCount ?: targetCount.description()
+        return when (this) {
+            unknown -> I18N.getString(R.string.s_unknown_type, localizedModifier)
+            zero, near, none -> I18N.getString(R.string.s_nearest, localizedModifier)
+            far -> I18N.getString(R.string.s_farthest, localizedModifier)
+            hpAscending -> I18N.getString(R.string.s_lowest_HP_ratio, localizedModifier)
+            hpDescending -> I18N.getString(R.string.s_highest_HP_ratio, localizedModifier)
+            hpAscendingOrNearForward -> I18N.getString(R.string.s_lowest_HP, localizedModifier)
+            hpDescendingOrNearForward -> I18N.getString(R.string.s_highest_HP, localizedModifier)
+            forward -> I18N.getString(R.string.s_most_backward, localizedModifier)
+            backward -> I18N.getString(R.string.s_most_forward, localizedModifier)
+            tpDescending, tpDescendingOrNear, tpDescendingOrMaxForward -> I18N.getString(R.string.s_highest_TP, localizedModifier)
+            tpAscending, tpReducing, tpAscendingOrNear -> I18N.getString(R.string.s_lowest_TP, localizedModifier)
+            atkDescending, atkDescendingOrNear -> I18N.getString(R.string.s_highest_ATK, localizedModifier)
+            atkAscending, atkAscendingOrNear -> I18N.getString(R.string.s_lowest_ATK, localizedModifier)
+            magicSTRDescending, magicSTRDescendingOrNear -> I18N.getString(R.string.s_highest_Magic_STR, localizedModifier)
+            magicSTRAscending, magicSTRAscendingOrNear -> I18N.getString(R.string.s_lowest_Magic_STR, localizedModifier)
+            random, randomOnce -> I18N.getString(R.string.s_random, localizedModifier)
+            summon -> I18N.getString(R.string.s_minion, localizedModifier)
+            physics -> I18N.getString(R.string.s_physics, localizedModifier)
+            magic -> I18N.getString(R.string.s_magic, localizedModifier)
+            boss -> I18N.getString(R.string.s_boss, localizedModifier)
+            shadow -> I18N.getString(R.string.s_shadow, localizedModifier)
+            nearWithoutSelf -> I18N.getString(R.string.s_nearest_without_self, localizedModifier)
+            bothAtkDescending -> I18N.getString(R.string.s_the_highest_ATK_or_Magic_STR, localizedModifier)
+            bothAtkAscending -> I18N.getString(R.string.s_the_lowest_ATK_or_Magic_STR, localizedModifier)
+            energyAscBackWithoutOwner -> I18N.getString(R.string.s_the_lowest_TP_except_self, localizedModifier)
+            atkDecForwardWithoutOwner -> I18N.getString(R.string.s1_the_highest_ATK_except_caster)
+            hpAscBackWithoutOwner -> I18N.getString(R.string.s_lowest_HP_except_self, localizedModifier)
+            defAscending -> I18N.getString(R.string.s_lowest_DEF, localizedModifier)
+            magicDefAscending -> I18N.getString(R.string.s_lowest_Magic_DEF, localizedModifier)
+            flight -> I18N.getString(R.string.s_flying_status, localizedModifier)
+            magicStrDecForwardWithoutOwner -> I18N.getString(R.string.s_highest_Magic_STR_except_caster, localizedModifier)
+            atkDecForwardWithoutMagic -> I18N.getString(R.string.s_highest_ATK_except_caster_and_magic, localizedModifier)
+            elementFire -> I18N.getString(R.string.s_element_fire, localizedModifier)
+            elementWater -> I18N.getString(R.string.s_element_water, localizedModifier)
+            elementWind -> I18N.getString(R.string.s_element_wind, localizedModifier)
+            elementLight -> I18N.getString(R.string.s_element_light, localizedModifier)
+            elementDark -> I18N.getString(R.string.s_element_dark, localizedModifier)
+            else -> description()
+        }
+    }
 
-        if (targetNumber == TargetNumber.second
-                || targetNumber == TargetNumber.third
-                || targetNumber == TargetNumber.fourth
-                || targetNumber == TargetNumber.fifth) {
-
-            String localizedModifier = localizedNumber == null ? targetNumber.description() : localizedNumber;
-            switch (this) {
-                case unknown:
-                    return I18N.getString(R.string.the_s_unknown_type, localizedModifier);
-                case zero:
-                case near:
-                case none:
-                    return I18N.getString(R.string.the_s_nearest, localizedModifier);
-                case far:
-                    return I18N.getString(R.string.the_s_farthest, localizedModifier);
-                case hpAscending:
-                case hpAscendingOrNear:
-                    return I18N.getString(R.string.the_s_lowest_HP_ratio, localizedModifier);
-                case hpDescending:
-                case hpDescendingOrNear:
-                    return I18N.getString(R.string.the_s_highest_HP_ratio, localizedModifier);
-                case hpAscendingOrNearForward:
-                    return I18N.getString(R.string.the_s_lowest_HP, localizedModifier);
-                case hpDescendingOrNearForward:
-                    return I18N.getString(R.string.the_s_highest_HP, localizedModifier);
-                case forward:
-                    return I18N.getString(R.string.the_s_most_backward, localizedModifier);
-                case backward:
-                    return I18N.getString(R.string.the_s_most_forward, localizedModifier);
-                case tpDescending:
-                case tpDescendingOrNear:
-                    return I18N.getString(R.string.the_s_highest_TP, localizedModifier);
-                case tpAscending:
-                case tpReducing:
-                case tpAscendingOrNear:
-                    return I18N.getString(R.string.the_s_lowest_TP, localizedModifier);
-                case atkDescending:
-                case atkDescendingOrNear:
-                    return I18N.getString(R.string.the_s_highest_ATK, localizedModifier);
-                case atkAscending:
-                case atkAscendingOrNear:
-                    return I18N.getString(R.string.the_s_lowest_ATK, localizedModifier);
-                case magicSTRDescending:
-                case magicSTRDescendingOrNear:
-                    return I18N.getString(R.string.the_s_highest_Magic_STR, localizedModifier);
-                case magicSTRAscending:
-                case magicSTRAscendingOrNear:
-                    return I18N.getString(R.string.the_s_lowest_Magic_STR, localizedModifier);
-                case nearWithoutSelf:
-                    return I18N.getString(R.string.the_s_nearest_without_self);
-                case bothAtkDescending:
-                    return I18N.getString(R.string.the_s_highest_ATK_or_Magic_STR, localizedModifier);
-                case bothAtkAscending:
-                    return I18N.getString(R.string.the_s_lowest_ATK_or_Magic_STR, localizedModifier);
-                case energyAscBackWithoutOwner:
-                    return I18N.getString(R.string.the_s_th_lowest_TP_except_self, localizedModifier);
-                case atkDecForwardWithoutOwner:
-                    return I18N.getString(R.string.the_s1_highest_ATK_except_caster);
-                default:
-                    return description();
+    fun description(targetNumber: TargetNumber, localizedNumber: String?): String {
+        return if (targetNumber == TargetNumber.second ||
+            targetNumber == TargetNumber.third ||
+            targetNumber == TargetNumber.fourth ||
+            targetNumber == TargetNumber.fifth
+        ) {
+            val localizedModifier = localizedNumber ?: targetNumber.description()
+            when (this) {
+                unknown -> I18N.getString(R.string.the_s_unknown_type, localizedModifier)
+                zero, near, none -> I18N.getString(R.string.the_s_nearest, localizedModifier)
+                far -> I18N.getString(R.string.the_s_farthest, localizedModifier)
+                hpAscending, hpAscendingOrNear -> I18N.getString(R.string.the_s_lowest_HP_ratio, localizedModifier)
+                hpDescending, hpDescendingOrNear -> I18N.getString(R.string.the_s_highest_HP_ratio, localizedModifier)
+                hpAscendingOrNearForward -> I18N.getString(R.string.the_s_lowest_HP, localizedModifier)
+                hpDescendingOrNearForward -> I18N.getString(R.string.the_s_highest_HP, localizedModifier)
+                forward -> I18N.getString(R.string.the_s_most_backward, localizedModifier)
+                backward -> I18N.getString(R.string.the_s_most_forward, localizedModifier)
+                tpDescending, tpDescendingOrNear -> I18N.getString(R.string.the_s_highest_TP, localizedModifier)
+                tpAscending, tpReducing, tpAscendingOrNear -> I18N.getString(R.string.the_s_lowest_TP, localizedModifier)
+                atkDescending, atkDescendingOrNear -> I18N.getString(R.string.the_s_highest_ATK, localizedModifier)
+                atkAscending, atkAscendingOrNear -> I18N.getString(R.string.the_s_lowest_ATK, localizedModifier)
+                magicSTRDescending, magicSTRDescendingOrNear -> I18N.getString(R.string.the_s_highest_Magic_STR, localizedModifier)
+                magicSTRAscending, magicSTRAscendingOrNear -> I18N.getString(R.string.the_s_lowest_Magic_STR, localizedModifier)
+                nearWithoutSelf -> I18N.getString(R.string.the_s_nearest_without_self)
+                bothAtkDescending -> I18N.getString(R.string.the_s_highest_ATK_or_Magic_STR, localizedModifier)
+                bothAtkAscending -> I18N.getString(R.string.the_s_lowest_ATK_or_Magic_STR, localizedModifier)
+                energyAscBackWithoutOwner -> I18N.getString(R.string.the_s_th_lowest_TP_except_self, localizedModifier)
+                atkDecForwardWithoutOwner -> I18N.getString(R.string.the_s1_highest_ATK_except_caster)
+                else -> description()
             }
         } else {
-            return description();
+            description()
         }
-    }
-
-    enum ExclusiveAllType {
-        not, exclusive, halfExclusive
     }
 }
 
-enum TargetCount {
+enum class TargetCount(val value: Int) {
     zero(0),
     one(1),
     two(2),
@@ -416,320 +280,260 @@ enum TargetCount {
     four(4),
     all(99);
 
-    private final int value;
-    PluralModifier pluralModifier;
-
-    TargetCount(int value) {
-        this.value = value;
-        if (value == 1)
-            pluralModifier = PluralModifier.one;
-        else
-            pluralModifier = PluralModifier.many;
-    }
-
-    public static TargetCount parse(int value) {
-        for (TargetCount item : TargetCount.values()) {
-            if (item.getValue() == value)
-                return item;
-        }
-        return all;
-    }
-
-    public int getValue() {
-        return value;
-    }
-
-    public String description() {
-        switch (this) {
-            case zero:
-                return "";
-            case one:
-                return I18N.getString(R.string.one);
-            case two:
-                return I18N.getString(R.string.two);
-            case three:
-                return I18N.getString(R.string.three);
-            case four:
-                return I18N.getString(R.string.four);
-            default:
-                return I18N.getString(R.string.all);
-        }
-    }
-
-    enum PluralModifier {
+    enum class PluralModifier {
         one,
         many;
 
-        public String description() {
-            switch (this) {
-                case one:
-                    return I18N.getString(R.string.target);
-                default:
-                    return I18N.getString(R.string.targets);
+        fun description(): String {
+            return when (this) {
+                one -> I18N.getString(R.string.target)
+                else -> I18N.getString(R.string.targets)
             }
         }
     }
 
+    @JvmField
+    var pluralModifier: PluralModifier = if (value == 1) PluralModifier.one else PluralModifier.many
+
+    companion object {
+        @JvmStatic
+        fun parse(value: Int): TargetCount {
+            return entries.find { it.value == value } ?: all
+        }
+    }
+
+    fun description(): String {
+        return when (this) {
+            zero -> ""
+            one -> I18N.getString(R.string.one)
+            two -> I18N.getString(R.string.two)
+            three -> I18N.getString(R.string.three)
+            four -> I18N.getString(R.string.four)
+            else -> I18N.getString(R.string.all)
+        }
+    }
 }
 
-enum DirectionType {
+enum class DirectionType(val value: Int) {
     front(1),
     frontAndBack(2),
     all(3);
 
-    private final int value;
-
-    DirectionType(int value) {
-        this.value = value;
-    }
-
-    public static DirectionType parse(int value) {
-        for (DirectionType item : DirectionType.values()) {
-            if (item.getValue() == value)
-                return item;
-        }
-        return all;
-    }
-
-    public int getValue() {
-        return value;
-    }
-
-    public String description() {
-        switch (this) {
-            case front:
-                return I18N.getString(R.string.front_including_self);
-            case frontAndBack:
-                return I18N.getString(R.string.front_and_back);
-            default:
-                return "";
+    companion object {
+        @JvmStatic
+        fun parse(value: Int): DirectionType {
+            return entries.find { it.value == value } ?: all
         }
     }
 
-    public String rawDescription() {
-        switch (this) {
-            case front:
-                return I18N.getString(R.string.front);
-            case frontAndBack:
-                return I18N.getString(R.string.front_and_back);
-            default:
-                return "";
+    fun description(): String {
+        return when (this) {
+            front -> I18N.getString(R.string.front_including_self)
+            frontAndBack -> I18N.getString(R.string.front_and_back)
+            else -> ""
+        }
+    }
+
+    fun rawDescription(): String {
+        return when (this) {
+            front -> I18N.getString(R.string.front)
+            frontAndBack -> I18N.getString(R.string.front_and_back)
+            else -> ""
         }
     }
 }
 
-public class TargetParameter {
+class TargetRange private constructor(@JvmField val rawRange: Int) {
+    @JvmField var rangeType: Int = UNKNOWN
 
-    private final Skill.Action dependAction;
-    public TargetAssignment targetAssignment;
-    public TargetNumber targetNumber;
-    public int rawTargetType;
-    public TargetType targetType;
-    public TargetRange targetRange;
-    public DirectionType direction;
-    public TargetCount targetCount;
-    private boolean hasRelationPhrase;
-    private boolean hasCountPhrase;
-    private boolean hasRangePhrase;
-    private boolean hasNthModifier;
-    private boolean hasDirectionPhrase;
-    private boolean hasTargetType;
-    public TargetParameter(int targetAssignment, int targetNumber, int targetType, int targetRange, int targetArea, int targetCount, Skill.Action dependAction) {
-        this.targetAssignment = TargetAssignment.parse(targetAssignment);
-        this.targetNumber = TargetNumber.parse(targetNumber);
-        this.rawTargetType = targetType;
-        this.targetType = TargetType.parse(targetType);
-        this.targetRange = TargetRange.parse(targetRange);
-        this.direction = DirectionType.parse(targetArea);
-        this.targetCount = TargetCount.parse(targetCount);
-        this.dependAction = dependAction;
-        setBooleans();
+    init {
+        when {
+            rawRange == -1 -> rangeType = INFINITE
+            rawRange == 0 -> rangeType = ZERO
+            rawRange in 1..2159 -> rangeType = FINITE
+            rawRange >= 2160 -> {
+                rangeType = ALL
+            }
+            else -> rangeType = UNKNOWN
+        }
     }
 
-    private boolean hasDependAction() {
-        return dependAction != null && dependAction.getHasParameter() && (dependAction.getActionId() != 0
-                && targetType != TargetType.absolute
-                && (ActionType.ifForChildren == dependAction.parameter.actionType
-                || ActionType.ifForAll == dependAction.parameter.actionType
-                || ActionType.damage == dependAction.parameter.actionType
-                || ActionType.aura == dependAction.parameter.actionType
-                || ActionType.knock == dependAction.parameter.actionType));
+    companion object {
+        const val ZERO = 0
+        const val ALL = 1
+        const val FINITE = 2
+        const val INFINITE = 3
+        const val UNKNOWN = 4
+
+        @JvmStatic
+        fun parse(range: Int): TargetRange {
+            return TargetRange(range)
+        }
+    }
+}
+
+class TargetParameter(
+    targetAssignment: Int,
+    targetNumber: Int,
+    targetType: Int,
+    targetRange: Int,
+    targetArea: Int,
+    targetCount: Int,
+    private val dependAction: Skill.Action?
+) {
+    @JvmField var targetAssignment: TargetAssignment = TargetAssignment.parse(targetAssignment)
+    @JvmField var targetNumber: TargetNumber = TargetNumber.parse(targetNumber)
+    @JvmField var rawTargetType: Int = targetType
+    @JvmField var targetType: TargetType = TargetType.parse(targetType)
+    @JvmField var targetRange: TargetRange = TargetRange.parse(targetRange)
+    @JvmField var direction: DirectionType = DirectionType.parse(targetArea)
+    @JvmField var targetCount: TargetCount = TargetCount.parse(targetCount)
+
+    private var hasRelationPhrase = false
+    private var hasCountPhrase = false
+    private var hasRangePhrase = false
+    private var hasNthModifier = false
+    private var hasDirectionPhrase = false
+    private var hasTargetType = false
+
+    init {
+        setBooleans()
     }
 
-    private void setBooleans() {
-        hasRelationPhrase = targetType != TargetType.self
-                && targetType != TargetType.absolute;
-        hasCountPhrase = targetType != TargetType.self
-                && !(targetType == TargetType.none && targetCount == TargetCount.zero);
+    private fun hasDependAction(): Boolean {
+        return dependAction != null && dependAction.hasParameter && (dependAction.actionId != 0 &&
+                targetType != TargetType.absolute &&
+                (ActionType.IfForChildren == dependAction.parameter.actionType ||
+                        ActionType.IfForAll == dependAction.parameter.actionType ||
+                        ActionType.Damage == dependAction.parameter.actionType ||
+                        ActionType.Aura == dependAction.parameter.actionType ||
+                        ActionType.Knock == dependAction.parameter.actionType))
+    }
 
-        hasRangePhrase = targetRange.rangeType == TargetRange.FINITE;
+    private fun setBooleans() {
+        hasRelationPhrase = targetType != TargetType.self && targetType != TargetType.absolute
+        hasCountPhrase = targetType != TargetType.self && !(targetType == TargetType.none && targetCount == TargetCount.zero)
+        hasRangePhrase = targetRange.rangeType == TargetRange.FINITE
+        hasNthModifier = targetNumber == TargetNumber.second ||
+                targetNumber == TargetNumber.third ||
+                targetNumber == TargetNumber.fourth ||
+                targetNumber == TargetNumber.fifth
+        hasDirectionPhrase = direction == DirectionType.front && (hasRangePhrase || targetCount == TargetCount.all)
+        hasTargetType = !(targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.exclusive && targetCount == TargetCount.all)
+    }
 
-        hasNthModifier = targetNumber == TargetNumber.second
-                || targetNumber == TargetNumber.third
-                || targetNumber == TargetNumber.fourth
-                || targetNumber == TargetNumber.fifth;
-        hasDirectionPhrase = direction == DirectionType.front
-                && (hasRangePhrase || targetCount == TargetCount.all);
-        hasTargetType = !(targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.exclusive && targetCount == TargetCount.all);
+    @JvmOverloads
+    fun buildTargetClause(anyOfModifier: Boolean = false): String {
+        return if (targetCount.pluralModifier == TargetCount.PluralModifier.many && anyOfModifier) {
+            I18N.getString(R.string.any_of_s, buildTargetClauseInternal())
+        } else {
+            buildTargetClauseInternal()
+        }
     }
 
 
-    public String buildTargetClause(boolean anyOfModifier) {
-        if (targetCount.pluralModifier == TargetCount.PluralModifier.many && anyOfModifier)
-            return I18N.getString(R.string.any_of_s, buildTargetClause());
-        else
-            return buildTargetClause();
-    }
 
-    public String buildTargetClause() {
+    private fun buildTargetClauseInternal(): String {
         if (hasDependAction()) {
-            if (dependAction.getHasParameter() && dependAction.parameter.actionType == ActionType.damage)
-                return I18N.getString(R.string.targets_those_damaged_by_effect_d, dependAction.getActionId() % 100);
-            else
-                return I18N.getString(R.string.targets_of_effect_d, dependAction.getActionId() % 100);
+            return if (dependAction!!.hasParameter && dependAction.parameter.actionType == ActionType.Damage) {
+                I18N.getString(R.string.targets_those_damaged_by_effect_d, dependAction.actionId % 100)
+            } else {
+                I18N.getString(R.string.targets_of_effect_d, dependAction.actionId % 100)
+            }
         } else if (!hasRelationPhrase) {
-            return targetType.description();
+            return targetType.description()
         } else if (!hasCountPhrase && !hasNthModifier && !hasRangePhrase && hasRelationPhrase) {
-            return I18N.getString(R.string.targets_of_last_effect);
+            return I18N.getString(R.string.targets_of_last_effect)
         } else if (hasCountPhrase && !hasNthModifier && !hasRangePhrase && hasRelationPhrase && !hasDirectionPhrase) {
             if (targetCount == TargetCount.all) {
-                if (targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.exclusive)
-                    return I18N.getString(R.string.all_s_targets, targetAssignment.description());
-                else if (targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.not)
-                    return I18N.getString(R.string.all_s_s_targets, targetAssignment.description(), targetType.description());
-                else if (targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.halfExclusive) {
-                    return I18N.getString(R.string.all_s_targets, targetAssignment.description()) + I18N.getString(R.string.except_self);
+                return when (targetType.exclusiveWithAll()) {
+                    TargetType.ExclusiveAllType.exclusive -> I18N.getString(R.string.all_s_targets, targetAssignment.description())
+                    TargetType.ExclusiveAllType.not -> I18N.getString(R.string.all_s_s_targets, targetAssignment.description(), targetType.description())
+                    TargetType.ExclusiveAllType.halfExclusive -> I18N.getString(R.string.all_s_targets, targetAssignment.description()) + I18N.getString(R.string.except_self)
                 }
             } else if (targetCount == TargetCount.one && targetType.ignoresOne()) {
-                return I18N.getString(R.string.s_s_target, targetType.description(), targetAssignment.description());
+                return I18N.getString(R.string.s_s_target, targetType.description(), targetAssignment.description())
             } else {
-                return I18N.getString(R.string.s_s_s, targetType.description(), targetAssignment.description(), targetCount.description());
+                return I18N.getString(R.string.s_s_s, targetType.description(), targetAssignment.description(), targetCount.description())
             }
         } else if (hasCountPhrase && !hasNthModifier && !hasRangePhrase && hasRelationPhrase && hasDirectionPhrase && targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.exclusive) {
-            switch (targetAssignment) {
-                case enemy:
-                    return I18N.getString(R.string.all_front_enemy_targets);
-                case friendly:
-                    return I18N.getString(R.string.all_front_including_self_friendly_targets);
-                default:
-                    return I18N.getString(R.string.all_front_targets);
+            return when (targetAssignment) {
+                TargetAssignment.enemy -> I18N.getString(R.string.all_front_enemy_targets)
+                TargetAssignment.friendly -> I18N.getString(R.string.all_front_including_self_friendly_targets)
+                else -> I18N.getString(R.string.all_front_targets)
             }
         } else if (hasCountPhrase && !hasNthModifier && !hasRangePhrase && hasRelationPhrase && hasDirectionPhrase && targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.not) {
-            switch (targetAssignment) {
-                case enemy:
-                    return I18N.getString(R.string.all_front_s_enemy_targets, targetType.description());
-                case friendly:
-                    return I18N.getString(R.string.all_front_including_self_s_friendly_targets, targetType.description());
-                default:
-                    return I18N.getString(R.string.all_front_s_targets, targetType.description());
+            return when (targetAssignment) {
+                TargetAssignment.enemy -> I18N.getString(R.string.all_front_s_enemy_targets, targetType.description())
+                TargetAssignment.friendly -> I18N.getString(R.string.all_front_including_self_s_friendly_targets, targetType.description())
+                else -> I18N.getString(R.string.all_front_s_targets, targetType.description())
             }
         } else if (hasCountPhrase && !hasNthModifier && !hasRangePhrase && hasRelationPhrase && hasDirectionPhrase && targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.halfExclusive) {
-            switch (targetAssignment) {
-                case enemy:
-                    return I18N.getString(R.string.all_front_enemy_targets) + I18N.getString(R.string.except_self);
-                case friendly:
-                    return I18N.getString(R.string.all_front_including_self_friendly_targets);
-                default:
-                    return I18N.getString(R.string.all_front_targets) + I18N.getString(R.string.except_self);
+            return when (targetAssignment) {
+                TargetAssignment.enemy -> I18N.getString(R.string.all_front_enemy_targets) + I18N.getString(R.string.except_self)
+                TargetAssignment.friendly -> I18N.getString(R.string.all_front_including_self_friendly_targets)
+                else -> I18N.getString(R.string.all_front_targets) + I18N.getString(R.string.except_self)
             }
         } else if (!hasCountPhrase && !hasNthModifier && hasRangePhrase && hasRelationPhrase && !hasDirectionPhrase) {
-            return I18N.getString(R.string.s1_targets_in_range_d2, targetAssignment.description(), targetRange.rawRange);
+            return I18N.getString(R.string.s1_targets_in_range_d2, targetAssignment.description(), targetRange.rawRange)
         } else if (!hasCountPhrase && !hasNthModifier && hasRangePhrase && hasRelationPhrase && hasDirectionPhrase) {
-            return I18N.getString(R.string.front_s1_targets_in_range_d2, targetAssignment.description(), targetRange.rawRange);
+            return I18N.getString(R.string.front_s1_targets_in_range_d2, targetAssignment.description(), targetRange.rawRange)
         } else if (!hasCountPhrase && hasNthModifier && hasRangePhrase && hasRelationPhrase) {
-            return I18N.getString(R.string.targets_of_last_effect);
+            return I18N.getString(R.string.targets_of_last_effect)
         } else if (hasCountPhrase && !hasNthModifier && hasRangePhrase && hasRelationPhrase && !hasDirectionPhrase) {
             if (targetCount == TargetCount.all) {
-                if (targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.exclusive)
-                    return I18N.getString(R.string.s1_targets_in_range_d2, targetAssignment.description(), targetRange.rawRange);
-                else if (targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.not)
-                    return I18N.getString(R.string.s1_s2_target_in_range_d3, targetAssignment.description(), targetType.description(), targetRange.rawRange);
-                else if (targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.halfExclusive)
-                    return I18N.getString(R.string.s1_targets_in_range_d2, targetAssignment.description() + I18N.getString(R.string.except_self), targetRange.rawRange);
+                return when (targetType.exclusiveWithAll()) {
+                    TargetType.ExclusiveAllType.exclusive -> I18N.getString(R.string.s1_targets_in_range_d2, targetAssignment.description(), targetRange.rawRange)
+                    TargetType.ExclusiveAllType.not -> I18N.getString(R.string.s1_s2_target_in_range_d3, targetAssignment.description(), targetType.description(), targetRange.rawRange)
+                    TargetType.ExclusiveAllType.halfExclusive -> I18N.getString(R.string.s1_targets_in_range_d2, targetAssignment.description() + I18N.getString(R.string.except_self), targetRange.rawRange)
+                }
             } else if (targetCount == TargetCount.one && targetType.ignoresOne()) {
-                return I18N.getString(R.string.s1_s2_target_in_range_d3, targetType.description(), targetAssignment.description(), targetRange.rawRange);
+                return I18N.getString(R.string.s1_s2_target_in_range_d3, targetType.description(), targetAssignment.description(), targetRange.rawRange)
             } else {
-                return I18N.getString(R.string.s1_s2_s3_in_range_d4, targetType.description(), targetAssignment.description(), targetCount.description(), targetRange.rawRange);
+                return I18N.getString(R.string.s1_s2_s3_in_range_d4, targetType.description(), targetAssignment.description(), targetCount.description(), targetRange.rawRange)
             }
         } else if (hasCountPhrase && !hasNthModifier && hasRangePhrase && hasRelationPhrase && hasDirectionPhrase) {
             if (targetCount == TargetCount.all) {
-                if (targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.exclusive)
-                    return I18N.getString(R.string.front_s1_targets_in_range_d2, targetAssignment.description(), targetRange.rawRange);
-                else if (targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.not)
-                    return I18N.getString(R.string.front_s1_s2_targets_in_range_d3, targetAssignment.description(), targetType.description(), targetRange.rawRange);
-                else if (targetType.exclusiveWithAll() == TargetType.ExclusiveAllType.halfExclusive)
-                    return I18N.getString(R.string.front_s1_targets_in_range_d2, targetAssignment.description() + I18N.getString(R.string.except_self), targetRange.rawRange);
+                return when (targetType.exclusiveWithAll()) {
+                    TargetType.ExclusiveAllType.exclusive -> I18N.getString(R.string.front_s1_targets_in_range_d2, targetAssignment.description(), targetRange.rawRange)
+                    TargetType.ExclusiveAllType.not -> I18N.getString(R.string.front_s1_s2_targets_in_range_d3, targetAssignment.description(), targetType.description(), targetRange.rawRange)
+                    TargetType.ExclusiveAllType.halfExclusive -> I18N.getString(R.string.front_s1_targets_in_range_d2, targetAssignment.description() + I18N.getString(R.string.except_self), targetRange.rawRange)
+                }
             } else if (targetCount == TargetCount.one && targetType.ignoresOne()) {
-                return I18N.getString(R.string.s1_front_s2_target_in_range_d3, targetType.description(), targetAssignment.description(), targetRange.rawRange);
+                return I18N.getString(R.string.s1_front_s2_target_in_range_d3, targetType.description(), targetAssignment.description(), targetRange.rawRange)
             } else {
-                return I18N.getString(R.string.s1_front_s2_s3_in_range_d4, targetType.description(), targetAssignment.description(), targetCount.description(), targetRange.rawRange);
+                return I18N.getString(R.string.s1_front_s2_s3_in_range_d4, targetType.description(), targetAssignment.description(), targetCount.description(), targetRange.rawRange)
             }
         } else if (hasCountPhrase && hasNthModifier && !hasRangePhrase && hasRelationPhrase && !hasDirectionPhrase) {
             if (targetCount == TargetCount.one && targetType.ignoresOne()) {
-                return I18N.getString(R.string.s_s_target, targetType.description(targetNumber, null), targetAssignment.description());
+                return I18N.getString(R.string.s_s_target, targetType.description(targetNumber, null), targetAssignment.description())
             } else {
-                String modifier = I18N.getString(R.string.s1_to_s2, targetNumber.description(), getUntilNumber().description());
-                return I18N.getString(R.string.s_s_s, targetType.description(targetNumber, modifier), targetAssignment.description(), targetCount.pluralModifier.description());
+                val modifier = I18N.getString(R.string.s1_to_s2, targetNumber.description(), getUntilNumber().description())
+                return I18N.getString(R.string.s_s_s, targetType.description(targetNumber, modifier), targetAssignment.description(), targetCount.pluralModifier.description())
             }
         } else if (hasCountPhrase && hasNthModifier && !hasRangePhrase && hasRelationPhrase && hasDirectionPhrase) {
-            String modifier = I18N.getString(R.string.s1_to_s2, targetNumber.description(), getUntilNumber().description());
-            return I18N.getString(R.string.s1_front_s2_s3, targetType.description(targetNumber, modifier), targetAssignment.description(), targetCount.pluralModifier.description());
+            val modifier = I18N.getString(R.string.s1_to_s2, targetNumber.description(), getUntilNumber().description())
+            return I18N.getString(R.string.s1_front_s2_s3, targetType.description(targetNumber, modifier), targetAssignment.description(), targetCount.pluralModifier.description())
         } else if (hasCountPhrase && hasNthModifier && hasRangePhrase && hasRelationPhrase && !hasDirectionPhrase) {
             if (targetCount == TargetCount.one && targetType.ignoresOne()) {
-                return I18N.getString(R.string.s1_s2_target_in_range_d3, targetType.description(targetNumber, null), targetAssignment.description(), targetRange.rawRange);
+                return I18N.getString(R.string.s1_s2_target_in_range_d3, targetType.description(targetNumber, null), targetAssignment.description(), targetRange.rawRange)
             } else {
-                String modifier = I18N.getString(R.string.s1_to_s2, targetNumber.description(), getUntilNumber().description());
-                return I18N.getString(R.string.s1_s2_s3_in_range_d4, targetType.description(targetNumber, modifier), targetAssignment.description(), targetCount.pluralModifier.description(), targetRange.rawRange);
+                val modifier = I18N.getString(R.string.s1_to_s2, targetNumber.description(), getUntilNumber().description())
+                return I18N.getString(R.string.s1_s2_s3_in_range_d4, targetType.description(targetNumber, modifier), targetAssignment.description(), targetCount.pluralModifier.description(), targetRange.rawRange)
             }
         } else if (hasCountPhrase && hasNthModifier && hasRangePhrase && hasRelationPhrase && hasDirectionPhrase) {
             if (targetCount == TargetCount.one && targetType.ignoresOne()) {
-                return I18N.getString(R.string.s1_front_s2_target_in_range_d3, targetType.description(targetNumber, null), targetAssignment.description(), targetRange.rawRange);
+                return I18N.getString(R.string.s1_front_s2_target_in_range_d3, targetType.description(targetNumber, null), targetAssignment.description(), targetRange.rawRange)
             } else {
-                String modifier = I18N.getString(R.string.s1_to_s2, targetNumber.description(), getUntilNumber().description());
-                return I18N.getString(R.string.s1_front_s2_s3_in_range_d4, targetType.description(targetNumber, modifier), targetAssignment.description(), targetCount.pluralModifier.description(), targetRange.rawRange);
+                val modifier = I18N.getString(R.string.s1_to_s2, targetNumber.description(), getUntilNumber().description())
+                return I18N.getString(R.string.s1_front_s2_s3_in_range_d4, targetType.description(targetNumber, modifier), targetAssignment.description(), targetCount.pluralModifier.description(), targetRange.rawRange)
             }
         }
-        return "";
+        return ""
     }
 
-    private TargetNumber getUntilNumber() {
-        TargetNumber tUntil = TargetNumber.parse(targetNumber.getValue() + targetCount.getValue());
-        if (tUntil == TargetNumber.other)
-            return TargetNumber.fifth;
-        else
-            return tUntil;
-    }
-
-}
-
-class TargetRange {
-    static final int ZERO = 0;
-    static final int ALL = 1;
-    static final int FINITE = 2;
-    static final int INFINITE = 3;
-    static final int UNKNOWN = 4;
-
-    int rawRange;
-    int rangeType;
-
-    private TargetRange(int range) {
-        if (range == -1) {
-            this.rangeType = INFINITE;
-        } else if (range == 0) {
-            this.rangeType = ZERO;
-        } else if (range > 0 && range < 2160) {
-            this.rangeType = FINITE;
-        } else if (range >= 2160) {
-            this.rangeType = ALL;
-            this.rawRange = 2160;
-            return;
-        } else {
-            this.rangeType = UNKNOWN;
-        }
-        this.rawRange = range;
-    }
-
-    static TargetRange parse(int range) {
-        return new TargetRange(range);
+    private fun getUntilNumber(): TargetNumber {
+        val tUntil = TargetNumber.parse(targetNumber.value + targetCount.value)
+        return if (tUntil == TargetNumber.other) TargetNumber.fifth else tUntil
     }
 }

@@ -1,65 +1,28 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.utils.Utils;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import java.math.RoundingMode
+import java.util.ArrayList
 
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
+class InhibitHealAction : ActionParameter() {
 
-public class InhibitHealAction extends ActionParameter {
+    private var durationValues: MutableList<ActionValue> = ArrayList()
 
-    protected List<ActionValue> durationValues = new ArrayList<>();
-    protected InhibitType inhibitType;
-
-    @Override
-    protected void childInit() {
-        super.childInit();
-        actionValues.add(new ActionValue(actionValue1, actionValue4, null));
-        durationValues.add(new ActionValue(actionValue2, actionValue3, null));
-        inhibitType = InhibitType.parse(actionDetail1);
+    override fun childInit() {
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
+        durationValues.add(ActionValue(actionValue3, actionValue4, null))
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        switch (inhibitType) {
-            case inhibit:
-                return I18N.getString(R.string.When_s1_receive_healing_deal_s2_healing_amount_damage_instead_last_for_s3_sec_or_unlimited_time_if_triggered_by_field,
-                        targetParameter.buildTargetClause(),
-                        actionValue1.valueString(),
-                        buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-            case decrease:
-                return I18N.getString(R.string.Decreases_s1_healing_received_by_s2_last_for_s3_sec_or_unlimited_time_if_triggered_by_field,
-                        Utils.roundIfNeed(actionValue1.value * 100),
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-            default:
-                return super.localizedDetail(level, property);
-        }
-    }
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val valExpr = buildExpression(level, property)
+        val durationExpr = buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
 
-    enum InhibitType {
-        inhibit(0),
-        decrease(1);
-
-        private final int value;
-
-        InhibitType(int value) {
-            this.value = value;
-        }
-
-        public static InhibitType parse(int value) {
-            for (InhibitType item : InhibitType.values()) {
-                if (item.getValue() == value)
-                    return item;
-            }
-            return inhibit;
-        }
-
-        public int getValue() {
-            return value;
-        }
+        return I18N.getString(
+            R.string.s1_s2_for_s3_sec,
+            I18N.getString(R.string.Inhibit_Heal), targetClause, durationExpr
+        )
     }
 }

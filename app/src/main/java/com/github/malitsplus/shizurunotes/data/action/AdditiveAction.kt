@@ -28,7 +28,7 @@ class AdditiveAction : ActionParameter() {
     override fun localizedDetail(level: Int, property: Property?): String {
         var result = super.localizedDetail(level, property)
         val value1Int = actionValue1.value.toInt()
-        val expressionString = buildExpression(level, null, RoundingMode.UNNECESSARY, property, false, false, false, ClassModifier.unknown, true)
+        val expressionString = buildExpression(level, null, RoundingMode.UNNECESSARY, property, false, false, false, ClassModifier.Unknown, true)
 
         when (value1Int) {
             0 -> result = I18N.getString(

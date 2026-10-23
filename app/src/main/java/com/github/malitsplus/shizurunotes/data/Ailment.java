@@ -44,6 +44,9 @@ public class Ailment {
         violentPoison(4),
         hex(5),
         compensation(6),
+        blackFire(9),
+        absoluteZero(11),
+        cursedFlame(12),
         unknown(-1);
 
         private final int value;
@@ -53,6 +56,8 @@ public class Ailment {
         }
 
         public static DotDetail parse(int value) {
+            if (value == 7) return poison;
+            if (value == 8) return curse;
             for (DotDetail item : DotDetail.values()) {
                 if (item.getValue() == value)
                     return item;
@@ -78,6 +83,12 @@ public class Ailment {
                     return I18N.getString(R.string.Violent_Poison);
                 case hex:
                     return I18N.getString(R.string.Hex);
+                case blackFire:
+                    return I18N.getString(R.string.black_fire);
+                case absoluteZero:
+                    return I18N.getString(R.string.status_3175);
+                case cursedFlame:
+                    return I18N.getString(R.string.status_3207);
                 default:
                     return I18N.getString(R.string.Unknown);
             }

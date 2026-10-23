@@ -34,8 +34,10 @@ class UnitSkillData(
     @Column("sp_skill_5") val spSkill5: Int = 0,
     @Column("union_burst_evolution") val unionBurstEvolution: Int = 0,
     @Column("main_skill_evolution_1") val mainSkillEvolution1: Int = 0,
+    @Column("main_skill_evolution_1_pro") val mainSkillEvolution1Pro: Int = 0,
     @Column("main_skill_evolution_2") val mainSkillEvolution2: Int = 0,
     @Column("sp_skill_evolution_1") val spSkillEvolution1: Int = 0,
+    @Column("sp_skill_evolution_1_pro") val spSkillEvolution1Pro: Int = 0,
     @Column("sp_skill_evolution_2") val spSkillEvolution2: Int = 0
 ) {
     fun setCharaSkillList(chara: Chara) {
@@ -47,6 +49,8 @@ class UnitSkillData(
             chara.skills.add(Skill(mainSkill1, Skill.SkillClass.MAIN1))
         if (mainSkillEvolution1 != 0 && chara.uniqueEquipment != null)
             chara.skills.add(Skill(mainSkillEvolution1, Skill.SkillClass.MAIN1_EVO))
+        if (mainSkillEvolution1Pro != 0 && chara.uniqueEquipment != null)
+            chara.skills.add(Skill(mainSkillEvolution1Pro, Skill.SkillClass.MAIN1_EVO_PRO))
         if (mainSkill2 != 0)
             chara.skills.add(Skill(mainSkill2, Skill.SkillClass.MAIN2))
         if (mainSkillEvolution2 != 0)
@@ -73,6 +77,8 @@ class UnitSkillData(
             chara.skills.add(Skill(spSkill1, Skill.SkillClass.SP1))
         if (spSkillEvolution1 != 0)
             chara.skills.add(Skill(spSkillEvolution1, Skill.SkillClass.SP1_EVO))
+        if (spSkillEvolution1Pro != 0)
+            chara.skills.add(Skill(spSkillEvolution1Pro, Skill.SkillClass.SP1_EVO_PRO))
         if (spSkill2 != 0)
             chara.skills.add(Skill(spSkill2, Skill.SkillClass.SP2))
         if (spSkillEvolution2 != 0)

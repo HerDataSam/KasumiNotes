@@ -1,47 +1,46 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.data.PropertyKey;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import com.github.malitsplus.shizurunotes.data.PropertyKey
 
-import java.math.RoundingMode;
+class PassiveAction : ActionParameter() {
 
-public class PassiveAction extends ActionParameter {
+    private var propertyKey: PropertyKey = PropertyKey.unknown
 
-    protected PropertyKey propertyKey;
-
-    @Override
-    protected void childInit() {
-        switch (actionDetail1) {
-            case 1:
-                propertyKey = PropertyKey.hp;
-                break;
-            case 2:
-                propertyKey = PropertyKey.atk;
-                break;
-            case 3:
-                propertyKey = PropertyKey.def;
-                break;
-            case 4:
-                propertyKey = PropertyKey.magicStr;
-                break;
-            case 5:
-                propertyKey = PropertyKey.magicDef;
-                break;
-            default:
-                propertyKey = PropertyKey.unknown;
-                break;
+    override fun childInit() {
+        actionValues.add(ActionValue(actionValue2, actionValue3, null))
+        propertyKey = when (actionDetail1) {
+            1 -> PropertyKey.hp
+            2 -> PropertyKey.atk
+            3 -> PropertyKey.def
+            4 -> PropertyKey.magicStr
+            5 -> PropertyKey.magicDef
+            6 -> PropertyKey.physicalCritical
+            7 -> PropertyKey.magicCritical
+            8 -> PropertyKey.dodge
+            9 -> PropertyKey.lifeSteal
+            10 -> PropertyKey.waveHpRecovery
+            11 -> PropertyKey.waveEnergyRecovery
+            12 -> PropertyKey.hpRecoveryRate
+            13 -> PropertyKey.energyRecoveryRate
+            14 -> PropertyKey.energyReduceRate
+            15 -> PropertyKey.accuracy
+            else -> PropertyKey.unknown
         }
-        actionValues.add(new ActionValue(actionValue2, actionValue3, null));
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        return I18N.getString(R.string.Raise_s1_s2, buildExpression(level, RoundingMode.CEILING, property), propertyKey.description());
+    fun propertyItem(level: Int): Property {
+        return Property.getPropertyWithKeyAndValue(
+            Property(),
+            propertyKey,
+            actionValue2.value + actionValue3.value * level
+        )
     }
 
-    public Property propertyItem(int level) {
-        return Property.getPropertyWithKeyAndValue(null, propertyKey, actionValue2.value + actionValue3.value * level);
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val valExpr = buildExpression(level, property)
+        return I18N.getString(R.string.Raise_s1_s2, valExpr, propertyKey.description())
     }
 }

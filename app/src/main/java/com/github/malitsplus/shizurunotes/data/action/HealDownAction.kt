@@ -1,30 +1,30 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import java.math.RoundingMode
+import java.util.ArrayList
 
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
+class HealDownAction : ActionParameter() {
 
-class HealDownAction extends ActionParameter {
+    private var percentModifier: PercentModifier = PercentModifier.Number
+    private var durationValues: MutableList<ActionValue> = ArrayList()
 
-    protected PercentModifier percentModifier;
-    protected List<ActionValue> durationValues = new ArrayList<>();
-
-    @Override
-    protected void childInit() {
-        percentModifier = PercentModifier.parse((int) actionValue1.value);
-        actionValues.add(new ActionValue(actionValue1, actionValue2, null));
-        durationValues.add(new ActionValue(actionValue3, actionValue4, null));
+    override fun childInit() {
+        percentModifier = PercentModifier.parse(actionValue1.value.toInt())
+        actionValues.add(ActionValue(actionValue2, actionValue3, null))
+        durationValues.add(ActionValue(actionValue4, actionValue5, null))
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        return I18N.getString(R.string.Multiple_heal_effects_from_s1_with_s2_for_s3_sec,
-                targetParameter.buildTargetClause(),
-                buildExpression(level, RoundingMode.UNNECESSARY, property),
-                buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val valExpr = buildExpression(level, property)
+        val durationExpr = buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
+
+        return I18N.getString(
+            R.string.s1_s2_s3_s4_s5_for_s6_sec_s7,
+            I18N.getString(R.string.Reduce), targetClause, valExpr, percentModifier.description(), I18N.getString(R.string.HP_Recovery_Rate), durationExpr, ""
+        )
     }
 }

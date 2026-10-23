@@ -12,12 +12,12 @@ import java.math.RoundingMode
 import java.util.ArrayList
 
 enum class PercentModifier {
-    percent,
-    number;
+    Percent,
+    Number;
 
     fun description(): String {
         return when (this) {
-            percent -> "%"
+            Percent -> "%"
             else -> ""
         }
     }
@@ -26,24 +26,24 @@ enum class PercentModifier {
         @JvmStatic
         fun parse(value: Int): PercentModifier {
             return when (value) {
-                2 -> percent
-                else -> number
+                2 -> Percent
+                else -> Number
             }
         }
     }
 }
 
 enum class ClassModifier(val value: Int) {
-    unknown(0),
-    physical(1),
-    magical(2),
-    inevitablePhysical(3);
+    Unknown(0),
+    Physical(1),
+    Magical(2),
+    InevitablePhysical(3);
 
     fun description(): String {
         return when (this) {
-            magical -> I18N.getString(R.string.magical)
-            physical -> I18N.getString(R.string.physical)
-            inevitablePhysical -> I18N.getString(R.string.inevitable_physical)
+            Magical -> I18N.getString(R.string.magical)
+            Physical -> I18N.getString(R.string.physical)
+            InevitablePhysical -> I18N.getString(R.string.inevitable_physical)
             else -> I18N.getString(R.string.unknown)
         }
     }
@@ -51,53 +51,55 @@ enum class ClassModifier(val value: Int) {
     companion object {
         @JvmStatic
         fun parse(value: Int): ClassModifier {
-            return entries.find { it.value == value } ?: unknown
+            return entries.find { it.value == value } ?: Unknown
         }
     }
 }
 
 enum class CriticalModifier(val value: Int) {
-    normal(0),
-    critical(1);
+    Normal(0),
+    Critical(1);
 
     companion object {
         @JvmStatic
         fun parse(value: Int): CriticalModifier {
             return when (value) {
-                1 -> critical
-                else -> normal
+                1 -> Critical
+                else -> Normal
             }
         }
     }
 }
 
-enum class eActionValue {
-    VALUE1,
-    VALUE2,
-    VALUE3,
-    VALUE4,
-    VALUE5,
-    VALUE6,
-    VALUE7,
-    VALUE_NULL;
+enum class EActionValue {
+    Value1,
+    Value2,
+    Value3,
+    Value4,
+    Value5,
+    Value6,
+    Value7,
+    ValueNull;
 
     fun description(): String {
         return when (this) {
-            VALUE1 -> I18N.getString(R.string.value1)
-            VALUE2 -> I18N.getString(R.string.value2)
-            VALUE3 -> I18N.getString(R.string.value3)
-            VALUE4 -> I18N.getString(R.string.value4)
-            VALUE5 -> I18N.getString(R.string.value5)
-            VALUE6 -> I18N.getString(R.string.value6)
-            VALUE7 -> I18N.getString(R.string.value7)
+            Value1 -> I18N.getString(R.string.value1)
+            Value2 -> I18N.getString(R.string.value2)
+            Value3 -> I18N.getString(R.string.value3)
+            Value4 -> I18N.getString(R.string.value4)
+            Value5 -> I18N.getString(R.string.value5)
+            Value6 -> I18N.getString(R.string.value6)
+            Value7 -> I18N.getString(R.string.value7)
             else -> "NULL"
         }
     }
 }
 
+typealias eActionValue = EActionValue
+
 class DoubleValue(
     @JvmField var value: Double,
-    @JvmField var index: eActionValue
+    @JvmField var index: EActionValue
 ) {
     @JvmField var description: String = index.description()
 
@@ -129,8 +131,8 @@ open class ActionValue {
     constructor(
         initial: Double,
         perLevel: Double,
-        vInitial: eActionValue,
-        vPerLevel: eActionValue,
+        vInitial: EActionValue,
+        vPerLevel: EActionValue,
         key: PropertyKey?
     ) {
         this.initialValue = DoubleValue(initial, vInitial)
@@ -153,15 +155,15 @@ open class ActionParameter {
     @JvmField var actionDetail2: Int = 0
     @JvmField var actionDetail3: Int = 0
     @JvmField var actionDetails: ArrayList<Int> = ArrayList()
-    @JvmField var actionValue1: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
-    @JvmField var actionValue2: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
-    @JvmField var actionValue3: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
-    @JvmField var actionValue4: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
-    @JvmField var actionValue5: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
-    @JvmField var actionValue6: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
-    @JvmField var actionValue7: DoubleValue = DoubleValue(0.0, eActionValue.VALUE_NULL)
+    @JvmField var actionValue1: DoubleValue = DoubleValue(0.0, EActionValue.ValueNull)
+    @JvmField var actionValue2: DoubleValue = DoubleValue(0.0, EActionValue.ValueNull)
+    @JvmField var actionValue3: DoubleValue = DoubleValue(0.0, EActionValue.ValueNull)
+    @JvmField var actionValue4: DoubleValue = DoubleValue(0.0, EActionValue.ValueNull)
+    @JvmField var actionValue5: DoubleValue = DoubleValue(0.0, EActionValue.ValueNull)
+    @JvmField var actionValue6: DoubleValue = DoubleValue(0.0, EActionValue.ValueNull)
+    @JvmField var actionValue7: DoubleValue = DoubleValue(0.0, EActionValue.ValueNull)
     @JvmField var rawActionValues: ArrayList<Double> = ArrayList()
-    @JvmField var actionType: ActionType = ActionType.unknown
+    @JvmField var actionType: ActionType = ActionType.Unknown
     @JvmField var targetParameter: TargetParameter = TargetParameter(0, 0, 0, 0, 0, 0, null)
 
     @JvmField
@@ -212,13 +214,13 @@ open class ActionParameter {
         if (actionDetail1 != 0) actionDetails.add(actionDetail1)
         if (actionDetail2 != 0) actionDetails.add(actionDetail2)
         if (actionDetail3 != 0) actionDetails.add(actionDetail3)
-        this.actionValue1 = DoubleValue(actionValue1, eActionValue.VALUE1)
-        this.actionValue2 = DoubleValue(actionValue2, eActionValue.VALUE2)
-        this.actionValue3 = DoubleValue(actionValue3, eActionValue.VALUE3)
-        this.actionValue4 = DoubleValue(actionValue4, eActionValue.VALUE4)
-        this.actionValue5 = DoubleValue(actionValue5, eActionValue.VALUE5)
-        this.actionValue6 = DoubleValue(actionValue6, eActionValue.VALUE6)
-        this.actionValue7 = DoubleValue(actionValue7, eActionValue.VALUE7)
+        this.actionValue1 = DoubleValue(actionValue1, EActionValue.Value1)
+        this.actionValue2 = DoubleValue(actionValue2, EActionValue.Value2)
+        this.actionValue3 = DoubleValue(actionValue3, EActionValue.Value3)
+        this.actionValue4 = DoubleValue(actionValue4, EActionValue.Value4)
+        this.actionValue5 = DoubleValue(actionValue5, EActionValue.Value5)
+        this.actionValue6 = DoubleValue(actionValue6, EActionValue.Value6)
+        this.actionValue7 = DoubleValue(actionValue7, EActionValue.Value7)
         if (actionValue1 != 0.0) rawActionValues.add(actionValue1)
         if (actionValue2 != 0.0) rawActionValues.add(actionValue2)
         if (actionValue3 != 0.0) rawActionValues.add(actionValue3)
@@ -267,15 +269,15 @@ open class ActionParameter {
     }
 
     fun buildExpression(level: Int, property: Property?): String {
-        return buildExpression(level, actionValues, null, property, false, false, false, ClassModifier.unknown, false)
+        return buildExpression(level, actionValues, null, property, false, false, false, ClassModifier.Unknown, false)
     }
 
     fun buildExpression(level: Int, roundingMode: RoundingMode?, property: Property?): String {
-        return buildExpression(level, actionValues, roundingMode, property, false, false, false, ClassModifier.unknown, false)
+        return buildExpression(level, actionValues, roundingMode, property, false, false, false, ClassModifier.Unknown, false)
     }
 
     fun buildExpression(level: Int, actionValues: List<ActionValue>?, roundingMode: RoundingMode?, property: Property?): String {
-        return buildExpression(level, actionValues, roundingMode, property, false, false, false, ClassModifier.unknown, false)
+        return buildExpression(level, actionValues, roundingMode, property, false, false, false, ClassModifier.Unknown, false)
     }
 
     @SuppressLint("DefaultLocale")

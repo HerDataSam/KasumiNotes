@@ -1,59 +1,27 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import java.math.RoundingMode
 
-import java.math.RoundingMode;
+class ChannelAction : AuraAction() {
 
-public class ChannelAction extends AuraAction {
-
-    protected ReleaseType releaseType;
-
-    @Override
-    protected void childInit() {
-        super.childInit();
-        releaseType = ReleaseType.parse(actionDetail2);
-
+    override fun childInit() {
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
+        durationValues.add(ActionValue(actionValue3, actionValue4, null))
+        auraActionType = AuraActionType.parse(actionDetail1)
+        auraType = AuraType.parse(actionDetail1 % 1000 / 10)
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        switch (releaseType) {
-            case damage:
-                return I18N.getString(R.string.Channeling_for_s1_sec_disrupted_by_taking_damage_d2_times_s3_s4_s5_s6_s7,
-                        buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property),
-                        actionDetail3,
-                        auraActionType.description(),
-                        targetParameter.buildTargetClause(),
-                        buildExpression(level, RoundingMode.UP, property),
-                        percentModifier.description(),
-                        auraType.description());
-            default:
-                return super.localizedDetail(level, property);
-        }
-    }
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val durationExpr = buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
+        val targetClause = targetParameter.buildTargetClause()
+        val valExpr = buildExpression(level, roundingMode, property)
 
-    enum ReleaseType {
-        damage(1),
-        unknown(2);
-
-        private final int value;
-
-        ReleaseType(int value) {
-            this.value = value;
-        }
-
-        public static ReleaseType parse(int value) {
-            for (ReleaseType item : ReleaseType.values()) {
-                if (item.getValue() == value)
-                    return item;
-            }
-            return unknown;
-        }
-
-        public int getValue() {
-            return value;
-        }
+        return I18N.getString(
+            R.string.Channeling_for_s1_sec_disrupted_by_taking_damage_d2_times_s3_s4_s5_s6_s7,
+            durationExpr, actionDetail2, auraActionType.description(), targetClause, valExpr, percentModifier.description(), auraType.description()
+        )
     }
 }

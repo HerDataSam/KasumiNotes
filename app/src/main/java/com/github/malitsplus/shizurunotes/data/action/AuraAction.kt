@@ -107,7 +107,7 @@ open class AuraAction : ActionParameter() {
         }
     }
 
-    @JvmField protected var percentModifier: PercentModifier = PercentModifier.number
+    @JvmField protected var percentModifier: PercentModifier = PercentModifier.Number
     @JvmField protected var roundingMode: RoundingMode = RoundingMode.UP
     @JvmField protected var durationValues: MutableList<ActionValue> = ArrayList()
     @JvmField protected var auraActionType: AuraActionType = AuraActionType.raise
@@ -131,7 +131,7 @@ open class AuraAction : ActionParameter() {
             auraType == AuraType.receivedDamage
         ) {
             auraActionType = auraActionType.toggle()
-            percentModifier = PercentModifier.percent
+            percentModifier = PercentModifier.Percent
         }
     }
 

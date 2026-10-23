@@ -1,78 +1,35 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
-import com.github.malitsplus.shizurunotes.data.PropertyKey;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import com.github.malitsplus.shizurunotes.data.PropertyKey
+import java.math.RoundingMode
+import java.util.ArrayList
 
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
+class RegenerationAction : ActionParameter() {
 
-public class RegenerationAction extends ActionParameter {
+    private var healClass: ClassModifier = ClassModifier.Unknown
+    private var durationValues: MutableList<ActionValue> = ArrayList()
 
-    protected ClassModifier healClass;
-    protected RegenerationType regenerationType;
-    protected List<ActionValue> durationValues = new ArrayList<>();
-
-    @Override
-    protected void childInit() {
-        healClass = ClassModifier.parse(actionDetail1);
-        regenerationType = RegenerationType.parse(actionDetail2);
-        durationValues.add(new ActionValue(actionValue5, actionValue6, null));
-        switch (healClass) {
-            case magical:
-                actionValues.add(new ActionValue(actionValue1, actionValue2, null));
-                actionValues.add(new ActionValue(actionValue3, actionValue4, PropertyKey.magicStr));
-                break;
-            case physical:
-                actionValues.add(new ActionValue(actionValue1, actionValue2, null));
-                actionValues.add(new ActionValue(actionValue3, actionValue4, PropertyKey.atk));
-                break;
+    override fun childInit() {
+        healClass = ClassModifier.parse(actionDetail1)
+        when (healClass) {
+            ClassModifier.Magical -> actionValues.add(ActionValue(actionValue1, actionValue2, PropertyKey.magicStr))
+            ClassModifier.Physical -> actionValues.add(ActionValue(actionValue1, actionValue2, PropertyKey.atk))
+            else -> {}
         }
+        durationValues.add(ActionValue(actionValue3, actionValue4, null))
     }
 
-    @Override
-    public String localizedDetail(int level, Property property) {
-        return I18N.getString(R.string.Restore_s1_s2_s3_per_second_for_s4_sec,
-                targetParameter.buildTargetClause(),
-                buildExpression(level, property),
-                regenerationType.description(),
-                buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property));
-    }
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val expr = buildExpression(level, null, null, property, true, false, false, ClassModifier.Unknown, false)
+        val durationExpr = buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
 
-    enum RegenerationType {
-        unknown(-1),
-        hp(1),
-        tp(2);
-
-        private final int value;
-
-        RegenerationType(int value) {
-            this.value = value;
-        }
-
-        public static RegenerationType parse(int value) {
-            for (RegenerationType item : RegenerationType.values()) {
-                if (item.getValue() == value)
-                    return item;
-            }
-            return unknown;
-        }
-
-        public int getValue() {
-            return value;
-        }
-
-        public String description() {
-            switch (this) {
-                case hp:
-                    return I18N.getString(R.string.HP);
-                case tp:
-                    return I18N.getString(R.string.TP);
-                default:
-                    return I18N.getString(R.string.Unknown);
-            }
-        }
+        return I18N.getString(
+            R.string.Summon_a_healing_field_of_radius_d1_to_heal_s2_s3_s4_HP_per_second_for_5s_sec,
+            actionValue7.value.toInt(), targetClause, expr, "", durationExpr
+        )
     }
 }

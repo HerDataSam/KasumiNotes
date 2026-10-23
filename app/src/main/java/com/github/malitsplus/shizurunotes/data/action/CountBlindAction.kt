@@ -1,56 +1,43 @@
-package com.github.malitsplus.shizurunotes.data.action;
+package com.github.malitsplus.shizurunotes.data.action
 
-import com.github.malitsplus.shizurunotes.R;
-import com.github.malitsplus.shizurunotes.common.I18N;
-import com.github.malitsplus.shizurunotes.data.Property;
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.Property
+import java.math.RoundingMode
+import java.util.ArrayList
 
-import java.math.RoundingMode;
+class CountBlindAction : ActionParameter() {
 
-public class CountBlindAction extends ActionParameter {
+    enum class CountType(val value: Int) {
+        Unknown(0),
+        Time(1),
+        Count(2);
 
-    protected CountType countType;
-
-    @Override
-    protected void childInit() {
-        countType = CountType.parse((int) actionValue1.value);
-        actionValues.add(new ActionValue(actionValue2, actionValue3, null));
-    }
-
-    @Override
-    public String localizedDetail(int level, Property property) {
-        switch (countType) {
-            case time:
-                return I18N.getString(R.string.In_nex_s1_sec_s2_physical_attacks_will_miss,
-                        buildExpression(level, RoundingMode.UNNECESSARY, property), targetParameter.buildTargetClause());
-            case count:
-                return I18N.getString(R.string.In_next_s1_attacks_s2_physical_attacks_will_miss,
-                        buildExpression(level, property), targetParameter.buildTargetClause());
-            default:
-                return super.localizedDetail(level, property);
-        }
-    }
-
-    enum CountType {
-        unknown(-1),
-        time(1),
-        count(2);
-
-        private final int value;
-
-        CountType(int value) {
-            this.value = value;
-        }
-
-        public static CountType parse(int value) {
-            for (CountType item : CountType.values()) {
-                if (item.getValue() == value)
-                    return item;
+        companion object {
+            @JvmStatic
+            fun parse(value: Int): CountType {
+                return entries.find { it.value == value } ?: Unknown
             }
-            return unknown;
         }
+    }
 
-        public int getValue() {
-            return value;
-        }
+    private var countType: CountType = CountType.Unknown
+    private var durationValues: MutableList<ActionValue> = ArrayList()
+
+    override fun childInit() {
+        countType = CountType.parse(actionDetail1)
+        actionValues.add(ActionValue(actionValue1, actionValue2, null))
+        durationValues.add(ActionValue(actionValue3, actionValue4, null))
+    }
+
+    override fun localizedDetail(level: Int, property: Property?): String {
+        val targetClause = targetParameter.buildTargetClause()
+        val percentExpr = buildExpression(level, property)
+        val durationExpr = buildExpression(level, durationValues, RoundingMode.UNNECESSARY, property)
+
+        return I18N.getString(
+            R.string.Blind_s1_with_s2_chance_for_s3_sec_physical_attack_has_d4_chance_to_miss,
+            targetClause, percentExpr, durationExpr, 100 - actionDetail2
+        )
     }
 }
