@@ -486,7 +486,6 @@
     <string name="title_log">日志</string>
     <string name="text_drop_rarity">稀有度：%s</string>
     <string name="text_drop_mana">魔力：%d</string>
-    <string name="icon_previous">上一次的选择</string>
     <string name="icon_cancel_all">清空</string>
     <string name="text_log_clean">确定删除所有日志？</string>
     <string name="text_delete">删除</string>
@@ -570,8 +569,6 @@
     <string name="text_equipment_craft_requirement">所需素材</string>
     <string name="princess_heart">公主之心</string>
     <string name="memory_piece">记忆碎片</string>
-    <string name="menu_drop_normal">Normal</string>
-    <string name="menu_drop_hard">Hard</string>
     <string name="text_unique_equipment">专用装备</string>
     <string name="unimplemented">未实装</string>
     <string name="last_hour_summary">结束前1小时，通知&amp;震动</string>

@@ -9,6 +9,8 @@ public final class UserData {
 
     public String lastInfoMessage;
 
+    /** No longer used, kept so that old data is not lost */
+    @Deprecated
     public List<Integer> lastEquipmentIds;
     public Map<String, Integer> contentsMaxArea;
     public Map<String, Integer> contentsMaxLevel;

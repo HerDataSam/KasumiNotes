@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <variable
+            name="itemModel"
+            type="com.github.malitsplus.shizurunotes.data.Chara" />
+
+        <variable
+            name="itemActionListener"
+            type="com.github.malitsplus.shizurunotes.ui.equipment.OnEquipmentActionListener" />
+
+        <import type="com.github.malitsplus.shizurunotes.R" />
+
+        <import type="android.view.View" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="4dp">
+
+        <ImageView
+            style="@style/iconFilter"
+            android:importantForAccessibility="no"
+            app:errorHolder="@{R.drawable.mic_chara_icon_error}"
+            app:imageUrl="@{itemModel.iconUrl}"
+            app:placeHolder="@{R.drawable.mic_chara_icon_place_holder}" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:text="@{itemModel.unitName}"
+            android:textSize="16sp" />
+
+        <ImageView
+            style="@style/iconFilter"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@{itemModel.uniqueEquipment.itemName}"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:onClick="@{() -> itemActionListener.onEquipmentClickedListener(itemModel.uniqueEquipment)}"
+            android:visibility="@{itemModel.uniqueEquipment.equipmentId == 999999 ? View.INVISIBLE : View.VISIBLE}"
+            app:errorHolder="@{R.drawable.mic_chara_icon_error}"
+            app:imageUrl="@{itemModel.uniqueEquipment.iconUrl}"
+            app:placeHolder="@{R.drawable.mic_chara_icon_place_holder}" />
+
+        <ImageView
+            style="@style/iconFilter"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@{itemModel.uniqueEquipment2.itemName}"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:onClick="@{() -> itemActionListener.onEquipmentClickedListener(itemModel.uniqueEquipment2)}"
+            android:visibility="@{itemModel.uniqueEquipment2.equipmentId == 999999 ? View.INVISIBLE : View.VISIBLE}"
+            app:errorHolder="@{R.drawable.mic_chara_icon_error}"
+            app:imageUrl="@{itemModel.uniqueEquipment2.iconUrl}"
+            app:placeHolder="@{R.drawable.mic_chara_icon_place_holder}" />
+
+    </LinearLayout>
+</layout>

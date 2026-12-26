@@ -115,14 +115,6 @@ class DropQuestViewModel(
                 list.filter { it.areaId == sharedQuest.selectedQuestArea?.areaId }
             }
 
-            sharedQuest.includeNormal && !sharedQuest.includeHard -> {
-                list.filter { it.questType == Quest.QuestType.Normal }
-            }
-
-            !sharedQuest.includeNormal && sharedQuest.includeHard -> {
-                list.filter { it.questType == Quest.QuestType.Hard }
-            }
-
             else -> {
                 list
             }

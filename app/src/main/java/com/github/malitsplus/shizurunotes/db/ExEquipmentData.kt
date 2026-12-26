@@ -96,6 +96,17 @@ class ExEquipmentMaxLevel(
     @Column("max_level") val maxLevel: Int
 )
 
+class ExEquipmentEnhanceData(
+    @Column("rankup_level") val rankUpLevel: Int,
+    @Column("enhance_level") val enhanceLevel: Int,
+    @Column("needed_point") val neededPoint: Int
+)
+
+class ExEquipmentRankUpData(
+    @Column("rankup_level") val rankUpLevel: Int,
+    @Column("consume_gold") val consumeGold: Int
+)
+
 class ExEquipmentSubStatusData(
     @Column("ex_equipment_id") val exEquipmentId: Int,
     val status: Int,

@@ -51,6 +51,7 @@ class SelectionState : ViewModel() {
             ACTION_DETAILS to chara.selectedActionDetails,
 
             EQUIPMENT to equipment.selectedEquipment?.equipmentId,
+            EX_EQUIPMENT to chara.selectedExEquipment?.exEquipmentId,
             EQUIPMENT_ALL_KEY to equipment.equipmentAllKey?.name,
             DROPS to equipment.selectedDrops.value?.map { it.itemId }?.toIntArray(),
 
@@ -61,8 +62,6 @@ class SelectionState : ViewModel() {
             SECRET_DUNGEON to clanBattle.selectedSecretDungeon.value?.dungeonAreaId,
 
             QUEST_AREA to quest.selectedQuestArea?.areaId,
-            QUEST_NORMAL to quest.includeNormal,
-            QUEST_HARD to quest.includeHard,
 
             HATSUNE to hatsune.selectedHatsune.value?.eventId,
             TOWER to tower.selectedTowerArea.value?.areaId,
@@ -125,6 +124,7 @@ class SelectionState : ViewModel() {
             equipments[id] ?: charas.flatMap { listOf(it.uniqueEquipment, it.uniqueEquipment2) }
                 .find { it.equipmentId == id }
         }
+        chara.selectedExEquipment = find(EX_EQUIPMENT) { id -> chara.exEquipments.find { it.exEquipmentId == id } }
         equipment.equipmentAllKey = state.getString(EQUIPMENT_ALL_KEY)?.let { EquipmentAllKey.valueOf(it) }
         findAll(DROPS) { id -> equipments[id] ?: getItem(id) }?.let { equipment.selectedDrops.postValue(it) }
 
@@ -145,8 +145,6 @@ class SelectionState : ViewModel() {
         }
 
         quest.selectedQuestArea = find(QUEST_AREA) { id -> MasterQuest().questArea?.find { it.areaId == id } }
-        quest.includeNormal = state.getBoolean(QUEST_NORMAL)
-        quest.includeHard = state.getBoolean(QUEST_HARD)
 
         find(HATSUNE) { id -> MasterHatsune().getHatsune().find { it.eventId == id } }?.let {
             hatsune.selectedHatsune.postValue(it)
@@ -192,6 +190,7 @@ class SelectionState : ViewModel() {
         const val ACTION_TYPE = "actionType"
         const val ACTION_DETAILS = "actionDetails"
         const val EQUIPMENT = "equipment"
+        const val EX_EQUIPMENT = "exEquipment"
         const val EQUIPMENT_ALL_KEY = "equipmentAllKey"
         const val DROPS = "drops"
         const val PERIOD = "period"
@@ -200,8 +199,6 @@ class SelectionState : ViewModel() {
         const val ENEMY_MINION = "enemyMinion"
         const val SECRET_DUNGEON = "secretDungeon"
         const val QUEST_AREA = "questArea"
-        const val QUEST_NORMAL = "questNormal"
-        const val QUEST_HARD = "questHard"
         const val HATSUNE = "hatsune"
         const val TOWER = "tower"
         const val SRT = "srt"

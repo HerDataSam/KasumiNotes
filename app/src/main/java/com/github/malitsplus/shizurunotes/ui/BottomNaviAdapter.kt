@@ -3,7 +3,7 @@ package com.github.malitsplus.shizurunotes.ui
 import androidx.fragment.app.Fragment
 import com.github.malitsplus.shizurunotes.ui.charalist.CharaListFragment
 import com.github.malitsplus.shizurunotes.ui.clanbattle.ClanBattleFragment
-import com.github.malitsplus.shizurunotes.ui.drop.DropFragment
+import com.github.malitsplus.shizurunotes.ui.equipment.EquipmentTabFragment
 import com.github.malitsplus.shizurunotes.ui.menu.MenuFragment
 
 const val CHARA_INDEX = 0
@@ -14,7 +14,7 @@ const val MENU_INDEX = 3
 class BottomNaviAdapter(val mFragment: Fragment) {
     private val tabFragmentCreator: Map<Int, () -> Fragment> = mapOf(
         CHARA_INDEX to { CharaListFragment() },
-        DROP_INDEX to { DropFragment() },
+        DROP_INDEX to { EquipmentTabFragment() },
         CLAN_BATTLE_INDEX to { ClanBattleFragment() },
         MENU_INDEX to { MenuFragment() }
     )

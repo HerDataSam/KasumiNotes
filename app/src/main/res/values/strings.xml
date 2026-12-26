@@ -423,7 +423,6 @@
     <string name="text_condition_and">전부 드롭</string>
     <string name="text_condition_andor">일부 드롭</string>
     <string name="text_condition_or">단일 드롭</string>
-    <string name="icon_previous">이전 선택</string>
     <string name="icon_cancel_all">클리어</string>
     <string name="space_modifier" translatable="false">&#160;%s&#160;</string>
     <string name="space_modifier_2" translatable="false">&#160;&#160;%s&#160;&#160;</string>
@@ -593,8 +592,6 @@
     <string name="short_hp_recovery">회복량\n%s</string>
     <string name="dialog_server_switch_title">서버 변경</string>
     <string name="dialog_server_switch_text">주의사항: 서버 변경 시 캘린더의 알림 기능이 해제되었다가 앱을 재시작한 이후에 변경된 서버의 일정으로 알림이 등록됩니다.</string>
-    <string name="menu_drop_normal">노말</string>
-    <string name="menu_drop_hard">하드</string>
     <string name="text_unique_equipment">전용장비</string>
     <string name="ex_equipment">EX 장비</string>
     <string name="ex_equipment_title">EX 장비</string>
@@ -618,6 +615,19 @@
         <item>전투 시작 TP</item>
     </string-array>
     <string name="ex_equipment_none">장착 안 함</string>
+    <string name="ex_equipment_no_talent">속성 없음</string>
+    <string name="ex_equipment_default_stat">기본 스탯</string>
+    <string name="ex_equipment_max_stat">최대 스탯</string>
+    <string name="ex_equipment_sub_status">서브 스탯 (1~5단계, 최대 4개)</string>
+    <string name="ex_equipment_passive_skill">패시브 스킬</string>
+    <string name="ex_equipment_enhance_cost">강화 비용</string>
+    <string name="ex_equipment_level_cost">Lv %1$d: 강화 포인트 %2$,d</string>
+    <string name="ex_equipment_rank_up_cost">한계 돌파 %1$d회: 마나 %2$,d</string>
+    <string name="equipment_order_release">출시일순</string>
+    <string name="ex_equipment_order_category">종류순</string>
+    <string name="ex_equipment_order_rarity">레어도순</string>
+    <string name="ex_equipment_order_talent">속성순</string>
+    <string name="ex_equipment_clan_battle_only">클랜전 장비만</string>
     <string name="ex_equipment_passive_inactive">속성이 달라 패시브 스킬은 발동하지 않음</string>
     <string name="ex_equipment_passive_inactive_some">속성이 다른 EX 장비의 패시브 스킬은 발동하지 않습니다</string>
     <string name="text_rarity_6">6성 개화</string>
@@ -675,6 +685,7 @@
     <string name="rank_item">%1$d랭크 %2$d템</string>
     <string name="text_equipment_level">강화 레벨</string>
     <string name="text_equipment_craft_requirement">필요 재료</string>
+    <string name="text_unique_equipment_rank_up">랭크업 재료 합계</string>
     <string name="text_equipment_craft_upper">상위템</string>
     <string name="d_chara">%d 캐릭</string>
     <string name="text_equipment_chara_equipment_link">사용 캐릭</string>
@@ -684,7 +695,6 @@
     <string name="memory_piece">메모리 피스</string>
     <string name="aged_s">%s세</string>
     <string name="hint_text_search">캐릭터 검색…</string>
-    <string name="hint_text_drop_search">장비 검색…</string>
     <string name="hint_text_search_no_result">검색 결과가 없습니다</string>
     <string name="transition_name" translatable="false">transItem_%d</string>
     <string name="sp_mode_d">SP MODE %d</string>

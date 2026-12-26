@@ -160,7 +160,7 @@ class EquipmentAllFragment : Fragment(), OnEquipmentActionListener<Equipment>, V
     }
 
     override fun onItemClickedListener(item: Item) {
-        if (item.itemId in 101000..139999) {
+        if (Equipment.isDropItem(item.itemId)) {
             sharedEquipment.setDrop(item)
             findNavController().navigate(EquipmentAllFragmentDirections.actionNavEquipmentAllToNavDropQuest())
         }

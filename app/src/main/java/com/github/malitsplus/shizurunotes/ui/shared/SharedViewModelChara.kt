@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.github.malitsplus.shizurunotes.common.Statics
 import com.github.malitsplus.shizurunotes.data.Chara
 import com.github.malitsplus.shizurunotes.data.Equipment
+import com.github.malitsplus.shizurunotes.data.ExEquipment
 import com.github.malitsplus.shizurunotes.data.ExLoadout
 import com.github.malitsplus.shizurunotes.data.Minion
 import com.github.malitsplus.shizurunotes.data.Property
@@ -44,6 +45,8 @@ class SharedViewModelChara : ViewModel() {
     var selectedRarity6Status: Rarity6Status? = null
     var useMyChara: Boolean = false
     var backFlag = false
+    var exEquipments: List<ExEquipment> = emptyList()
+    var selectedExEquipment: ExEquipment? = null
 
     var rankComparisonFrom: Int = 0
     var rankComparisonTo: Int = 0
@@ -74,7 +77,7 @@ class SharedViewModelChara : ViewModel() {
                 try {
                     loadUserSettings()
                     loadBasic(innerCharaList)
-                    val exEquipments = MasterExEquipment().getAll()
+                    exEquipments = MasterExEquipment().getAll()
                     val exCategories = MasterExEquipment().getSlotCategories()
                     val roleMasteries = get().getRoleMasteries().groupBy { it.unitRoleId }.mapValues { RoleMastery.maxValues(it.value) }
                     loadMaxData()

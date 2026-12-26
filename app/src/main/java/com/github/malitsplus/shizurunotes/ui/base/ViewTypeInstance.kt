@@ -118,6 +118,12 @@ data class EquipmentVT(
     override val isUserInteractionEnabled: Boolean = true
 ) : ViewType<Equipment>
 
+data class UniqueEquipmentVT(
+    override val data: Chara,
+    override val layoutId: Int = R.layout.item_unique_equipment,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<Chara>
+
 data class EquipmentCraftVT(
     override val data: Map.Entry<Item, Int>,
     override val layoutId: Int = R.layout.item_equipment_craft_num,

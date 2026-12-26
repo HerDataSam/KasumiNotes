@@ -94,6 +94,10 @@ class Equipment(
 
     companion object {
         val uniqueEquipmentIdRange = 130000..139999
+
+        // New equipment and its pieces have 8-digit ids
+        fun isDropItem(itemId: Int) = itemId in 101000..139999 || itemId in 10001000..12999999
+
         val getNull = Equipment(
             999999,
             I18N.getString(R.string.unimplemented),

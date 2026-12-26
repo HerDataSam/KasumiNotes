@@ -8,6 +8,7 @@ import com.github.malitsplus.shizurunotes.data.PropertyKey
 import com.github.malitsplus.shizurunotes.data.RoleMastery
 import com.github.malitsplus.shizurunotes.db.RoleMasteryData
 import com.github.malitsplus.shizurunotes.user.UserData
+import com.github.malitsplus.shizurunotes.ui.equipment.ExOrder
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import org.junit.Assert.assertEquals
@@ -55,6 +56,21 @@ class ExLoadoutTest {
         assertTrue(ExLoadout.candidates(emptyList(), listOf(101, 201, 301), 1).isEmpty())
         assertTrue(ExLoadout.candidates(all, emptyList(), 1).isEmpty())
         assertTrue(ExLoadout.resolve(listOf(4, 5, 8, 0, 0, 0), emptyList()).isEmpty())
+    }
+
+    @Test
+    fun equipmentTabOrders() {
+        fun item(id: Int, rarity: Int, category: Int, talent: Int, clan: Boolean = false) =
+            ExEquipment(id, "", "", rarity, category, talent, clan, Property(), Property(), emptyList())
+        val items = listOf(
+            item(1, 3, 201, 0), item(2, 5, 301, 2), item(3, 5, 101, 0), item(4, 3, 101, 0, true), item(5, 5, 301, 1)
+        )
+        fun sections(order: ExOrder, clan: Boolean = false) = order.sections(items, clan).map { it.key to it.value.map { e -> e.exEquipmentId } }
+        assertEquals(listOf(101 to listOf(3, 4), 201 to listOf(1), 301 to listOf(2, 5)), sections(ExOrder.CATEGORY))
+        assertEquals(listOf(5 to listOf(3, 2, 5), 3 to listOf(4, 1)), sections(ExOrder.RARITY))
+        // items without a talent come last
+        assertEquals(listOf(1 to listOf(5), 2 to listOf(2), 0 to listOf(3, 4, 1)), sections(ExOrder.TALENT))
+        assertEquals(listOf(101 to listOf(4)), sections(ExOrder.CATEGORY, clan = true))
     }
 
     private fun atk(value: Int) = Property().apply { atk = value.toDouble() }

@@ -129,19 +129,6 @@ class UserSettings private constructor(
     val preference: SharedPreferences
         get() = PreferenceManager.getDefaultSharedPreferences(application)
 
-    var lastEquipmentIds: List<Int>
-        get() {
-            return if (userData.lastEquipmentIds != null) {
-                userData.lastEquipmentIds
-            } else {
-                emptyList()
-            }
-        }
-        set(ids) {
-            userData.lastEquipmentIds = ids
-            saveJson()
-        }
-
     private fun saveJson() {
         thread(start = true) {
             val json = JsonUtils.getJsonFromBean(userData)

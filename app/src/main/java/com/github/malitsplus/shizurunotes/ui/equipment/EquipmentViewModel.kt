@@ -6,6 +6,8 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.Equipment
 import com.github.malitsplus.shizurunotes.data.Item
+import com.github.malitsplus.shizurunotes.db.MasterUniqueEquipment
+import com.github.malitsplus.shizurunotes.ui.base.CharaIconUrlVT
 import com.github.malitsplus.shizurunotes.ui.base.EquipmentBasicVT
 import com.github.malitsplus.shizurunotes.ui.base.EquipmentCharaLinkVT
 import com.github.malitsplus.shizurunotes.ui.base.EquipmentCraftVT
@@ -33,6 +35,15 @@ class EquipmentViewModel(
             field.add(TextTagVT(I18N.getString(R.string.text_equipment_craft_requirement)))
             equipment.getLeafCraftMap().forEach {
                 field.add(EquipmentCraftVT(it))
+            }
+            if (equipment.equipmentId in Equipment.uniqueEquipmentIdRange) {
+                val materials = MasterUniqueEquipment().getRankUpMaterials(equipment.equipmentId)
+                if (materials.isNotEmpty())
+                    field.add(TextTagVT(I18N.getString(R.string.text_unique_equipment_rank_up)))
+                materials.forEach { field.add(EquipmentCraftVT(it)) }
+                field.add(TextTagVT(I18N.getString(R.string.text_equipment_chara_equipment_link)))
+                equipment.charaEquipmentLink.forEach { field.add(CharaIconUrlVT(it.iconUrl)) }
+                return field
             }
             if (equipment.upperEquipmentList.size > 0) {
                 field.add(TextTagVT(I18N.getString(R.string.text_equipment_craft_upper)))

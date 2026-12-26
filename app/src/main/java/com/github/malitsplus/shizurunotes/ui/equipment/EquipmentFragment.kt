@@ -99,6 +99,7 @@ class EquipmentFragment : Fragment(), OnEquipmentActionListener<Equipment> {
                 R.layout.item_grid_icon_equipment -> maxSpan / 6
                 R.layout.item_equipment_craft_num -> maxSpan / 6
                 R.layout.item_equipment_chara_link -> maxSpan / 6
+                R.layout.item_grid_icon_chara_url -> maxSpan / 6
                 else -> maxSpan
             }
         }
@@ -108,7 +109,7 @@ class EquipmentFragment : Fragment(), OnEquipmentActionListener<Equipment> {
         get() = equipmentVM.onSliderChangeListener
 
     override fun onItemClickedListener(item: Item) {
-        if (item.itemId in 101000..139999) {
+        if (Equipment.isDropItem(item.itemId)) {
             sharedEquipment.setDrop(item)
             findNavController().navigate(EquipmentFragmentDirections.actionNavEquipmentToNavDropQuest())
         }

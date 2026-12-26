@@ -874,12 +874,11 @@ class DBHelper private constructor(
         return getKotlinListByRaw(sqlString, UniqueEquipmentEnhanceData::class)
     }
 
-    fun getUniqueEquipmentRankUp(unitId: Int): List<UniqueEquipmentRankUp>? {
-        val sqlString = """
-            SELECT r.*
-            FROM unique_equipment_rankup as r
-        """
-        return getKotlinListByRaw(sqlString, UniqueEquipmentRankUp::class)
+    fun getUniqueEquipmentRankUp(equipmentId: Int): List<UniqueEquipmentRankUp> {
+        return getKotlinListByRaw(
+            "SELECT * FROM unique_equipment_rankup WHERE equip_id = $equipmentId",
+            UniqueEquipmentRankUp::class
+        ).orEmpty()
     }
 
     /***
@@ -930,6 +929,22 @@ class DBHelper private constructor(
         return getKotlinListByRaw(
             "SELECT rarity, COUNT(*) 'max_level' FROM ex_equipment_enhance_data WHERE rarity <= 4 GROUP BY rarity",
             ExEquipmentMaxLevel::class
+        ).orEmpty()
+    }
+
+    fun getExEquipmentEnhances(rarity: Int): List<ExEquipmentEnhanceData> {
+        if (!tableExists("ex_equipment_enhance_data")) return emptyList()
+        return getKotlinListByRaw(
+            "SELECT * FROM ex_equipment_enhance_data WHERE rarity = $rarity ORDER BY enhance_level",
+            ExEquipmentEnhanceData::class
+        ).orEmpty()
+    }
+
+    fun getExEquipmentRankUps(rarity: Int): List<ExEquipmentRankUpData> {
+        if (!tableExists("ex_equipment_rankup_data")) return emptyList()
+        return getKotlinListByRaw(
+            "SELECT * FROM ex_equipment_rankup_data WHERE rarity = $rarity",
+            ExEquipmentRankUpData::class
         ).orEmpty()
     }
 

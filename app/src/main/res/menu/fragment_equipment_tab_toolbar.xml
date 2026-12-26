@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group
+        android:id="@+id/menu_group_unique_order"
+        android:checkableBehavior="single">
+        <item
+            android:id="@+id/menu_unique_release"
+            android:title="@string/equipment_order_release" />
+        <item
+            android:id="@+id/menu_unique_name"
+            android:title="@string/ui_chip_sort_name" />
+    </group>
+    <group
+        android:id="@+id/menu_group_ex_order"
+        android:checkableBehavior="single">
+        <item
+            android:id="@+id/menu_ex_category"
+            android:title="@string/ex_equipment_order_category" />
+        <item
+            android:id="@+id/menu_ex_rarity"
+            android:title="@string/ex_equipment_order_rarity" />
+        <item
+            android:id="@+id/menu_ex_talent"
+            android:title="@string/ex_equipment_order_talent" />
+    </group>
+    <group
+        android:id="@+id/menu_group_ex_filter"
+        android:checkableBehavior="all">
+        <item
+            android:id="@+id/menu_ex_clan_battle"
+            android:title="@string/ex_equipment_clan_battle_only" />
+    </group>
+</menu>

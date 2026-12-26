@@ -58,9 +58,15 @@ class ExEquipment(
 
     val statText: String
         get() = getStatText()
+    val defaultStatText: String
+        get() = getText(defaultProperty)
 
     fun getStatText(enhance: List<Int> = emptyList()): String {
-        return getProperty(enhance).nonZeroPropertiesMap.entries.sortedBy { it.key }.joinToString { (key, value) -> ExLoadout.valueText(key, value) }
+        return getText(getProperty(enhance))
+    }
+
+    private fun getText(property: Property): String {
+        return property.nonZeroPropertiesMap.entries.sortedBy { it.key }.joinToString { (key, value) -> ExLoadout.valueText(key, value) }
     }
 
     // Skill reads the database, so only access it when needed and from a coroutine

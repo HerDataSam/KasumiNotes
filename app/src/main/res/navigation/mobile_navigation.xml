@@ -468,12 +468,12 @@
     </fragment>
     <fragment
         android:id="@+id/nav_drop"
-        android:name="com.github.malitsplus.shizurunotes.ui.drop.DropFragment"
-        android:label="fragment_drop"
-        tools:layout="@layout/fragment_drop">
+        android:name="com.github.malitsplus.shizurunotes.ui.equipment.EquipmentTabFragment"
+        android:label="fragment_equipment_tab"
+        tools:layout="@layout/fragment_equipment_tab">
         <action
-            android:id="@+id/action_nav_drop_to_nav_drop_quest"
-            app:destination="@id/nav_drop_quest"
+            android:id="@+id/action_nav_drop_to_nav_ex_equipment"
+            app:destination="@id/nav_ex_equipment"
             app:enterAnim="@anim/slide_in_right"
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"
@@ -481,6 +481,19 @@
         <action
             android:id="@+id/action_nav_drop_to_nav_equipment"
             app:destination="@id/nav_equipment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_ex_equipment"
+        android:name="com.github.malitsplus.shizurunotes.ui.equipment.ExEquipmentFragment"
+        android:label="fragment_ex_equipment"
+        tools:layout="@layout/fragment_equipment">
+        <action
+            android:id="@+id/action_nav_ex_equipment_to_nav_chara_details"
+            app:destination="@id/nav_chara_details"
             app:enterAnim="@anim/slide_in_right"
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"

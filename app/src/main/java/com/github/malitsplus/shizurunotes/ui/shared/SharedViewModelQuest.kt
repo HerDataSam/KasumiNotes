@@ -12,8 +12,6 @@ class SharedViewModelQuest : ViewModel() {
     val questList = MutableLiveData<List<Quest>>()
     val loadingFlag = MutableLiveData<Boolean>(false)
     var selectedQuestArea: QuestArea? = null
-    var includeNormal = false
-    var includeHard = false
 
     /***
      * 从数据库读取所有任务数据。
