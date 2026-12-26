@@ -14,15 +14,17 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.bumptech.glide.Glide
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.Content
 import com.github.malitsplus.shizurunotes.data.ContentLink
 import com.github.malitsplus.shizurunotes.data.ContentPage
-import com.github.malitsplus.shizurunotes.data.LegendEntry
+import com.github.malitsplus.shizurunotes.data.MapNode
 import com.github.malitsplus.shizurunotes.data.Section
 import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.databinding.FragmentContentBinding
-import com.github.malitsplus.shizurunotes.databinding.ItemStepperBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemLegendGroupBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemNodeCardBinding
 import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.github.malitsplus.shizurunotes.ui.base.SectionVT
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
@@ -72,14 +74,7 @@ class ContentFragment : Fragment(), OnContentClickListener {
             setNavigationOnClickListener { findNavController().navigateUp() }
         }
         binding.contentRecycler.layoutManager = LinearLayoutManager(requireContext())
-        binding.contentMap.onNodeClick = { node ->
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle(node.title)
-                .setMessage(node.description)
-                .setView(node.stepper?.let { stepper -> ItemStepperBinding.inflate(layoutInflater).apply { bind(stepper) }.root })
-                .setPositiveButton(android.R.string.ok, null)
-                .show()
-        }
+        binding.contentMap.onNodeClick = ::showNode
         contentVM.content.observe(viewLifecycleOwner) {
             binding.contentProgressBar.isVisible = false
             savedInstanceState?.getBooleanArray(SECTIONS)?.let { saved ->
@@ -89,7 +84,8 @@ class ContentFragment : Fragment(), OnContentClickListener {
             binding.contentMap.map = it.map
             binding.contentMap.isVisible = it.map != null
             showLegend(it.map?.legend.orEmpty())
-            binding.contentEmptyText.isVisible = it.map == null && it.rows.isEmpty()
+            showFilter(it, contentVM)
+            binding.contentEmptyText.isVisible = it.map == null && it.rows.isEmpty() && it.filters.isEmpty()
         }
         contentVM.load(
             ContentPage.valueOf(requireNotNull(requireArguments().getString(PAGE))), requireArguments().getInt(ID)
@@ -103,17 +99,48 @@ class ContentFragment : Fragment(), OnContentClickListener {
         }
     }
 
-    private fun showLegend(legend: List<LegendEntry>) = with(binding.contentLegend) {
+    private fun showNode(node: MapNode) {
+        val card = ItemNodeCardBinding.inflate(layoutInflater).apply {
+            Glide.with(this@ContentFragment).load(node.baseUrl).into(nodeCardBase)
+            Glide.with(this@ContentFragment).load(node.iconUrl).into(nodeCardIcon)
+            nodeCardDescription.text = node.description
+            nodeCardStepper.root.isVisible = node.stepper != null
+            node.stepper?.let { nodeCardStepper.bind(it) }
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(node.title)
+            .setView(card.root)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun showLegend(legend: List<Pair<String, List<MapNode>>>) = with(binding.contentLegend) {
         isVisible = legend.isNotEmpty()
         removeAllViews()
-        legend.forEach { entry ->
-            addView(TextView(context).apply {
-                textSize = 12f
-                gravity = Gravity.CENTER_VERTICAL
-                text = "${entry.symbol} ${entry.name}"
-                loadStartIcon(entry.iconUrl, 20) { text = entry.name }
-            })
+        legend.forEach { (title, nodes) ->
+            val group = ItemLegendGroupBinding.inflate(layoutInflater, this, true)
+            group.legendTitle.text = title
+            nodes.forEach { node ->
+                group.legendNodes.addView(TextView(context).apply {
+                    textSize = 12f
+                    gravity = Gravity.CENTER_VERTICAL
+                    minHeight = resources.getDimensionPixelSize(R.dimen.legend_height)
+                    text = "${node.label} ${node.title}"
+                    loadStartIcon(node.iconUrl.ifEmpty { node.baseUrl }, 20) { text = node.title }
+                    setOnClickListener { showNode(node) }
+                })
+            }
         }
+    }
+
+    private fun showFilter(content: Content, contentVM: ContentViewModel) {
+        binding.contentFilters.isVisible = content.filters.isNotEmpty()
+        val rows = content.filters.getOrNull(contentVM.filter)?.second ?: return
+        binding.contentFilters.setSteps(content.filters.map { it.first }, contentVM.filter) {
+            contentVM.filter = it
+            showFilter(content, contentVM)
+        }
+        binding.contentRecycler.adapter = ViewTypeAdapter(rows.toMutableList(), this)
     }
 
     private fun sections(content: Content) = content.rows.filterIsInstance<SectionVT>().map { it.data }

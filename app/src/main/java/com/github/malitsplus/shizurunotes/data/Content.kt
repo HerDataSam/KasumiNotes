@@ -50,10 +50,12 @@ class Section(
 
 /***
  * @param map shows the node map when not null, ignoring rows
+ * @param filters names and rows to choose from instead of rows
  */
 class Content(
     val rows: List<ViewType<*>> = emptyList(),
-    val map: NodeMap? = null
+    val map: NodeMap? = null,
+    val filters: List<Pair<String, List<ViewType<*>>>> = emptyList()
 )
 
 /***
@@ -91,7 +93,7 @@ enum class NodeState(@StringRes val text: Int) {
 
 /***
  * @param nodes the first node is the start position
- * @param legend meaning of the nodes
+ * @param legend meaning of the nodes in named groups
  * @param isRound round nodes with the icon or the label inside and the caption at the bottom edge
  */
 class NodeMap(
@@ -99,13 +101,8 @@ class NodeMap(
     val cellWidthDp: Int,
     val cellHeightDp: Int,
     val isRound: Boolean = false,
-    val legend: List<LegendEntry> = emptyList()
+    val legend: List<Pair<String, List<MapNode>>> = emptyList()
 )
-
-/***
- * @param symbol shown as long as there is no icon
- */
-class LegendEntry(val name: String, val symbol: String, val iconUrl: String)
 
 /***
  * Merges consecutive counts with the same value

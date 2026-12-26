@@ -46,18 +46,23 @@ class ExEnhanceCosts(enhances: List<ExEquipmentEnhanceData>, rankUps: List<ExEqu
     val rankUpMana = LevelCosts.ofSteps(0, newRanks.map { gold[it] ?: 0L })
 }
 
+/** @param name read aloud and shown after a long press */
+class Picture(val url: String, val name: String, val caption: String)
+
 /***
  * Value with a few steps to choose from, see StepChips
  * @param value text of the step with the given index
  * @param detail smaller text below, can be empty
  * @param iconUrl shown in front of the value
+ * @param pictures of the step with the given index
  */
 class Stepper(
     val title: String,
     val labels: List<String>,
     val value: (Int) -> String,
     val detail: (Int) -> String = { "" },
-    val iconUrl: String = ""
+    val iconUrl: String = "",
+    val pictures: (Int) -> List<Picture> = { emptyList() }
 ) {
     var selected = labels.lastIndex
 }

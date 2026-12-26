@@ -10,6 +10,7 @@ import kotlin.concurrent.thread
 class ContentViewModel : ViewModel() {
 
     val content = MutableLiveData<Content>()
+    var filter = 0
     private var isLoading = false
 
     fun load(page: ContentPage, id: Int) {

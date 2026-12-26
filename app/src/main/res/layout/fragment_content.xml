@@ -22,12 +22,20 @@
                 app:navigationIcon="@drawable/ic_detail_back" />
         </com.google.android.material.appbar.AppBarLayout>
 
+        <com.github.malitsplus.shizurunotes.ui.base.StepChips
+            android:id="@+id/content_filters"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@+id/content_appbar" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/content_recycler"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/content_appbar" />
+            app:layout_constraintTop_toBottomOf="@+id/content_filters" />
 
         <com.github.malitsplus.shizurunotes.ui.content.NodeMapView
             android:id="@+id/content_map"
@@ -37,14 +45,13 @@
             app:layout_constraintBottom_toTopOf="@+id/content_legend"
             app:layout_constraintTop_toBottomOf="@+id/content_appbar" />
 
-        <com.google.android.material.chip.ChipGroup
+        <LinearLayout
             android:id="@+id/content_legend"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
             android:paddingHorizontal="12dp"
-            android:paddingVertical="8dp"
-            app:chipSpacingHorizontal="12dp"
-            app:chipSpacingVertical="4dp"
+            android:paddingBottom="4dp"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent" />
 
