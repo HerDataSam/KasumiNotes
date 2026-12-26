@@ -3,12 +3,15 @@ package com.github.malitsplus.shizurunotes.ui.base
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ImageSpan
+import android.text.style.LeadingMarginSpan
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Space
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.TooltipCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.bumptech.glide.Glide
 import com.github.malitsplus.shizurunotes.R
@@ -115,6 +118,23 @@ fun enemyStats(hp: Long, defences: List<Int>, magicDefences: List<Int>): String 
     I18N.getString(R.string.enemy_stats, roundNumber(hp), range(defences), range(magicDefences))
 
 private fun range(values: List<Int>) = listOf(values.min(), values.max()).distinct().joinToString("~") { roundNumber(it.toLong()) }
+
+/** Shows each ★ as the star of the character rarity, further lines start after the first star */
+fun withStars(text: String): CharSequence {
+    if ('★' !in text) return text
+    val context = Utils.getApp()
+    val size = context.resources.getDimensionPixelSize(R.dimen.star_inline)
+    // The fill color of the star comes from the theme
+    val icon = AppCompatResources.getDrawable(ContextThemeWrapper(context, R.style.AppTheme), R.drawable.mic_star_filled)?.mutate() ?: return text
+    icon.setTint(ContextCompat.getColor(context, R.color.yellow_700))
+    icon.setBounds(0, 0, size, size)
+    return SpannableStringBuilder(text).apply {
+        text.forEachIndexed { index, char ->
+            if (char == '★') setSpan(ImageSpan(icon), index, index + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        if (text.startsWith("★ ")) setSpan(LeadingMarginSpan.Standard(0, size * 5 / 4), 0, length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+    }
+}
 
 /** Adds the icons of the talents an enemy is weak to */
 fun withTalents(name: String, talentIds: List<Int>): CharSequence {

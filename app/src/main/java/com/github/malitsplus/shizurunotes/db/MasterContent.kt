@@ -33,6 +33,7 @@ import com.github.malitsplus.shizurunotes.ui.base.RewardTotalVT
 import com.github.malitsplus.shizurunotes.ui.base.TabsVT
 import com.github.malitsplus.shizurunotes.data.roundNumber
 import com.github.malitsplus.shizurunotes.ui.base.enemyStats
+import com.github.malitsplus.shizurunotes.ui.base.withStars
 import com.github.malitsplus.shizurunotes.ui.base.withTalents
 import java.time.LocalDateTime
 import java.util.Locale
@@ -129,7 +130,7 @@ class MasterContent {
     private fun abyssSchedule(abyssId: Int): List<ViewType<*>> {
         val schedule = query("SELECT * FROM abyss_schedule WHERE abyss_id = $abyssId").firstOrNull() ?: return emptyList()
         val quests = query(
-            "SELECT q.*, $ENEMY_COLUMNS FROM abyss_quest_data q ${enemyJoin("abyss", "q.wave_group_id")} WHERE q.abyss_id = $abyssId ORDER BY q.quest_id"
+            "SELECT q.*, $ENEMY_COLUMNS FROM abyss_quest_data q ${enemyJoin("abyss", "q.wave_group_id")} WHERE q.abyss_id = $abyssId ORDER BY q.difficulty DESC, q.quest_id"
         ).map {
             link(
                 it.line("quest_name") + " " + it.int("difficulty"), text(R.string.content_stamina_d, it.int("stamina")),
@@ -137,7 +138,7 @@ class MasterContent {
             )
         }
         val bosses = query(
-            "SELECT b.*, $ENEMY_COLUMNS FROM abyss_boss_data b ${enemyJoin("abyss", "b.wave_group_id")} WHERE b.abyss_id = $abyssId ORDER BY b.difficulty, b.boss_id"
+            "SELECT b.*, $ENEMY_COLUMNS FROM abyss_boss_data b ${enemyJoin("abyss", "b.wave_group_id")} WHERE b.abyss_id = $abyssId ORDER BY b.difficulty DESC, b.boss_id"
         ).groupBy { it.int("difficulty") }.flatMap { (_, bosses) ->
             section(text(R.string.content_boss_s, abyssDifficulty(bosses.first())), bosses.map {
                 enemyLink(it, text(R.string.content_score_rate_s, rate(it)), ContentPage.ABYSS_BOSS, it.int("boss_id"))
@@ -200,7 +201,7 @@ class MasterContent {
 
     private fun domeSchedule(scheduleId: Int) = scheduleHeader(R.string.title_dome, "dome_schedule_data", scheduleId) + total(reward.dome(scheduleId)) +
             missionLink("dome", ContentPage.DOME_MISSION, scheduleId) +
-            query("SELECT * FROM dome_quest_data WHERE schedule_id = $scheduleId ORDER BY difficulty, round_id")
+            query("SELECT * FROM dome_quest_data WHERE schedule_id = $scheduleId ORDER BY difficulty DESC, round_id DESC")
                 .groupBy { it.int("difficulty") }.flatMap { (_, quests) ->
                     section(difficulty(quests.first()), quests.map {
                         link(
@@ -224,13 +225,13 @@ class MasterContent {
         ) +
                 section(text(R.string.content_enemy_team), listOf(PresetTeamVT(PresetTeam(units)))) +
                 effects("dome_battle_effect", questId, "dome", 44, questId) +
-                section(text(R.string.content_challenge), challenges.map { row(it.line("description")) }) +
+                section(text(R.string.content_challenge), challenges.map { row(withStars("★ " + it.line("description"))) }) +
                 rewards(R.string.content_first_clear_reward, db.getRewardGroup("dome_quest_reward", questId).rewards)
     }
 
     private fun colosseumSchedule(scheduleId: Int) = scheduleHeader(R.string.title_dome, "colosseum_schedule_data", scheduleId) + total(reward.colosseum(scheduleId)) +
             missionLink("colosseum", ContentPage.COLOSSEUM_MISSION, scheduleId) +
-            query("SELECT * FROM colosseum_quest_data WHERE schedule_id = $scheduleId ORDER BY difficulty, slot_id")
+            query("SELECT * FROM colosseum_quest_data WHERE schedule_id = $scheduleId ORDER BY difficulty DESC, slot_id DESC")
                 .groupBy { it.int("difficulty") }.flatMap { (_, quests) ->
                     section(colosseumDifficulty(quests.first()), quests.map {
                         link(
@@ -280,7 +281,7 @@ class MasterContent {
         WHERE m.schedule_id = $scheduleId ORDER BY m.mission_id, r.id
         """
     ).groupBy { it.int("mission_id") }.flatMap { (_, rewards) ->
-        listOf(row(rewards.first().line("description"))) + rewardRows(
+        listOf(row(withStars(rewards.first().line("description")))) + rewardRows(
             rewards.filter { it.int("reward_id") != 0 }
                 .map { RewardData(it.int("reward_type"), it.int("reward_id"), it.int("reward_num"), 0) }
         )
@@ -294,7 +295,7 @@ class MasterContent {
             SELECT s.*, d.quest_name, $ENEMY_COLUMNS FROM mirage_floor_setting s
             LEFT JOIN mirage_floor_quest_display d ON d.quest_id = s.quest_id
             LEFT JOIN mirage_floor_quest q ON q.quest_id = s.quest_id ${enemyJoin("mirage", "q.wave_group_id")}
-            ORDER BY s.floor_num
+            ORDER BY s.floor_num DESC
             """
         ).map {
             link(it.line("quest_name"), enemyLine(it), ContentPage.MEMORIAL_FLOOR, it.int("floor_num"), enemyIcon(it), badge = enemyLevel(it))
@@ -321,7 +322,7 @@ class MasterContent {
         """
         SELECT q.*, d.quest_name, $ENEMY_COLUMNS FROM mirage_nemesis_quest q
         LEFT JOIN mirage_nemesis_quest_display d ON d.quest_id = q.quest_id ${enemyJoin("mirage", "q.wave_group_id")}
-        WHERE q.nemesis_id = $nemesisId ORDER BY q.area_level
+        WHERE q.nemesis_id = $nemesisId ORDER BY q.area_level DESC
         """
     ).map {
         link(it.line("quest_name"), enemyLine(it), ContentPage.NEMESIS_QUEST, it.int("quest_id"), enemyIcon(it), badge = enemyLevel(it))
@@ -351,7 +352,7 @@ class MasterContent {
         val phases = query(
             """
             SELECT q.*, $ENEMY_COLUMNS FROM tdf_quest_data q ${enemyJoin("tdf", "q.wave_group_id")}
-            WHERE $condition ORDER BY q.difficulty < 0, q.quest_id
+            WHERE $condition ORDER BY q.difficulty < 0, q.quest_id / 100, q.quest_id DESC
             """
         ).groupBy { tdfPhase(it) }
         val quests = if (phases.isEmpty()) emptyList() else listOf(TabsVT(Tabs(phases.keys.toList(), phases.values.map { quests ->
@@ -651,7 +652,7 @@ class MasterContent {
 
     private fun number(value: Long) = "%,d".format(Locale.US, value)
 
-    private fun row(title: String, subtitle: String = "", iconUrl: String? = null, talentId: Int = 0) =
+    private fun row(title: CharSequence, subtitle: String = "", iconUrl: String? = null, talentId: Int = 0) =
         ContentRowVT(ContentRow(title, subtitle, iconUrl, null, talentIcon(talentId), UnitBasic.talentName(talentId)))
 
     private fun total(total: RewardTotal?): List<ViewType<*>> = listOfNotNull(total?.let { RewardTotalVT(it) })
