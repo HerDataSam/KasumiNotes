@@ -42,10 +42,6 @@ class SecretDungeonPeriod(
     val endTimeStringStr: String
         get() = I18N.getString(R.string.secret_dungeon_end_time, endTime.format(pattern))
 
-    val dungeonFloor = mutableListOf<SecretDungeon>()
-
-    val secretDungeonPeriod: SecretDungeonPeriod get() = this
-
     private fun parseTime(timeStr: String): LocalDateTime {
         if (timeStr.isBlank()) return LocalDateTime.now()
         val formatters = listOf(

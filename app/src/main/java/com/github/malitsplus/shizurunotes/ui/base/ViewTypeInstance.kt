@@ -24,8 +24,6 @@ import com.github.malitsplus.shizurunotes.data.Property
 import com.github.malitsplus.shizurunotes.data.PropertyKey
 import com.github.malitsplus.shizurunotes.data.QuestArea
 import com.github.malitsplus.shizurunotes.data.Rarity6Status
-import com.github.malitsplus.shizurunotes.data.SecretDungeon
-import com.github.malitsplus.shizurunotes.data.SecretDungeonPeriod
 import com.github.malitsplus.shizurunotes.data.Section
 import com.github.malitsplus.shizurunotes.data.Skill
 import com.github.malitsplus.shizurunotes.data.Stepper
@@ -403,18 +401,6 @@ data class SkillSimpleVT(
     override val layoutId: Int = R.layout.item_skill_simple,
     override val isUserInteractionEnabled: Boolean = true
 ) : ViewType<Pair<Skill, Chara>>
-
-data class SecretDungeonPeriodVT(
-    override val data: SecretDungeonPeriod,
-    override val layoutId: Int = R.layout.item_secret_dungeon_period,
-    override val isUserInteractionEnabled: Boolean = true
-) : ViewType<SecretDungeonPeriod>
-
-data class SecretDungeonFloorVT(
-    override val data: SecretDungeon,
-    override val layoutId: Int = R.layout.item_secret_dungeon_floor,
-    override val isUserInteractionEnabled: Boolean = true
-) : ViewType<SecretDungeon>
 
 data class MenuEntryVT(
     override val data: MenuEntry,

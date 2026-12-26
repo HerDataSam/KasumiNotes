@@ -15,6 +15,9 @@ import com.github.malitsplus.shizurunotes.data.Picture
 import com.github.malitsplus.shizurunotes.data.RewardData
 import com.github.malitsplus.shizurunotes.data.RoleMastery
 import com.github.malitsplus.shizurunotes.data.ScheduleState
+import com.github.malitsplus.shizurunotes.data.SecretDungeonPeriod
+import com.github.malitsplus.shizurunotes.data.WaveGroup
+import com.github.malitsplus.shizurunotes.data.Enemy
 import com.github.malitsplus.shizurunotes.data.Stepper
 import com.github.malitsplus.shizurunotes.data.Section
 import com.github.malitsplus.shizurunotes.data.mergeRanges
@@ -85,6 +88,9 @@ class MasterContent {
         ContentPage.CARAVAN_BONUS -> caravanBonus(id)
         ContentPage.CARAVAN_TREASURE -> caravanTreasures()
         ContentPage.CARAVAN_BUDDY -> caravanBuddies()
+        ContentPage.DUNGEON -> dungeons()
+        ContentPage.SECRET_DUNGEON -> secretDungeons()
+        ContentPage.SECRET_DUNGEON_SCHEDULE -> secretDungeon(id)
         ContentPage.LABYRINTH_GUILD -> MasterLabyrinth(this).guild(id)
         ContentPage.LABYRINTH_QUEST -> MasterLabyrinth(this).quest(id)
         ContentPage.LABYRINTH_EVENT -> MasterLabyrinth(this).events()
@@ -649,7 +655,38 @@ class MasterContent {
         )
     }
 
-    /*** ********************** Shared **************************/
+    /************************* 던전 **************************/
+
+    private fun dungeons() = db.getDungeons().orEmpty().groupBy { it.dungeonAreaId }.values.flatMap { bosses ->
+        header(bosses.first().dungeonName, bosses.first().description) + bosses.map { wave(it.modeText, it.waveGroupId, it.dungeonBoss) }
+    }
+
+    private fun secretDungeons() = db.getSecretDungeonPeriods().orEmpty().map {
+        link(it.title, secretDungeonTimes(it), ContentPage.SECRET_DUNGEON_SCHEDULE, it.dungeonAreaId, state = listState(it.startTime, it.endTime))
+    }
+
+    private fun secretDungeonTimes(period: SecretDungeonPeriod) =
+        listOfNotNull(period.teaserTimeStringStr.takeIf { period.isBeforeTeaser }, period.startTimeStringStr, period.endTimeStringStr).joinToString("\n")
+
+    private fun secretDungeon(areaId: Int): List<ViewType<*>> {
+        val period = db.getSecretDungeonPeriods()?.find { it.dungeonAreaId == areaId } ?: return emptyList()
+        val floors = db.getSecretDungeons(areaId).orEmpty().groupBy({ it.difficulty }) {
+            wave(text(R.string.secret_dungeon_floor, it.floor), it.waveGroupId, it.dungeonBoss)
+        }.toSortedMap()
+        return header(
+            period.title, secretDungeonTimes(period), state = ScheduleState.of(period.startTime, period.endTime, LocalDateTime.now())
+        ) + hardestTab(floors.map { (difficulty, waves) -> text(R.string.content_difficulty_d, difficulty) to waves })
+    }
+
+    /** Tabs from easy to hard, the last one is shown first */
+    private fun hardestTab(tabs: List<Pair<String, List<ViewType<*>>>>): List<ViewType<*>> =
+        if (tabs.isEmpty()) emptyList()
+        else listOf(TabsVT(Tabs(tabs.map { it.first }, tabs.map { it.second }).apply { selected = tabs.lastIndex }))
+
+    private fun wave(title: String, waveGroupId: Int, enemies: List<Enemy>) =
+        EnemyWaveVT(EnemyWave(title, WaveGroup(waveGroupId = waveGroupId).apply { enemyList = enemies }))
+
+    /************************* Shared **************************/
 
     internal fun query(sql: String) = db.getContentRecords(sql)
 
@@ -712,6 +749,9 @@ class MasterContent {
 
     /** Most schedules in a list have ended, these get no chip */
     private fun listState(record: ContentRecord) = state(record).takeIf { it != ScheduleState.ENDED }
+
+    private fun listState(start: LocalDateTime, end: LocalDateTime) =
+        ScheduleState.of(start, end, LocalDateTime.now()).takeIf { it != ScheduleState.ENDED }
 
     private fun difficulty(record: ContentRecord) = text(R.string.content_difficulty_d, record.int("difficulty"))
 

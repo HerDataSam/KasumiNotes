@@ -431,16 +431,22 @@
     </fragment>
     <fragment
         android:id="@+id/nav_dungeon"
-        android:name="com.github.malitsplus.shizurunotes.ui.dungeon.DungeonFragment"
-        android:label="fragment_dungeon"
-        tools:layout="@layout/fragment_dungeon" >
-        <action
-            android:id="@+id/action_nav_dungeon_to_nav_enemy"
-            app:destination="@id/nav_enemy"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"/>
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_dungeon"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="DUNGEON" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
     </fragment>
     <fragment
         android:id="@+id/nav_sekai_event"
@@ -457,31 +463,23 @@
     </fragment>
     <fragment
         android:id="@+id/nav_secret_dungeon"
-        android:name="com.github.malitsplus.shizurunotes.ui.dungeon.SecretDungeonFragment"
-        android:label="fragment_secret_dungeon"
-        tools:layout="@layout/fragment_secret_dungeon" >
-        <action
-            android:id="@+id/action_nav_secret_dungeon_to_nav_secret_dungeon_floor"
-            app:destination="@id/nav_secret_dungeon_floor"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"/>
-    </fragment>
-    <fragment
-        android:id="@+id/nav_secret_dungeon_floor"
-        android:name="com.github.malitsplus.shizurunotes.ui.dungeon.SecretDungeonFloorFragment"
-        android:label="fragment_secret_dungeon_floor"
-        tools:layout="@layout/fragment_secret_dungeon_floor" >
-        <action
-            android:id="@+id/action_nav_dungeon_floor_to_nav_enemy"
-            app:destination="@id/nav_enemy"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"/>
-    </fragment>
-    <fragment
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/secret_dungeon"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="SECRET_DUNGEON" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>    <fragment
         android:id="@+id/nav_special_event"
         android:name="com.github.malitsplus.shizurunotes.ui.specialEvent.SpecialEventFragment"
         android:label="fragment_special_event"

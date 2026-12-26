@@ -209,7 +209,6 @@ class MainActivity : AppCompatActivity(),
         sharedEquipment.equipmentMap.value = mutableMapOf()
         sharedChara.charaList.value = mutableListOf()
         sharedClanBattle.periodList.value = mutableListOf()
-        sharedClanBattle.dungeonList = mutableListOf()
         sharedQuest.questList.value = mutableListOf()
         sharedEquipment.selectedDrops.value = mutableListOf()
         ViewModelProvider(this)[SharedViewModelHatsune::class.java].hatsuneStageList.value = listOf()

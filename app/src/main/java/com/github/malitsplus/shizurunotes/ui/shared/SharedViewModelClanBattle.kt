@@ -3,9 +3,7 @@ package com.github.malitsplus.shizurunotes.ui.shared
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.github.malitsplus.shizurunotes.data.ClanBattlePeriod
-import com.github.malitsplus.shizurunotes.data.Dungeon
 import com.github.malitsplus.shizurunotes.data.Enemy
-import com.github.malitsplus.shizurunotes.data.SecretDungeonPeriod
 import com.github.malitsplus.shizurunotes.data.SekaiEvent
 import com.github.malitsplus.shizurunotes.data.SpecialBattle
 import com.github.malitsplus.shizurunotes.db.DBHelper
@@ -20,12 +18,8 @@ class SharedViewModelClanBattle : ViewModel() {
     var selectedMinion: MutableList<Enemy>? = null
     var selectedEnemyTitle: String = ""
 
-    var dungeonList = mutableListOf<Dungeon>()
     var sekaiEventList = mutableListOf<SekaiEvent>()
     var specialBattleList = mutableListOf<SpecialBattle>()
-
-    val secretDungeonList = MutableLiveData<List<SecretDungeonPeriod>>()
-    var selectedSecretDungeon = MutableLiveData<SecretDungeonPeriod>(null)
 
     /***
      * 从数据库读取所有会战数据。
@@ -57,44 +51,6 @@ class SharedViewModelClanBattle : ViewModel() {
                     selectedPeriod.postValue(period)
                     loadingFlag.postValue(false)
                 }
-            }
-        }
-    }
-
-    fun loadDungeon() {
-        if (dungeonList.isEmpty()) {
-            thread(start = true) {
-                loadingFlag.postValue(true)
-                DBHelper.get().getDungeons()?.let {
-                    dungeonList.addAll(it)
-                }
-                loadingFlag.postValue(false)
-            }
-        }
-    }
-
-    fun loadSecretDungeon() {
-        if (secretDungeonList.value.isNullOrEmpty()) {
-            thread(start = true) {
-                loadingFlag.postValue(true)
-                DBHelper.get().getSecretDungeonPeriods()?.let {
-                    secretDungeonList.postValue(it)
-                }
-                loadingFlag.postValue(false)
-            }
-        }
-    }
-
-    fun loadSecretDungeonWaves() {
-        if (selectedSecretDungeon.value != null && selectedSecretDungeon.value!!.dungeonFloor.isEmpty()) {
-            thread(start = true) {
-                loadingFlag.postValue(true)
-                val secretDungeon = selectedSecretDungeon.value!!
-                DBHelper.get().getSecretDungeons(secretDungeon.dungeonAreaId)?.let {
-                    secretDungeon.dungeonFloor.addAll(it)
-                }
-                selectedSecretDungeon.postValue(secretDungeon)
-                loadingFlag.postValue(false)
             }
         }
     }

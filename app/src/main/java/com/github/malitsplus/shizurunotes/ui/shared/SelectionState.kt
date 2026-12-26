@@ -59,7 +59,6 @@ class SelectionState : ViewModel() {
             ENEMY to clanBattle.selectedEnemyList?.map { it.enemyId }?.toIntArray(),
             ENEMY_TITLE to clanBattle.selectedEnemyTitle,
             ENEMY_MINION to clanBattle.selectedMinion?.map { it.enemyId }?.toIntArray(),
-            SECRET_DUNGEON to clanBattle.selectedSecretDungeon.value?.dungeonAreaId,
 
             QUEST_AREA to quest.selectedQuestArea?.areaId,
 
@@ -140,9 +139,6 @@ class SelectionState : ViewModel() {
         clanBattle.selectedMinion = findAll(ENEMY_MINION) { id ->
             enemyMinions.find { it.enemyId == id } ?: DBHelper.get().getEnemyMinion(id)?.enemy
         }
-        find(SECRET_DUNGEON) { id -> DBHelper.get().getSecretDungeonPeriods()?.find { it.dungeonAreaId == id } }?.let {
-            clanBattle.selectedSecretDungeon.postValue(it)
-        }
 
         quest.selectedQuestArea = find(QUEST_AREA) { id -> MasterQuest().questArea?.find { it.areaId == id } }
 
@@ -197,7 +193,6 @@ class SelectionState : ViewModel() {
         const val ENEMY = "enemy"
         const val ENEMY_TITLE = "enemyTitle"
         const val ENEMY_MINION = "enemyMinion"
-        const val SECRET_DUNGEON = "secretDungeon"
         const val QUEST_AREA = "questArea"
         const val HATSUNE = "hatsune"
         const val TOWER = "tower"
