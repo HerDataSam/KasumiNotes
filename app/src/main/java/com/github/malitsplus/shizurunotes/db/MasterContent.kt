@@ -99,6 +99,7 @@ class MasterContent {
         ContentPage.QUEST -> quests()
         ContentPage.EXPLORATION -> MasterQuest().areas(true).map { questArea(it) }
         ContentPage.QUEST_AREA -> MasterQuest().run { quest.filter { it.areaId == id }.map { drops(it) } }
+        ContentPage.SPECIAL_EVENT -> specialEvents()
         ContentPage.DUNGEON -> dungeons()
         ContentPage.SECRET_DUNGEON -> secretDungeons()
         ContentPage.SECRET_DUNGEON_SCHEDULE -> secretDungeon(id)
@@ -753,6 +754,25 @@ class MasterContent {
         area.areaName, area.startTimeStr, ContentPage.QUEST_AREA, area.areaId,
         state = ScheduleState.UPCOMING.takeIf { area.startTime.isAfter(LocalDateTime.now()) }
     )
+
+    /************************* 특별 이벤트 **************************/
+
+    private fun specialEvents(): List<ViewType<*>> {
+        // Some servers have neither or only the first event
+        val count = db.getSpecialEventCount()
+        val kaiser = if (count < 1) emptyList() else
+            db.getKaiserEvent().orEmpty().mapNotNull { it.getKaiserBattle() } + db.getKaiserSpecial().orEmpty().mapNotNull { it.getKaiserBattle() }
+        val legion = if (count < 2) emptyList() else
+            db.getLegionEvent().orEmpty().mapNotNull { it.getLegionBattle() } + db.getLegionSpecial().orEmpty().mapNotNull { it.getLegionBattle() }
+        return (kaiser + legion).flatMap { battle ->
+            listOfNotNull(
+                wave(battle.name, 0, battle.enemy),
+                PictureGridVT(PictureGrid(
+                    text(R.string.special_event_members), battle.charaList.map { Picture(Statics.ICON_URL.format(it + 30), reward.itemName(1, it), "") }
+                )).takeIf { battle.charaList.isNotEmpty() }
+            )
+        }
+    }
 
     /************************* 던전 **************************/
 

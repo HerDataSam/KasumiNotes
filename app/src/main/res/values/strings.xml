@@ -19,6 +19,7 @@
     <string name="title_enemy">몬스터</string>
     <string name="title_sekai">월드이벤트</string>
     <string name="title_special_event">특별 이벤트</string>
+    <string name="special_event_members">대상 캐릭터</string>
     <string name="title_rank_comparison">랭크/장비 비교</string>
     <string name="title_rank_comparison_by_chara">비교 대상 캐릭터</string>
     <string name="title_gacha_list">픽업 목록</string>
