@@ -26,6 +26,8 @@ import com.bumptech.glide.request.transition.Transition
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.MapNode
 import com.github.malitsplus.shizurunotes.data.NodeMap
+import com.github.malitsplus.shizurunotes.data.NodeState
+import com.google.android.material.color.MaterialColors
 
 /***
  * Node map that can be dragged and zoomed (skill trees, caravan board)
@@ -50,6 +52,9 @@ class NodeMapView @JvmOverloads constructor(
             loadIcons()
         }
 
+    /** Node to show in the center first, null = the first node. Set it before [map] */
+    var focusId: Int? = null
+
     private val icons = mutableMapOf<String, Drawable>()
     private var nodeById = emptyMap<Int, MapNode>()
     private var minX = 0
@@ -69,9 +74,13 @@ class NodeMapView @JvmOverloads constructor(
     private val corner = dp(8)
     private val radius = dp(38)
     private val rect = RectF()
+    private val backgroundColor = MaterialColors.getColor(this, android.R.attr.colorBackground)
     private val nodePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val linkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.colorCustom)
+        strokeWidth = dp(3)
+    }
+    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
         strokeWidth = dp(3)
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -130,7 +139,9 @@ class NodeMapView @JvmOverloads constructor(
 
         override fun onPopulateNodeForVirtualView(virtualViewId: Int, node: AccessibilityNodeInfoCompat) {
             val target = nodeById[virtualViewId]
-            node.contentDescription = target?.title.orEmpty()
+            node.contentDescription = target?.let {
+                if (map?.isRound == true) "${it.title}, ${it.caption}, ${resources.getString(it.state.text)}" else it.title
+            }.orEmpty()
             node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
             target?.let { setRect(it) } ?: rect.setEmpty()
             @Suppress("DEPRECATION")
@@ -176,6 +187,8 @@ class NodeMapView @JvmOverloads constructor(
         canvas.scale(zoom, zoom)
         nodes.forEach { node ->
             node.links.mapNotNull { nodeById[it] }.forEach {
+                val isReached = map?.isRound == true && node.isReached && it.isReached
+                linkPaint.color = ContextCompat.getColor(context, if (isReached) R.color.green_350 else R.color.colorCustom)
                 canvas.drawLine(centerX(node), centerY(node), centerX(it), centerY(it), linkPaint)
             }
         }
@@ -209,22 +222,41 @@ class NodeMapView @JvmOverloads constructor(
         val x = centerX(node)
         val y = centerY(node)
         val icon = icons[node.iconUrl]
+        val alpha = when (node.state) {
+            NodeState.LOCKED -> 70
+            NodeState.OPEN -> 150
+            else -> 255
+        }
+        // Hides the links behind transparent nodes
+        nodePaint.color = backgroundColor
+        canvas.drawCircle(x, y, radius, nodePaint)
         if (icon != null) {
+            icon.alpha = alpha
             icon.setBounds((x - radius).toInt(), (y - radius).toInt(), (x + radius).toInt(), (y + radius).toInt())
             icon.draw(canvas)
         } else {
             nodePaint.color = node.color
+            nodePaint.alpha = alpha
             canvas.drawCircle(x, y, radius, nodePaint)
             textPaint.color = if (ColorUtils.calculateLuminance(node.color) > 0.3) Color.BLACK else Color.WHITE
             drawLines(canvas, node.label, x, y)
+        }
+        val ring = when (node.state) {
+            NodeState.DONE -> R.color.green_350
+            NodeState.IN_PROGRESS -> R.color.yellow_700
+            else -> null
+        }
+        if (ring != null) {
+            ringPaint.color = ContextCompat.getColor(context, ring)
+            canvas.drawCircle(x, y, radius + ringPaint.strokeWidth / 2, ringPaint)
         }
         if (node.caption.isEmpty()) return
         val captionY = y + radius
         val halfWidth = textPaint.measureText(node.caption) / 2 + gap * 2
         rect.set(x - halfWidth, captionY - textPaint.fontSpacing / 2, x + halfWidth, captionY + textPaint.fontSpacing / 2)
-        nodePaint.color = Color.BLACK
+        nodePaint.color = ring?.let { ContextCompat.getColor(context, it) } ?: Color.BLACK
         canvas.drawRoundRect(rect, corner, corner, nodePaint)
-        textPaint.color = Color.WHITE
+        textPaint.color = if (ring == null) Color.WHITE else Color.BLACK
         drawLines(canvas, node.caption, x, captionY)
     }
 
@@ -246,7 +278,7 @@ class NodeMapView @JvmOverloads constructor(
 
     /** Show the whole width if possible, but keep the text readable */
     private fun resetPosition() {
-        val first = map?.nodes?.firstOrNull()
+        val first = nodeById[focusId] ?: map?.nodes?.firstOrNull()
         if (first == null || width == 0) return
         scroller.forceFinished(true)
         zoom = (width / contentWidth).coerceIn(MIN_START_ZOOM, 1f)
@@ -262,6 +294,8 @@ class NodeMapView @JvmOverloads constructor(
 
     /** Centre content that is smaller than the view */
     private fun clamp(offset: Float, space: Float) = if (space >= 0) space / 2 else offset.coerceIn(space, 0f)
+
+    private val MapNode.isReached get() = state == NodeState.DONE || state == NodeState.IN_PROGRESS
 
     private fun centerX(node: MapNode) = (node.x - minX + 0.5f) * cellWidth
 

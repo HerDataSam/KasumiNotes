@@ -5,12 +5,17 @@ import androidx.lifecycle.ViewModel
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.KnightLevel
 import com.github.malitsplus.shizurunotes.data.MasteryRole
+import com.github.malitsplus.shizurunotes.data.PrincessKnight
+import com.github.malitsplus.shizurunotes.data.SkillEffect
 import com.github.malitsplus.shizurunotes.data.SkillTree
 import com.github.malitsplus.shizurunotes.db.MasterKnight
+import com.github.malitsplus.shizurunotes.ui.base.StatRow
 import com.github.malitsplus.shizurunotes.user.UserSettings
+import java.util.Locale
 import kotlin.concurrent.thread
 
 enum class KnightPage(val title: Int) {
+    DETAIL(R.string.knight_detail),
     TALENT_LEVEL(R.string.content_talent_level),
     TALENT_SKILL(R.string.content_talent_skill),
     MASTER_SKILL(R.string.content_master_skill),
@@ -18,13 +23,21 @@ enum class KnightPage(val title: Int) {
 }
 
 /***
- * Shared by the four tabs
+ * Shared by the tabs. The progress is kept in the preferences, apart from the data of the characters
  */
 class KnightViewModel : ViewModel() {
     val levels = MutableLiveData<List<KnightLevel>>()
     val talentSkills = MutableLiveData<SkillTree>()
     val masterSkills = MutableLiveData<SkillTree>()
     val roles = MutableLiveData<List<MasteryRole>>()
+    val isLoaded = MutableLiveData<Boolean>()
+
+    /** Called after each change of the saved progress */
+    val progressChange = MutableLiveData<Unit>()
+
+    /** Levels by key that are not saved yet, null = not editing */
+    var editedLevels: MutableMap<String, Int>? = null
+    private val skillLevels = mutableMapOf<Boolean, Map<Int, Int>>()
     var effectNames = emptyMap<Int, String>()
         private set
 
@@ -36,13 +49,54 @@ class KnightViewModel : ViewModel() {
             roles.postValue(master.getRoles())
             masterSkills.postValue(master.getMasterSkills())
             talentSkills.postValue(master.getTalentSkills())
+            isLoaded.postValue(true)
         }
     }
 
+    fun level(level: KnightLevel) = getSelected(level.key, level.costs.min).coerceIn(level.costs.min, level.costs.max)
+
+    fun saveLevels() {
+        editedLevels?.forEach { (key, value) -> setSelected(key, value) }
+        editedLevels = null
+        progressChange.value = Unit
+    }
+
+    fun tree(isMaster: Boolean) = if (isMaster) masterSkills else talentSkills
+
+    /** Node id to level */
+    fun progress(isMaster: Boolean): Map<Int, Int> = skillLevels.getOrPut(isMaster) {
+        val tree = tree(isMaster).value ?: return emptyMap()
+        tree.load(UserSettings.get().preference.getString(progressKey(isMaster), "").orEmpty())
+    }
+
+    fun saveProgress(isMaster: Boolean, levels: Map<Int, Int>) {
+        val tree = tree(isMaster).value ?: return
+        skillLevels[isMaster] = levels
+        UserSettings.get().preference.edit().putString(progressKey(isMaster), tree.save(levels)).apply()
+        progressChange.value = Unit
+    }
+
+    /** @param max shows the maximum next to the values when not null */
+    fun statRows(effects: List<SkillEffect>, talentId: Int, max: List<SkillEffect>? = null): List<StatRow> {
+        val values = PrincessKnight.forTalent(effects, talentId)
+        val maxValues = max?.let { PrincessKnight.forTalent(it, talentId) }
+        val icons = masterSkills.value?.iconUrls.orEmpty() + talentSkills.value?.iconUrls.orEmpty()
+        return (maxValues ?: values).keys.map { type ->
+            StatRow(
+                effectNames[type].orEmpty(), format(type, values[type] ?: 0), maxValues?.get(type)?.let { "/ " + format(type, it) }.orEmpty(), icons[type]
+            )
+        }
+    }
+
+    private fun format(type: Int, value: Int) = PrincessKnight.format(type, value).removePrefix("+")
+
+    private fun progressKey(isMaster: Boolean) = if (isMaster) "knightMasterSkills" else "knightTalentSkills"
+
     companion object {
-        /*** The chosen levels are only remembered for this screen and are not part of the character data */
         fun getSelected(key: String, default: Int) = UserSettings.get().preference.getInt(key, default)
 
         fun setSelected(key: String, value: Int) = UserSettings.get().preference.edit().putInt(key, value).apply()
     }
 }
+
+fun number(value: Long): String = "%,d".format(Locale.US, value)

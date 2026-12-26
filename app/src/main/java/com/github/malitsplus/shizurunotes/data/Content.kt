@@ -1,5 +1,7 @@
 package com.github.malitsplus.shizurunotes.data
 
+import androidx.annotation.StringRes
+import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
 
 /***
@@ -58,6 +60,7 @@ class Content(
  * @param links ids of the connected nodes
  * @param description shown after tapping the node
  * @param iconUrl the label is shown as long as there is no icon
+ * @param caption can change together with state
  */
 class MapNode(
     val id: Int,
@@ -68,10 +71,15 @@ class MapNode(
     val links: List<Int>,
     val title: String,
     val description: String = "",
-    val caption: String = "",
+    var caption: String = "",
     val iconUrl: String = "",
-    val stepper: Stepper? = null
+    var state: NodeState = NodeState.DONE
 )
+
+/** Progress in a skill tree */
+enum class NodeState(@StringRes val text: Int) {
+    DONE(R.string.node_done), IN_PROGRESS(R.string.node_in_progress), OPEN(R.string.node_open), LOCKED(R.string.node_locked)
+}
 
 /***
  * @param nodes the first node is the start position

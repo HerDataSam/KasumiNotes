@@ -24,6 +24,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
                 app:tabIndicatorHeight="1dp"
+                app:tabMode="auto"
                 app:tabTextAppearance="@android:style/TextAppearance.Widget.TabWidget" />
         </com.google.android.material.appbar.AppBarLayout>
 

@@ -10,13 +10,51 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <!-- Takes the focus, so the keyboard doesn't open with the screen -->
             <LinearLayout
-                android:id="@+id/knight_level_list"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:focusableInTouchMode="true"
-                android:orientation="vertical" />
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp">
+
+                    <Button
+                        android:id="@+id/knight_level_edit"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/text_edit"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/knight_level_cancel"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/text_cancel"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/knight_level_save"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/text_save"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- Takes the focus, so the keyboard doesn't open with the screen -->
+                <LinearLayout
+                    android:id="@+id/knight_level_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusableInTouchMode="true"
+                    android:orientation="vertical" />
+            </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
         <ProgressBar

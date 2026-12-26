@@ -14,6 +14,8 @@ import com.github.malitsplus.shizurunotes.data.NodeMap
 import com.github.malitsplus.shizurunotes.data.PrincessKnight
 import com.github.malitsplus.shizurunotes.data.RoleMastery
 import com.github.malitsplus.shizurunotes.data.SkillEffect
+import com.github.malitsplus.shizurunotes.data.SkillNode
+import com.github.malitsplus.shizurunotes.data.SkillStep
 import com.github.malitsplus.shizurunotes.data.SkillTree
 import com.github.malitsplus.shizurunotes.data.Stepper
 import java.util.Locale
@@ -59,56 +61,47 @@ class MasterKnight {
         nodes: List<ContentRecord>, prefix: String, iconUrl: String, linkColumns: List<String>, column: (ContentRecord) -> Int
     ): SkillTree {
         if (nodes.isEmpty()) return SkillTree()
-        val levels = query("SELECT * FROM ${prefix}_skill_enhance_level").associateBy { it.int("enhance_level_id") }
         val enhances = query("SELECT * FROM ${prefix}_skill_enhance_data").associate { row ->
             row.int("enhance_id") to SkillEffect(
                 (1..5).map { row.int("talent_id_$it") }.filter { it != 0 }.sorted(), row.int("parameter_type"), row.int("enhance_value")
             )
         }
+        val levels = query("SELECT * FROM ${prefix}_skill_enhance_level").associate { row ->
+            row.int("enhance_level_id") to SkillStep(
+                (1..5).mapNotNull { enhances[row.int("enhance_id_$it")] }, row.int("item_id"), row.long("consume_num"), row.long("consume_gold")
+            )
+        }
         val colors = query("SELECT * FROM talent").associate { it.int("talent_id") to it.text("talent_color") }
         val itemNames = query("SELECT DISTINCT i.item_id, i.item_name FROM item_data i JOIN ${prefix}_skill_enhance_level l ON l.item_id = i.item_id")
             .associate { it.int("item_id") to it.line("item_name") }
-        val total = mutableListOf<SkillEffect>()
-        val allSteps = mutableListOf<ContentRecord>()
+        val iconUrls = mutableMapOf<Int, String>()
+        var lastOfPage = emptyList<Int>()
+        val skillNodes = mutableListOf<SkillNode>()
 
         val pages = nodes.groupBy { it.int("page_num") }.values.map { page ->
-            NodeMap(page.map { node ->
+            val map = NodeMap(page.map { node ->
+                val id = node.int("node_id")
                 val steps = (1..5).mapNotNull { levels[node.int("enhance_level_id_$it")] }
-                val effects = steps.map { step -> (1..5).mapNotNull { enhances[step.int("enhance_id_$it")] } }
-                // The values of each step are the total of that step
-                total += effects.lastOrNull().orEmpty()
-                allSteps += steps
-                val talents = effects.flatten().flatMap { it.talentIds }.distinct()
+                val links = linkColumns.map { node.int(it) }.filter { it != 0 }.distinct()
+                // ponytail: the database has no condition for the pages, so a page is assumed to need the page before
+                skillNodes += SkillNode(id, links.ifEmpty { lastOfPage }, steps)
+                val effects = steps.flatMap { it.effects }
+                val talents = effects.flatMap { it.talentIds }.distinct()
+                val url = iconUrl.format(node.int("icon_id"))
+                // The icons for all talents have a neutral color
+                val type = effects.map { it.type }.distinct().singleOrNull()
+                if (type != null && (talents.size >= ALL_TALENTS || type !in iconUrls)) iconUrls[type] = url
                 val title = node.line("title_text")
                 MapNode(
-                    node.int("node_id"), column(node), node.int("pos_y"),
-                    title.removeSuffix(ENHANCE).replace(" ", "\n"),
-                    talents.singleOrNull()?.let { parseColor(colors[it]) } ?: Color.GRAY,
-                    linkColumns.map { node.int(it) }.filter { it != 0 },
-                    title,
-                    caption = "${steps.size}/${steps.size}",
-                    iconUrl = iconUrl.format(node.int("icon_id")),
-                    stepper = stepper(talents, steps, effects, itemNames)
+                    // The y axis points up
+                    id, column(node), -node.int("pos_y"), title.removeSuffix(ENHANCE).replace(" ", "\n"),
+                    talents.singleOrNull()?.let { parseColor(colors[it]) } ?: Color.GRAY, links, title, iconUrl = url
                 )
             }, 112, 104, isRound = true)
+            lastOfPage = listOf(page.last().int("node_id"))
+            map
         }
-        return SkillTree(pages, PrincessKnight.total(total), cost(allSteps, itemNames))
-    }
-
-    private fun stepper(talents: List<Int>, steps: List<ContentRecord>, effects: List<List<SkillEffect>>, itemNames: Map<Int, String>) = Stepper(
-        talentText(talents), steps.indices.map { (it + 1).toString() },
-        // Physical and magic values are stored separately but are the same
-        { index -> effects[index].map { PrincessKnight.format(it.type, it.value) }.distinct().joinToString(" / ") },
-        { index ->
-            val start = LevelCosts.start(index + 1, 0, steps.size)
-            I18N.getString(R.string.level_cost_s, start, steps.size, cost(steps.drop(start), itemNames))
-        }
-    )
-
-    private fun cost(steps: List<ContentRecord>, itemNames: Map<Int, String>): String {
-        val items = steps.groupBy { it.int("item_id") }.filterKeys { it != 0 }
-            .map { (itemId, same) -> "${itemNames[itemId] ?: itemId} ×" + number(same.sumOf { it.long("consume_num") }) }
-        return (items + I18N.getString(R.string.level_cost_mana, number(steps.sumOf { it.long("consume_gold") }))).joinToString("\n")
+        return SkillTree(pages, skillNodes, iconUrls, itemNames)
     }
 
     /************************* Role mastery **************************/
@@ -147,8 +140,6 @@ class MasterKnight {
 
     private fun query(sql: String) = db.getContentRecords(sql)
 
-    private fun number(value: Long) = "%,d".format(Locale.US, value)
-
     private fun parseColor(color: String?): Int? = try {
         Color.parseColor(color)
     } catch (e: RuntimeException) {
@@ -157,9 +148,18 @@ class MasterKnight {
 
     companion object {
         private const val ENHANCE = " 강화"
+        private const val ALL_TALENTS = 5
 
         fun talentText(talentIds: List<Int>): String =
-            if (talentIds.size >= 5) I18N.getString(R.string.content_all_talents) else talentIds.joinToString("/") { UnitBasic.talentName(it) }
+            if (talentIds.size >= ALL_TALENTS) I18N.getString(R.string.content_all_talents) else talentIds.joinToString("/") { UnitBasic.talentName(it) }
+
+        fun costText(tree: SkillTree, steps: List<SkillStep>): String {
+            val items = steps.groupBy { it.itemId }.filterKeys { it != 0 }
+                .map { (itemId, same) -> "${tree.itemNames[itemId] ?: itemId} ×" + number(same.sumOf { it.itemCount }) }
+            return (items + I18N.getString(R.string.level_cost_mana, number(steps.sumOf { it.mana }))).joinToString("\n")
+        }
+
+        private fun number(value: Long) = "%,d".format(Locale.US, value)
 
         /** The two trees use the same ids for the names */
         fun effectNames(): Map<Int, String> = listOf("team", "talent").flatMap {

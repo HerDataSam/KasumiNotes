@@ -20,15 +20,80 @@ class KnightLevel(
 )
 
 /***
- * @param pages node maps, the root is at the top of the first one
- * @param total effects of all nodes at their highest step
- * @param cost text of the cost of all nodes
+ * @param requires nodes that must be enhanced before
+ */
+class SkillNode(val id: Int, val requires: List<Int>, val steps: List<SkillStep>)
+
+/***
+ * @param effects total up to this step, steps must not be added up
+ */
+class SkillStep(val effects: List<SkillEffect>, val itemId: Int, val itemCount: Long, val mana: Long)
+
+/***
+ * Talent skills or master skills. The progress is a map of the node id to its level, without the nodes at level 0
+ * @param pages node maps, growing from the bottom to the top like in the game
+ * @param nodes in the order to unlock
+ * @param iconUrls parameter_type to icon
  */
 class SkillTree(
     val pages: List<NodeMap> = emptyList(),
-    val total: List<SkillEffect> = emptyList(),
-    val cost: String = ""
-)
+    val nodes: List<SkillNode> = emptyList(),
+    val iconUrls: Map<Int, String> = emptyMap(),
+    val itemNames: Map<Int, String> = emptyMap()
+) {
+    private val nodeById = nodes.associateBy { it.id }
+    val maxLevels = nodes.associate { it.id to it.steps.size }
+
+    fun node(id: Int) = nodeById[id]
+
+    fun isUnlocked(levels: Map<Int, Int>, node: SkillNode) = node.requires.all { it in levels }
+
+    fun state(levels: Map<Int, Int>, node: SkillNode): NodeState = when (levels[node.id] ?: 0) {
+        0 -> if (isUnlocked(levels, node)) NodeState.OPEN else NodeState.LOCKED
+        node.steps.size -> NodeState.DONE
+        else -> NodeState.IN_PROGRESS
+    }
+
+    /** Enhances the node and everything it needs to the maximum */
+    fun fillTo(levels: Map<Int, Int>, id: Int): Map<Int, Int> {
+        val result = levels.toMutableMap()
+        val visited = mutableSetOf<Int>()
+        val open = ArrayDeque(listOf(id))
+        while (open.isNotEmpty()) {
+            val node = nodeById[open.removeFirst()] ?: continue
+            if (!visited.add(node.id)) continue
+            result[node.id] = node.steps.size
+            open += node.requires
+        }
+        return result
+    }
+
+    /** Without the node, the nodes after it are not possible either */
+    fun setLevel(levels: Map<Int, Int>, id: Int, level: Int): Map<Int, Int> {
+        if (level > 0) return levels + (id to level)
+        val result = (levels - id).toMutableMap()
+        // The nodes are in the order to unlock, so one pass is enough
+        nodes.forEach { if (it.id in result && !isUnlocked(result, it)) result -= it.id }
+        return result
+    }
+
+    fun total(levels: Map<Int, Int>): List<SkillEffect> =
+        PrincessKnight.total(nodes.flatMap { node -> node.steps.getOrNull((levels[node.id] ?: 0) - 1)?.effects.orEmpty() })
+
+    fun remainingSteps(levels: Map<Int, Int>): List<SkillStep> = nodes.flatMap { it.steps.drop(levels[it.id] ?: 0) }
+
+    /** The node to show first */
+    fun lastReached(levels: Map<Int, Int>): Int? = (nodes.lastOrNull { it.id in levels } ?: nodes.firstOrNull())?.id
+
+    fun save(levels: Map<Int, Int>) = levels.entries.joinToString(",") { "${it.key}:${it.value}" }
+
+    /** Ignores nodes that don't exist any more */
+    fun load(text: String): Map<Int, Int> = text.split(",").mapNotNull { entry ->
+        val (id, level) = entry.split(":").map { it.toIntOrNull() }.takeIf { it.size == 2 } ?: return@mapNotNull null
+        val max = maxLevels[id] ?: return@mapNotNull null
+        if (id == null || level == null || level <= 0) null else id to minOf(level, max)
+    }.toMap()
+}
 
 /***
  * @param talentIds talents of the characters it applies to
@@ -74,4 +139,8 @@ object PrincessKnight {
     fun total(effects: List<SkillEffect>): List<SkillEffect> = effects.groupBy { it.talentIds to it.type }
         .map { (key, same) -> SkillEffect(key.first, key.second, same.sumOf { it.value }) }
         .sortedWith(compareByDescending<SkillEffect> { it.talentIds.size }.thenBy { it.talentIds.firstOrNull() }.thenBy { it.type })
+
+    /** parameter_type to value for the characters of one talent, sorted by type */
+    fun forTalent(effects: List<SkillEffect>, talentId: Int): Map<Int, Int> = effects.filter { talentId in it.talentIds }
+        .groupBy({ it.type }, { it.value }).mapValues { it.value.sum() }.toSortedMap()
 }

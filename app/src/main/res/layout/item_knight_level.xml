@@ -28,20 +28,40 @@
                     android:layout_marginEnd="8dp"
                     android:importantForAccessibility="no" />
 
-                <TextView
-                    android:id="@+id/knight_level_title"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textSize="18sp" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/knight_level_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/knight_level_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="13sp" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/knight_level_value"
+                    android:id="@+id/knight_level_number"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="20sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/knight_level_bar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:importantForAccessibility="no" />
 
             <com.github.malitsplus.shizurunotes.ui.base.LevelPicker
                 android:id="@+id/knight_level_picker"
@@ -49,6 +69,7 @@
                 android:layout_height="wrap_content" />
 
             <LinearLayout
+                android:id="@+id/knight_level_cost_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"

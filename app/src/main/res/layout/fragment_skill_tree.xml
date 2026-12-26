@@ -22,43 +22,45 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="12dp">
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp"
+                    android:paddingTop="8dp">
+
+                    <include
+                        android:id="@+id/skill_tree_nodes"
+                        layout="@layout/item_progress_row" />
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:orientation="horizontal">
 
-                        <TextView
-                            android:layout_width="match_parent"
+                        <Button
+                            android:id="@+id/skill_tree_show_total"
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/content_total_effect"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:text="@string/content_total_effect" />
 
-                        <TextView
-                            android:id="@+id/skill_tree_total_text"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="2"
-                            android:textSize="12sp" />
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
 
-                        <TextView
-                            android:id="@+id/skill_tree_cost_text"
-                            android:layout_width="match_parent"
+                        <Button
+                            android:id="@+id/skill_tree_fill"
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textSize="12sp" />
+                            android:text="@string/node_fill_all" />
+
+                        <Button
+                            android:id="@+id/skill_tree_reset"
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/node_reset" />
                     </LinearLayout>
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/mic_navigate_next" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

@@ -31,6 +31,7 @@ class KnightFragment : Fragment() {
             knightPager.adapter = object : FragmentStateAdapter(this@KnightFragment) {
                 override fun getItemCount() = KnightPage.values().size
                 override fun createFragment(position: Int): Fragment = when (KnightPage.values()[position]) {
+                    KnightPage.DETAIL -> KnightDetailFragment()
                     KnightPage.TALENT_LEVEL -> KnightLevelFragment()
                     KnightPage.TALENT_SKILL -> SkillTreeFragment.newInstance(isMaster = false)
                     KnightPage.MASTER_SKILL -> SkillTreeFragment.newInstance(isMaster = true)
@@ -39,7 +40,8 @@ class KnightFragment : Fragment() {
             }
             // Swiping moves the sliders and the node maps
             knightPager.isUserInputEnabled = false
-            TabLayoutMediator(knightTabs, knightPager) { tab, position -> tab.setText(KnightPage.values()[position].title) }.attach()
+            // The animation can stop at the wrong page when it skips some
+            TabLayoutMediator(knightTabs, knightPager, true, false) { tab, position -> tab.setText(KnightPage.values()[position].title) }.attach()
         }
         return binding.root
     }

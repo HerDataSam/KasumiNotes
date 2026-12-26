@@ -4,25 +4,22 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.github.malitsplus.shizurunotes.R
-import com.github.malitsplus.shizurunotes.data.ContentRow
+import com.github.malitsplus.shizurunotes.data.LevelCosts
 import com.github.malitsplus.shizurunotes.data.MapNode
 import com.github.malitsplus.shizurunotes.data.PrincessKnight
-import com.github.malitsplus.shizurunotes.data.SkillEffect
 import com.github.malitsplus.shizurunotes.data.SkillTree
+import com.github.malitsplus.shizurunotes.data.Stepper
+import com.github.malitsplus.shizurunotes.databinding.DialogSkillTotalBinding
 import com.github.malitsplus.shizurunotes.databinding.FragmentSkillTreeBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemStepperBinding
 import com.github.malitsplus.shizurunotes.db.MasterKnight
-import com.github.malitsplus.shizurunotes.db.UnitBasic
-import com.github.malitsplus.shizurunotes.ui.base.ContentRowVT
-import com.github.malitsplus.shizurunotes.ui.base.ViewType
-import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
 import com.github.malitsplus.shizurunotes.ui.base.bind
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -34,13 +31,12 @@ class SkillTreeFragment : Fragment() {
     private lateinit var binding: FragmentSkillTreeBinding
     private val knightVM by lazy { ViewModelProvider(requireParentFragment())[KnightViewModel::class.java] }
     private val isMaster get() = requireArguments().getBoolean(IS_MASTER)
-    private var page = 0
+    private var page = -1
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         binding = FragmentSkillTreeBinding.inflate(inflater, container, false)
-        page = savedInstanceState?.getInt(PAGE) ?: 0
-        (if (isMaster) knightVM.masterSkills else knightVM.talentSkills).observe(viewLifecycleOwner) { show(it) }
-        binding.skillTreeMap.onNodeClick = { showNode(it) }
+        page = savedInstanceState?.getInt(PAGE) ?: page
+        knightVM.tree(isMaster).observe(viewLifecycleOwner) { show(it) }
         return binding.root
     }
 
@@ -56,12 +52,18 @@ class SkillTreeFragment : Fragment() {
             skillTreeTotal.isVisible = tree.pages.isNotEmpty()
             skillTreePages.isVisible = tree.pages.size > 1
             if (tree.pages.isEmpty()) return
-            val groups = tree.total.groupBy { it.talentIds }
-            skillTreeTotalText.text = groups.entries.first().let { (talents, effects) -> "${MasterKnight.talentText(talents)}: ${effectText(effects)}" }
-            skillTreeCostText.text = tree.cost.replace("\n", " · ")
-            skillTreeTotal.setOnClickListener { showTotal(tree.cost, groups) }
+            skillTreeNodes.progressTitle.setText(R.string.node_done)
+            skillTreeNodes.progressBar.max = tree.nodes.size
+            skillTreeShowTotal.setOnClickListener { showTotal(tree) }
+            skillTreeFill.setOnClickListener { confirm(R.string.node_fill_all) { save(tree, tree.maxLevels) } }
+            skillTreeReset.setOnClickListener { confirm(R.string.node_reset) { save(tree, emptyMap()) } }
             skillTreePrevious.setOnClickListener { showPage(tree, page - 1) }
             skillTreeNext.setOnClickListener { showPage(tree, page + 1) }
+            skillTreeMap.onNodeClick = { showNode(tree, it) }
+            updateNodes(tree)
+            // Start where the user is
+            skillTreeMap.focusId = tree.lastReached(knightVM.progress(isMaster))
+            if (page < 0) page = tree.pages.indexOfFirst { page -> page.nodes.any { it.id == skillTreeMap.focusId } }
             showPage(tree, page)
         }
     }
@@ -76,31 +78,101 @@ class SkillTreeFragment : Fragment() {
         }
     }
 
-    private fun effectText(effects: List<SkillEffect>) =
-        effects.joinToString(", ") { "${knightVM.effectNames[it.type].orEmpty()} ${PrincessKnight.format(it.type, it.value)}" }
+    private fun updateNodes(tree: SkillTree) {
+        val levels = knightVM.progress(isMaster)
+        tree.pages.flatMap { it.nodes }.forEach { mapNode ->
+            val node = tree.node(mapNode.id) ?: return@forEach
+            mapNode.state = tree.state(levels, node)
+            mapNode.caption = "${levels[node.id] ?: 0}/${node.steps.size}"
+        }
+        val done = tree.nodes.count { levels[it.id] == it.steps.size }
+        binding.skillTreeNodes.progressBar.progress = done
+        binding.skillTreeNodes.progressValue.text = getString(R.string.content_page_d1_d2, done, tree.nodes.size)
+        binding.skillTreeMap.invalidate()
+    }
 
-    private fun showTotal(cost: String, groups: Map<List<Int>, List<SkillEffect>>) {
-        val rows = groups.map { (talents, effects) ->
-            val icon = talents.singleOrNull()?.let { UnitBasic.TALENT_ICONS[it] } ?: 0
-            ContentRowVT(ContentRow(MasterKnight.talentText(talents), effectText(effects).replace(", ", "\n"), iconRes = icon))
-        } + ContentRowVT(ContentRow(getString(R.string.content_total_cost), cost))
+    private fun save(tree: SkillTree, levels: Map<Int, Int>) {
+        knightVM.saveProgress(isMaster, levels)
+        updateNodes(tree)
+    }
+
+    private fun confirm(title: Int, action: () -> Unit) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(title)
+            .setMessage(R.string.node_replace_progress)
+            .setPositiveButton(title) { _, _ -> action() }
+            .setNegativeButton(R.string.text_cancel, null)
+            .show()
+    }
+
+    private fun showTotal(tree: SkillTree) {
+        val saved = knightVM.progress(isMaster)
+        val view = DialogSkillTotalBinding.inflate(layoutInflater)
+        var isMax = false
+        var talentId = 1
+        fun update() {
+            with(view) {
+                skillTotalRange.setSteps(listOf(getString(R.string.node_my_progress), getString(R.string.node_maximum)), if (isMax) 1 else 0) {
+                    isMax = it == 1
+                    update()
+                }
+                // Master skills are the same for all talents
+                skillTotalTalents.isVisible = !isMaster
+                skillTotalTalents.showTalents(layoutInflater, talentId) {
+                    talentId = it
+                    update()
+                }
+                val maximum = tree.total(tree.maxLevels)
+                // Keeps all the rows, so the table doesn't jump
+                skillTotalTable.setRows(
+                    if (isMax) knightVM.statRows(maximum, talentId) else knightVM.statRows(tree.total(saved), talentId, maximum)
+                )
+                skillTotalCostTitle.setText(if (isMax) R.string.level_cost_all else R.string.level_cost_remaining)
+                val steps = tree.remainingSteps(if (isMax) emptyMap() else saved)
+                skillTotalCostTitle.isVisible = steps.isNotEmpty()
+                skillTotalCost.isVisible = steps.isNotEmpty()
+                skillTotalCost.text = MasterKnight.costText(tree, steps)
+            }
+        }
+        update()
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.content_total_effect)
-            .setView(RecyclerView(requireContext()).apply {
-                layoutManager = LinearLayoutManager(context)
-                adapter = ViewTypeAdapter<ViewType<*>>(rows.toMutableList())
-            })
+            .setView(view.root)
             .setPositiveButton(android.R.string.ok, null)
             .show()
     }
 
-    private fun showNode(node: MapNode) {
-        val stepper = node.stepper ?: return
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(node.title)
-            .setView(ItemStepperBinding.inflate(layoutInflater).apply { bind(stepper) }.root)
-            .setPositiveButton(android.R.string.ok, null)
+    private fun showNode(tree: SkillTree, mapNode: MapNode) {
+        val node = tree.node(mapNode.id) ?: return
+        val levels = knightVM.progress(isMaster)
+        val isUnlocked = tree.isUnlocked(levels, node)
+        val stepper = Stepper(
+            MasterKnight.talentText(node.steps.flatMap { it.effects }.flatMap { it.talentIds }.distinct()),
+            (0..node.steps.size).map { it.toString() },
+            // Physical and magic values are stored separately but are the same
+            { level ->
+                node.steps.getOrNull(level - 1)?.effects?.map { PrincessKnight.format(it.type, it.value) }?.distinct()?.joinToString(" / ")
+                    ?: getString(R.string.node_not_enhanced)
+            },
+            { level ->
+                val start = LevelCosts.start(level, 0, node.steps.size)
+                val hint = if (isUnlocked) "" else "\n\n" + getString(R.string.node_locked_hint)
+                getString(R.string.level_cost_s, start, node.steps.size, MasterKnight.costText(tree, node.steps.drop(start))) + hint
+            }
+        )
+        stepper.selected = levels[node.id] ?: 0
+        val view = ItemStepperBinding.inflate(layoutInflater).apply { bind(stepper) }
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(mapNode.title)
+            .setView(view.root)
+            .setPositiveButton(R.string.text_save) { _, _ -> save(tree, tree.setLevel(levels, node.id, stepper.selected)) }
+            .setNegativeButton(R.string.text_cancel, null)
+            .setNeutralButton(R.string.node_fill_to_here) { _, _ -> save(tree, tree.fillTo(levels, node.id)) }
             .show()
+        if (!isUnlocked) {
+            view.stepperChips.children.forEach { it.isEnabled = false }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+        }
     }
 
     companion object {
