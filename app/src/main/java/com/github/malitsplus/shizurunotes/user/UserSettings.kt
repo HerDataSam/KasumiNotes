@@ -57,7 +57,7 @@ class UserSettings private constructor(
         //const val DB_VERSION_CN = "dbVersion_cn"
         const val DB_VERSION_KR = "dbVersion_kr"
         const val APP_VERSION = "appVersion"
-        const val PREFAB_VERSION = "prefabVersion"
+        const val PREFAB_VERSION = "prefabVersion2" // Rename it when the files are read in a new way, so that every user loads them once more
         const val BETA_TEST = "betaTest"
         const val DETAILED_MODE = "detailedMode"
         const val ABOUT = "about"

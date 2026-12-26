@@ -19,8 +19,10 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N.application
 import com.github.malitsplus.shizurunotes.db.ActionPrefab
 import com.github.malitsplus.shizurunotes.db.DBExtensionRepository
+import com.github.malitsplus.shizurunotes.db.DBHelper
 import com.github.malitsplus.shizurunotes.db.ExtensionDB
 import com.github.malitsplus.shizurunotes.db.SkillPrefabData
+import com.github.malitsplus.shizurunotes.db.UnitSkillData
 import com.github.malitsplus.shizurunotes.user.UserData
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.github.malitsplus.shizurunotes.utils.BrotliUtils
@@ -231,7 +233,6 @@ class UpdateManager private constructor(
             override fun prefabUpdateCompleted() {
                 LogUtils.file(LogUtils.I, "Prefab update finished.")
                 progressDialog?.cancel()
-                UserSettings.get().setPrefabVersion(prefabVersion)
                 iActivityCallBack?.prefabUpdateFinished()
             }
 
@@ -316,6 +317,8 @@ class UpdateManager private constructor(
 
     fun checkDatabaseVersion(forceDownload: Boolean = false) {
         if (UserSettings.get().isCustomDB()) {
+            // Loads the action times once, also after PREFAB_VERSION was renamed. The units come from the database
+            if (UserSettings.get().getPrefabVersion() == 0L && FileUtils.checkFile(FileUtils.getDbFilePath())) checkPrefab()
             return
         }
         forceUpdate = forceDownload
@@ -561,6 +564,12 @@ class UpdateManager private constructor(
         App.dbExtensionRepository = DBExtensionRepository(App.dbExtension.actionPrefabDao())
         val extensionDB = App.dbExtensionRepository
 
+        val prefabIds = DBHelper.get().getContentRecords("SELECT unit_id, prefab_id FROM unit_enemy_data")
+            .associate { it.int("unit_id") to it.int("prefab_id") }
+        val unitsOfFile = DBHelper.get().getUnitSkillData().orEmpty().groupBy { prefabIds[it.unitId] ?: it.unitId }
+        val ownIds = mutableSetOf<Int>()
+        // Action ids of a unit and the times found for them
+        val copiedTimes = mutableListOf<Pair<List<Int>, Map<Int, List<SkillPrefabData.SkillExecTime>>>>()
         val fileList = FileUtils.getFileListsExtension(path, "json")
         for (file in fileList) {
             val stringBuilder = StringBuilder()
@@ -581,44 +590,39 @@ class UpdateManager private constructor(
             }
             val fileContents = stringBuilder.toString()
             val prefab = JsonUtils.getBeanFromJson<SkillPrefabData>(fileContents, SkillPrefabData::class.java)
-            // TODO: attack
-            val skillInfoData = mutableListOf<SkillPrefabData.SkillInfoData>()
-            skillInfoData.addAll(prefab.UnionBurstList)
-            skillInfoData.addAll(prefab.MainSkillList)
-            skillInfoData.addAll(prefab.SpecialSkillList)
-            skillInfoData.addAll(prefab.SpecialSkillEvolutionList)
-            skillInfoData.addAll(prefab.UnionBurstEvolutionList)
-            skillInfoData.addAll(prefab.MainSkillEvolutionList)
-            skillInfoData.addAll(prefab.SubUnionBurstList)
-            //skillInfoData.add(SkillPrefabData.SkillInfoData(prefab.Attack))
-
-            val actionPrefabList = mutableListOf<ActionPrefab>()
-            skillInfoData.forEach { skillData ->
-                skillData.data.ActionParametersOnPrefab.forEach { actionParameter ->
-                    if (actionParameter.data.Visible == 1) {
-                        actionParameter.data.Details.forEach { details ->
-                            if (details.data.Visible == 1) {
-                                details.data.ExecTimeForPrefab.forEachIndexed { i, execTime ->
-                                    actionPrefabList.add(
-                                        ActionPrefab(
-                                            details.data.ActionId,
-                                            i,
-                                            execTime.data.Time,
-                                            execTime.data.DamageNumType,
-                                            execTime.data.Weight,
-                                            execTime.data.DamageNumScale
-                                        )
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+            val actionPrefabList = prefab.timedActions.flatMap { (place, times) -> actionPrefabs(place.actionId, times) }
+            actionPrefabList.mapTo(ownIds) { it.actionId }
+            unitsOfFile[File(file).name.filter(Char::isDigit).toIntOrNull()].orEmpty().forEach { unit ->
+                val places = actionPlaces(unit)
+                copiedTimes += places.map { it.actionId } to prefab.timesOfCopiedUnit(places)
             }
-            extensionDB.insertActionPrefabs(actionPrefabList.toList())
+            extensionDB.insertActionPrefabs(actionPrefabList)
             FileUtils.deleteFile(file)
         }
+        // A unit with a time from any other file stays as it is
+        copiedTimes.filter { (actionIds, _) -> actionIds.none { it in ownIds } }.forEach { (_, copied) ->
+            extensionDB.insertActionPrefabs(copied.flatMap { (actionId, times) -> actionPrefabs(actionId, times) })
+        }
+        // Only now, so that an interrupted update is repeated
+        UserSettings.get().setPrefabVersion(prefabVersion)
         iActivityCallBack?.showSnackBar(R.string.prefab_update_extract_complete)
+    }
+
+    private fun actionPrefabs(actionId: Int, times: List<SkillPrefabData.SkillExecTime>) = times.mapIndexed { i, it ->
+        ActionPrefab(actionId, i, it.Time, it.DamageNumType, it.Weight, it.DamageNumScale)
+    }
+
+    private fun actionPlaces(unit: UnitSkillData): List<SkillPrefabData.ActionPlace> {
+        val skills = DBHelper.get().getSkillData(unit.prefabLists.flatten().filter { it != 0 }).orEmpty().associateBy { it.skillId }
+        val types = DBHelper.get().getSkillActions(skills.values.flatMap { it.actions }.filter { it != 0 }).orEmpty()
+            .associate { it.actionId to it.actionType }
+        return unit.prefabLists.flatMapIndexed { list, ids ->
+            ids.flatMapIndexed { skill, id ->
+                skills[id]?.actions.orEmpty().mapNotNull { action ->
+                    types[action]?.let { SkillPrefabData.ActionPlace(list, skill, it, action) }
+                }
+            }
+        }
     }
 
     fun updateFailed() {

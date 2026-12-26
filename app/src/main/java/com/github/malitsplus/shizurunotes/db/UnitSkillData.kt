@@ -40,6 +40,18 @@ class UnitSkillData(
     @Column("sp_skill_evolution_1_pro") val spSkillEvolution1Pro: Int = 0,
     @Column("sp_skill_evolution_2") val spSkillEvolution2: Int = 0
 ) {
+    /** Skill ids in the order of [SkillPrefabData.skillLists] */
+    val prefabLists
+        get() = listOf(
+            listOf(unionBurst),
+            listOf(mainSkill1, mainSkill2, mainSkill3, mainSkill4, mainSkill5, mainSkill6, mainSkill7, mainSkill8, mainSkill9, mainSkill10),
+            listOf(spSkill1, spSkill2, spSkill3, spSkill4, spSkill5),
+            listOf(spSkillEvolution1, spSkillEvolution2),
+            listOf(unionBurstEvolution),
+            listOf(mainSkillEvolution1, mainSkillEvolution2),
+            listOf(spUnionBurst)
+        )
+
     fun getSkills(chara: Chara): List<Pair<Int, Skill.SkillClass>> = buildList {
         if (unionBurst != 0)
             add(unionBurst to Skill.SkillClass.UB)
