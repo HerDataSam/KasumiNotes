@@ -69,7 +69,6 @@ android {
 
 dependencies {
     implementation(libs.kspSymbolProcessingApi)
-    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
     implementation(libs.appcompat)
     implementation(libs.coreKtx)
     implementation(libs.material)
@@ -79,7 +78,7 @@ dependencies {
     implementation(libs.kotlinReflect)
 
     //implementation(libs.lifecycleExtensions)
-    implementation(libs.junit)
+    testImplementation(libs.junit)
     implementation(libs.legacySupportV4)
     implementation(libs.recyclerview)
     implementation(libs.lifecycleViewmodelKtx)
@@ -87,7 +86,7 @@ dependencies {
     androidTestImplementation(libs.testExtJunit)
     androidTestImplementation(libs.espressoCore)
 
-    implementation(files("libs/commons-compress-1.19.jar"))
+    implementation(libs.brotliDec)
     implementation(project(":calendarview"))
 
     ksp(libs.glideCompiler)

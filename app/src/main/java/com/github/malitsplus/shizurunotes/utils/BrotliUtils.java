@@ -1,6 +1,6 @@
 package com.github.malitsplus.shizurunotes.utils;
 
-import org.apache.commons.compress.compressors.brotli.BrotliCompressorInputStream;
+import org.brotli.dec.BrotliInputStream;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -74,7 +74,7 @@ public class BrotliUtils {
      * @throws IOException
      */
     private static void deCompress(InputStream is, OutputStream os) throws IOException {
-        BrotliCompressorInputStream bcis = new BrotliCompressorInputStream(is);
+        BrotliInputStream bcis = new BrotliInputStream(is);
 
         int count;
         byte[] data = new byte[BUFFER];
