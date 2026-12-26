@@ -51,6 +51,7 @@ class NodeMapView @JvmOverloads constructor(
             cellHeight = dp(value?.cellHeightDp ?: 0)
             contentWidth = ((value?.nodes?.maxOfOrNull { it.x } ?: 0) - minX + 1) * cellWidth
             contentHeight = ((value?.nodes?.maxOfOrNull { it.y } ?: 0) - minY + 1) * cellHeight
+            centerX = Float.NaN
             resetPosition()
             loadIcons()
         }
@@ -72,6 +73,20 @@ class NodeMapView @JvmOverloads constructor(
     private var zoom = 1f
     private var offsetX = 0f
     private var offsetY = 0f
+
+    /** Point of the map in the middle of the view, as the user left it. NaN = not placed yet */
+    private var centerX = Float.NaN
+    private var centerY = Float.NaN
+
+    /** To save and restore what the user sees. Set it after [map] */
+    var position: FloatArray
+        get() = floatArrayOf(centerX, centerY, zoom)
+        set(value) {
+            centerX = value[0]
+            centerY = value[1]
+            zoom = value[2]
+            place()
+        }
 
     private val gap = dp(6)
     private val arrow = Path()
@@ -166,7 +181,8 @@ class NodeMapView @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        resetPosition()
+        // A pager lays its pages out with a temporary size first, so this must not move the map
+        if (centerX.isNaN()) resetPosition() else place()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -336,12 +352,24 @@ class NodeMapView @JvmOverloads constructor(
         if (first == null || width == 0) return
         scroller.forceFinished(true)
         zoom = (width / contentWidth).coerceIn(MIN_START_ZOOM, 1f)
-        moveTo(width / 2 - centerX(first) * zoom, height / 2 - centerY(first) * zoom)
+        centerX = centerX(first)
+        centerY = centerY(first)
+        place()
     }
 
     private fun moveTo(x: Float, y: Float) {
         offsetX = clamp(x, width - contentWidth * zoom)
         offsetY = clamp(y, height - contentHeight * zoom)
+        centerX = (width / 2 - offsetX) / zoom
+        centerY = (height / 2 - offsetY) / zoom
+        touchHelper.invalidateRoot()
+        postInvalidateOnAnimation()
+    }
+
+    /** Shows the center, or the closest possible point */
+    private fun place() {
+        offsetX = clamp(width / 2 - centerX * zoom, width - contentWidth * zoom)
+        offsetY = clamp(height / 2 - centerY * zoom, height - contentHeight * zoom)
         touchHelper.invalidateRoot()
         postInvalidateOnAnimation()
     }

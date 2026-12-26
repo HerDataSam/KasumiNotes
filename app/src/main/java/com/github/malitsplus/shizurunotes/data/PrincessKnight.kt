@@ -54,7 +54,7 @@ class SkillTree(
         else -> NodeState.IN_PROGRESS
     }
 
-    /** Enhances the node and everything it needs to the maximum */
+    /** Progress that ends at this node: it and everything it needs at the maximum, nothing that comes after it */
     fun fillTo(levels: Map<Int, Int>, id: Int): Map<Int, Int> {
         val result = levels.toMutableMap()
         val visited = mutableSetOf<Int>()
@@ -65,7 +65,7 @@ class SkillTree(
             result[node.id] = node.steps.size
             open += node.requires
         }
-        return result
+        return setLevel(result, id, 0) + (id to (maxLevels[id] ?: 0))
     }
 
     /** Without the node, the nodes after it are not possible either */

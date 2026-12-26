@@ -1376,6 +1376,7 @@
     <string name="content_talent_skill">속성 스킬</string>
     <string name="content_total_effect">총 효과</string>
     <string name="knight_detail">강화 상세</string>
+    <string name="knight_rank_effect">효과 수치 예정</string>
     <string name="knight_saved_and_max">내 진행 / 최대</string>
     <string name="knight_talent_attack">속성 공격력</string>
     <string name="node_done">강화 완료</string>
@@ -1383,7 +1384,7 @@
     <string name="node_fill_to_here">여기까지 강화</string>
     <string name="node_in_progress">강화 중</string>
     <string name="node_locked">잠김</string>
-    <string name="node_locked_hint">이전 노드를 먼저 강화해야 합니다. 여기까지 강화를 누르면 필요한 노드가 모두 최대가 됩니다.</string>
+    <string name="node_locked_hint">이전 노드를 먼저 강화해야 합니다. 여기까지 강화를 누르면 필요한 노드가 모두 최대가 되고, 그다음 노드는 초기화됩니다.</string>
     <string name="node_maximum">최대</string>
     <string name="node_my_progress">내 진행</string>
     <string name="node_not_enhanced">강화 안 함</string>
@@ -1427,8 +1428,8 @@
     <string name="caravan_ticket">추첨권</string>
     <string name="caravan_ticket_text">추첨권을 얻습니다.</string>
     <string name="caravan_treasure_pool">나올 수 있는 보물</string>
-    <string name="caravan_unknown">알 수 없는 칸</string>
-    <string name="caravan_unknown_text">아직 확인하지 못한 칸입니다.</string>
+    <string name="caravan_unknown">식탁</string>
+    <string name="caravan_unknown_text">효과를 아직 확인하지 못한 칸입니다.</string>
     <string name="content_board">지도</string>
     <string name="content_bonus">보너스</string>
     <string name="content_buddy">동료</string>

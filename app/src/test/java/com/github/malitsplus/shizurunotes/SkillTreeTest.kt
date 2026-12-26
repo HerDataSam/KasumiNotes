@@ -21,6 +21,7 @@ class SkillTreeTest {
     fun fillsAllNodesBefore() {
         assertEquals(mapOf(1 to 5, 2 to 5), tree.fillTo(emptyMap(), 2))
         assertEquals(tree.maxLevels, tree.fillTo(mapOf(1 to 2), 4))
+        assertEquals("nodes after it are cleared", mapOf(1 to 5, 2 to 5, 3 to 5), tree.fillTo(tree.maxLevels, 2))
         assertEquals("other nodes stay", mapOf(1 to 5, 3 to 2, 2 to 5), tree.fillTo(mapOf(1 to 5, 3 to 2), 2))
     }
 

@@ -67,7 +67,6 @@ class KnightLevelFragment : Fragment() {
             knightLevelTitle.text = level.title
             knightLevelIcon.isVisible = level.talentId != 0
             if (level.talentId != 0) knightLevelIcon.setImageResource(UnitBasic.TALENT_ICONS[level.talentId])
-            knightLevelValue.isVisible = level.values.isNotEmpty()
             knightLevelPicker.isVisible = isEditing
             knightLevelCostRow.isVisible = isEditing
             knightLevelBar.isVisible = !isEditing
@@ -89,7 +88,9 @@ class KnightLevelFragment : Fragment() {
     private fun ItemKnightLevelBinding.update(level: KnightLevel, selected: Int) {
         val costs = level.costs
         knightLevelNumber.text = getString(R.string.content_page_d1_d2, selected, costs.max)
-        knightLevelValue.text = getString(R.string.content_talent_attack_d, level.values[selected] ?: 0)
+        // The effect of the knight rank is not known yet
+        knightLevelValue.text = if (level.values.isEmpty()) getString(R.string.knight_rank_effect)
+        else getString(R.string.content_talent_attack_d, level.values[selected] ?: 0)
         knightLevelBar.progress = selected
         knightLevelCost.text = getString(
             R.string.level_cost_item, LevelCosts.start(selected, costs.min, costs.max), costs.max,

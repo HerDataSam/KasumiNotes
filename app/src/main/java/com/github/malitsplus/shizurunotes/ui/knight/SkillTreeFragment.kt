@@ -36,13 +36,17 @@ class SkillTreeFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         binding = FragmentSkillTreeBinding.inflate(inflater, container, false)
         page = savedInstanceState?.getInt(PAGE) ?: page
-        knightVM.tree(isMaster).observe(viewLifecycleOwner) { show(it) }
+        knightVM.tree(isMaster).observe(viewLifecycleOwner) { tree ->
+            show(tree)
+            savedInstanceState?.getFloatArray(POSITION)?.takeIf { tree.pages.isNotEmpty() }?.let { binding.skillTreeMap.position = it }
+        }
         return binding.root
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(PAGE, page)
+        outState.putFloatArray(POSITION, binding.skillTreeMap.position)
     }
 
     private fun show(tree: SkillTree) {
@@ -178,6 +182,7 @@ class SkillTreeFragment : Fragment() {
     companion object {
         private const val IS_MASTER = "isMaster"
         private const val PAGE = "page"
+        private const val POSITION = "position"
 
         fun newInstance(isMaster: Boolean) = SkillTreeFragment().apply { arguments = bundleOf(IS_MASTER to isMaster) }
     }

@@ -53,7 +53,7 @@ class KnightViewModel : ViewModel() {
         }
     }
 
-    fun level(level: KnightLevel) = getSelected(level.key, level.costs.min).coerceIn(level.costs.min, level.costs.max)
+    fun level(level: KnightLevel) = getSelected(level.key, level.costs.max).coerceIn(level.costs.min, level.costs.max)
 
     fun saveLevels() {
         editedLevels?.forEach { (key, value) -> setSelected(key, value) }
@@ -63,10 +63,10 @@ class KnightViewModel : ViewModel() {
 
     fun tree(isMaster: Boolean) = if (isMaster) masterSkills else talentSkills
 
-    /** Node id to level */
+    /** Node id to level. Everything is at the maximum until the user saves something */
     fun progress(isMaster: Boolean): Map<Int, Int> = skillLevels.getOrPut(isMaster) {
         val tree = tree(isMaster).value ?: return emptyMap()
-        tree.load(UserSettings.get().preference.getString(progressKey(isMaster), "").orEmpty())
+        UserSettings.get().preference.getString(progressKey(isMaster), null)?.let { tree.load(it) } ?: tree.maxLevels
     }
 
     fun saveProgress(isMaster: Boolean, levels: Map<Int, Int>) {

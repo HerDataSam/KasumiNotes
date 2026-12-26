@@ -21,7 +21,7 @@ enum class CaravanBlock(val type: Int, val symbol: String, val color: String, @S
     BOOTS(14, "👢", "#c25e00", R.string.caravan_boots),
     SHORTCUT(16, "🌀", "#6d3b2e", R.string.content_block_shortcut, R.string.caravan_shortcut_text),
     GOAL(13, "🚩", "#d9480f", R.string.caravan_checkpoint),
-    UNKNOWN(15, "❓", "#5f6368", R.string.caravan_unknown, R.string.caravan_unknown_text);
+    UNKNOWN(15, "\uD83C\uDF7D\uFE0F", "#b8487c", R.string.caravan_unknown, R.string.caravan_unknown_text);
 
     /** 1 to 3, 0 = the cell has no rank */
     fun rank(referenceId: Int) = when (this) {
