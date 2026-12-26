@@ -55,6 +55,11 @@ public class LocaleManager {
     public String getLanguage() {
 
         String currentLanguage = prefs.getString(UserSettings.LANGUAGE_KEY, null);
+        // Older versions saved the country instead of the language
+        if ("kr".equals(currentLanguage)) {
+            currentLanguage = Locale.KOREAN.getLanguage();
+            persistLanguage(currentLanguage);
+        }
         if (currentLanguage != null)
             return currentLanguage;
 

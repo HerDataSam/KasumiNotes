@@ -79,7 +79,7 @@
     <string-array name="setting_language_values">
         <item>ja</item>
         <item>zh</item>
-        <item>kr</item>
+        <item>ko</item>
         <item>en</item>
     </string-array>
     <string-array name="setting_server_options">
