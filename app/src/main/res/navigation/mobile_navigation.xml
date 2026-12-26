@@ -233,6 +233,69 @@
         android:label="fragment_information"
         tools:layout="@layout/fragment_menu_grid">
         <action
+            android:id="@+id/action_nav_information_to_nav_talent_quest"
+            app:destination="@id/nav_talent_quest"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_nav_information_to_nav_abyss"
+            app:destination="@id/nav_abyss"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_nav_information_to_nav_dome"
+            app:destination="@id/nav_dome"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_nav_information_to_nav_memorial"
+            app:destination="@id/nav_memorial"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_nav_information_to_nav_tdf"
+            app:destination="@id/nav_tdf"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_nav_information_to_nav_travel"
+            app:destination="@id/nav_travel"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_nav_information_to_nav_colosseum"
+            app:destination="@id/nav_colosseum"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_nav_information_to_nav_princess_knight"
+            app:destination="@id/nav_princess_knight"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_nav_information_to_nav_caravan"
+            app:destination="@id/nav_caravan"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
             android:id="@+id/action_nav_information_to_nav_exploration"
             app:destination="@id/nav_exploration"
             app:enterAnim="@anim/slide_in_right"
@@ -704,6 +767,195 @@
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right"/>
+    </fragment>
+    <fragment
+        android:id="@+id/nav_content"
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="fragment_content"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_talent_quest"
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_talent_quest"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="TALENT_QUEST" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_abyss"
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_abyss"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="ABYSS" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_dome"
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_dome"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="DOME" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_memorial"
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_memorial"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="MEMORIAL" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_tdf"
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_tdf"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="TDF" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_travel"
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_travel"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="TRAVEL" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_colosseum"
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_colosseum"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="COLOSSEUM" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_princess_knight"
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_princess_knight"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="PRINCESS_KNIGHT" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_caravan"
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_caravan"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="CARAVAN" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
     </fragment>
     <fragment
         android:id="@+id/nav_exploration"

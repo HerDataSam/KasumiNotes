@@ -49,7 +49,7 @@ class UnitBasic(
         )
 
         // The index is unit_role_id
-        private val ROLE_ICONS = intArrayOf(
+        val ROLE_ICONS = intArrayOf(
             0,
             R.drawable.unit_role_001,
             R.drawable.unit_role_002,

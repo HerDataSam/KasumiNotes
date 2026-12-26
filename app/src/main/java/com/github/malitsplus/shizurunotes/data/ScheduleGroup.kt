@@ -8,7 +8,7 @@ import com.github.malitsplus.shizurunotes.common.I18N
 
 /***
  * Schedule groups, declared in display order
- * @param navTarget the matching detail screen, or the information tab when there is none yet (TODO P4)
+ * @param navTarget the matching detail screen, or the information tab for groups with mixed content
  */
 enum class ScheduleGroup(
     @StringRes val labelId: Int,
@@ -24,7 +24,7 @@ enum class ScheduleGroup(
     TowerTdf(R.string.schedule_group_tower_tdf, R.color.Grape, R.id.nav_tower_area),
     Mana(R.string.schedule_group_mana, R.color.ModerateGreen, R.id.nav_information),
     ShrineTemple(R.string.schedule_group_shrine_temple, R.color.CottonCandy, R.id.nav_exploration),
-    DomeAbyssSecret(R.string.schedule_group_dome_abyss_secret, R.color.Reef, R.id.nav_information),
+    DomeAbyssSecret(R.string.schedule_group_dome_abyss_secret, R.color.Reef, R.id.nav_abyss),
     Others(R.string.schedule_group_others, R.color.Sage, R.id.nav_information);
 
     val label: String

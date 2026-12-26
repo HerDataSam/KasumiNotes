@@ -4,6 +4,7 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.AttackPattern
 import com.github.malitsplus.shizurunotes.data.Chara
 import com.github.malitsplus.shizurunotes.data.CharaEquipmentLink
+import com.github.malitsplus.shizurunotes.data.ContentRow
 import com.github.malitsplus.shizurunotes.data.Enemy
 import com.github.malitsplus.shizurunotes.data.Equipment
 import com.github.malitsplus.shizurunotes.data.ExEquipment
@@ -243,6 +244,12 @@ data class AnalyzePanelVT(
     override val layoutId: Int = R.layout.item_analyze_adjust,
     override val isUserInteractionEnabled: Boolean = true
 ) : ViewType<AnalyzeViewModel>
+
+data class ContentRowVT(
+    override val data: ContentRow,
+    override val layoutId: Int = R.layout.item_content_row,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<ContentRow>
 
 data class HintTextVT(
     override val data: String,

@@ -333,6 +333,25 @@ class DBHelper private constructor(
     }
 
     /***
+     * Reads all columns without an entity class. Returns an empty list when the table doesn't exist
+     */
+    fun getContentRecords(sql: String): List<ContentRecord> {
+        if (!FileUtils.checkFile(FileUtils.getDbFilePath())) return emptyList()
+        return try {
+            readableDatabase.rawQuery(sql, null).use { cursor ->
+                val columns = cursor.columnNames
+                List(cursor.count) {
+                    cursor.moveToNext()
+                    ContentRecord(columns.indices.associate { columns[it] to cursor.getString(it) })
+                }
+            }
+        } catch (e: Exception) {
+            LogUtils.file(LogUtils.E, "getContentRecords", e.message, e.stackTrace)
+            emptyList()
+        }
+    }
+
+    /***
      * 由SQL语句、SQL中的键值从数据库获取单个实体
      * @param sql SQL语句
      * @param keyValue IN (?) => ?=keyValue

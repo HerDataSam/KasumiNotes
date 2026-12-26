@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:bind="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="itemModel"
+            type="com.github.malitsplus.shizurunotes.data.ContentRow" />
+        <variable
+            name="itemPosition"
+            type="Integer" />
+        <variable
+            name="itemActionListener"
+            type="com.github.malitsplus.shizurunotes.ui.content.OnContentClickListener" />
+        <import type="android.view.View" />
+        <import type="com.github.malitsplus.shizurunotes.R" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:clickable="@{itemModel.link != null}"
+        android:focusable="@{itemModel.link != null}"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:onClick="@{() -> itemActionListener.onLinkClick(itemModel.link)}"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp">
+
+        <ImageView
+            style="@style/unitIcon"
+            android:layout_marginEnd="12dp"
+            android:importantForAccessibility="no"
+            android:visibility="@{itemModel.iconUrl == null ? View.GONE : View.VISIBLE}"
+            bind:errorHolder="@{R.drawable.mic_chara_icon_error}"
+            bind:imageUrl="@{itemModel.iconUrl}"
+            bind:placeHolder="@{R.drawable.mic_chara_icon_place_holder}" />
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="12dp"
+            android:importantForAccessibility="no"
+            android:visibility="@{itemModel.iconRes == 0 ? View.GONE : View.VISIBLE}"
+            bind:src="@{itemModel.iconRes}" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@{itemModel.title, default=title}"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@{itemModel.subtitle, default=subtitle}"
+                android:textSize="12sp"
+                android:visibility="@{itemModel.subtitle.isEmpty() ? View.GONE : View.VISIBLE}" />
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/mic_navigate_next"
+            android:visibility="@{itemModel.link == null ? View.GONE : View.VISIBLE}" />
+    </LinearLayout>
+</layout>

@@ -138,7 +138,9 @@ class TimelineTest {
     fun schedulesOpenTheirScreen() {
         fun target(type: EventType) = event(type, 0, 1).navTarget
         assertEquals(R.id.nav_secret_dungeon, target(EventType.SecretDungeon))
-        assertEquals(R.id.nav_information, target(EventType.TDF))
+        assertEquals(R.id.nav_tdf, target(EventType.TDF))
+        assertEquals(R.id.nav_dome, target(EventType.Dome))
+        assertEquals(R.id.nav_abyss, target(EventType.Abyss))
         assertEquals(R.id.nav_hatsune_stage, target(EventType.Seven))
         assertEquals(R.id.nav_tower_area, target(EventType.Tower))
         assertEquals(R.id.nav_hatsune_stage, target(EventType.Hatsune))

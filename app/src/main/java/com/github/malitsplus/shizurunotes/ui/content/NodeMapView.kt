@@ -1,0 +1,240 @@
+package com.github.malitsplus.shizurunotes.ui.content
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
+import android.os.Bundle
+import android.util.AttributeSet
+import android.util.TypedValue
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
+import android.view.View
+import android.widget.OverScroller
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.customview.widget.ExploreByTouchHelper
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.data.MapNode
+import com.github.malitsplus.shizurunotes.data.NodeMap
+
+/***
+ * Node map that can be dragged and zoomed (skill trees, caravan board)
+ */
+class NodeMapView @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : View(context, attrs) {
+
+    var onNodeClick: (MapNode) -> Unit = {}
+
+    var map: NodeMap? = null
+        set(value) {
+            field = value
+            nodeById = value?.nodes.orEmpty().associateBy { it.id }
+            minX = value?.nodes?.minOfOrNull { it.x } ?: 0
+            minY = value?.nodes?.minOfOrNull { it.y } ?: 0
+            cellWidth = dp(value?.cellWidthDp ?: 0)
+            cellHeight = dp(value?.cellHeightDp ?: 0)
+            contentWidth = ((value?.nodes?.maxOfOrNull { it.x } ?: 0) - minX + 1) * cellWidth
+            contentHeight = ((value?.nodes?.maxOfOrNull { it.y } ?: 0) - minY + 1) * cellHeight
+            resetPosition()
+        }
+
+    private var nodeById = emptyMap<Int, MapNode>()
+    private var minX = 0
+    private var minY = 0
+    private var cellWidth = 0f
+    private var cellHeight = 0f
+    private var contentWidth = 0f
+    private var contentHeight = 0f
+
+    private val minZoom
+        get() = minOf(width / contentWidth, height / contentHeight).coerceIn(MIN_ZOOM, 1f)
+    private var zoom = 1f
+    private var offsetX = 0f
+    private var offsetY = 0f
+
+    private val gap = dp(4)
+    private val corner = dp(8)
+    private val rect = RectF()
+    private val nodePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val linkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.colorCustom)
+        strokeWidth = dp(3)
+    }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11f, resources.displayMetrics)
+    }
+
+    private val scroller = OverScroller(context)
+    private val gestureDetector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
+        override fun onDown(e: MotionEvent): Boolean {
+            scroller.forceFinished(true)
+            return true
+        }
+
+        override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
+            moveTo(offsetX - distanceX, offsetY - distanceY)
+            return true
+        }
+
+        override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
+            scroller.fling(
+                offsetX.toInt(), offsetY.toInt(), velocityX.toInt(), velocityY.toInt(),
+                Int.MIN_VALUE / 2, Int.MAX_VALUE / 2, Int.MIN_VALUE / 2, Int.MAX_VALUE / 2
+            )
+            postInvalidateOnAnimation()
+            return true
+        }
+
+        override fun onSingleTapUp(e: MotionEvent): Boolean {
+            nodeAt(e.x, e.y)?.let {
+                performClick()
+                onNodeClick(it)
+            }
+            return true
+        }
+    })
+    private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScale(detector: ScaleGestureDetector): Boolean {
+            val old = zoom
+            zoom = (zoom * detector.scaleFactor).coerceIn(minZoom, MAX_ZOOM)
+            moveTo(
+                detector.focusX - (detector.focusX - offsetX) * zoom / old,
+                detector.focusY - (detector.focusY - offsetY) * zoom / old
+            )
+            return true
+        }
+    })
+
+    /** Lets TalkBack select each node */
+    private val touchHelper = object : ExploreByTouchHelper(this) {
+        override fun getVirtualViewAt(x: Float, y: Float): Int = nodeAt(x, y)?.id ?: INVALID_ID
+
+        override fun getVisibleVirtualViews(virtualViewIds: MutableList<Int>) {
+            map?.nodes?.filter { isOnScreen(it) }?.mapTo(virtualViewIds) { it.id }
+        }
+
+        override fun onPopulateNodeForVirtualView(virtualViewId: Int, node: AccessibilityNodeInfoCompat) {
+            val target = nodeById[virtualViewId]
+            node.contentDescription = target?.title.orEmpty()
+            node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+            target?.let { setRect(it) } ?: rect.setEmpty()
+            @Suppress("DEPRECATION")
+            node.setBoundsInParent(Rect().also { rect.roundOut(it) }.takeUnless { it.isEmpty } ?: Rect(0, 0, 1, 1))
+        }
+
+        override fun onPerformActionForVirtualView(virtualViewId: Int, action: Int, arguments: Bundle?): Boolean {
+            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
+            onNodeClick(nodeById[virtualViewId] ?: return false)
+            return true
+        }
+    }
+
+    init {
+        ViewCompat.setAccessibilityDelegate(this, touchHelper)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        resetPosition()
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        scaleDetector.onTouchEvent(event)
+        if (!scaleDetector.isInProgress) gestureDetector.onTouchEvent(event)
+        return true
+    }
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
+        touchHelper.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+
+    override fun computeScroll() {
+        if (scroller.computeScrollOffset()) {
+            moveTo(scroller.currX.toFloat(), scroller.currY.toFloat())
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val nodes = map?.nodes ?: return
+        canvas.save()
+        canvas.translate(offsetX, offsetY)
+        canvas.scale(zoom, zoom)
+        nodes.forEach { node ->
+            node.links.mapNotNull { nodeById[it] }.forEach {
+                canvas.drawLine(centerX(node), centerY(node), centerX(it), centerY(it), linkPaint)
+            }
+        }
+        nodes.filter { isOnScreen(it) }.forEach { node ->
+            rect.set(
+                centerX(node) - cellWidth / 2 + gap, centerY(node) - cellHeight / 2 + gap,
+                centerX(node) + cellWidth / 2 - gap, centerY(node) + cellHeight / 2 - gap
+            )
+            nodePaint.color = node.color
+            canvas.drawRoundRect(rect, corner, corner, nodePaint)
+            textPaint.color = if (ColorUtils.calculateLuminance(node.color) > 0.3) Color.BLACK else Color.WHITE
+            val lines = node.label.split("\n")
+            var y = rect.centerY() - lines.size * textPaint.fontSpacing / 2 - textPaint.fontMetrics.top
+            lines.forEach {
+                canvas.drawText(it, rect.centerX(), y, textPaint)
+                y += textPaint.fontSpacing
+            }
+        }
+        canvas.restore()
+    }
+
+    /** Show the whole width if possible, but keep the text readable */
+    private fun resetPosition() {
+        val first = map?.nodes?.firstOrNull()
+        if (first == null || width == 0) return
+        scroller.forceFinished(true)
+        zoom = (width / contentWidth).coerceIn(MIN_START_ZOOM, 1f)
+        moveTo(width / 2 - centerX(first) * zoom, height / 2 - centerY(first) * zoom)
+    }
+
+    private fun moveTo(x: Float, y: Float) {
+        offsetX = clamp(x, width - contentWidth * zoom)
+        offsetY = clamp(y, height - contentHeight * zoom)
+        touchHelper.invalidateRoot()
+        postInvalidateOnAnimation()
+    }
+
+    /** Centre content that is smaller than the view */
+    private fun clamp(offset: Float, space: Float) = if (space >= 0) space / 2 else offset.coerceIn(space, 0f)
+
+    private fun centerX(node: MapNode) = (node.x - minX + 0.5f) * cellWidth
+
+    private fun centerY(node: MapNode) = (node.y - minY + 0.5f) * cellHeight
+
+    /** Sets rect to the area of the node on screen */
+    private fun setRect(node: MapNode) {
+        val x = offsetX + centerX(node) * zoom
+        val y = offsetY + centerY(node) * zoom
+        rect.set(x - cellWidth * zoom / 2, y - cellHeight * zoom / 2, x + cellWidth * zoom / 2, y + cellHeight * zoom / 2)
+    }
+
+    private fun isOnScreen(node: MapNode): Boolean {
+        setRect(node)
+        return rect.intersects(0f, 0f, width.toFloat(), height.toFloat())
+    }
+
+    private fun nodeAt(x: Float, y: Float): MapNode? = map?.nodes?.find {
+        setRect(it)
+        rect.contains(x, y)
+    }
+
+    private fun dp(value: Int) = value * resources.displayMetrics.density
+
+    private companion object {
+        const val MIN_ZOOM = 0.2f
+        const val MIN_START_ZOOM = 0.7f
+        const val MAX_ZOOM = 2f
+    }
+}

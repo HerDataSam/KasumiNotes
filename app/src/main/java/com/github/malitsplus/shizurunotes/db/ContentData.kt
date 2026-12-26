@@ -34,7 +34,8 @@ object ContentTables {
         "talent_quest_clear_reward_04" to "reward_group_id",
         "talent_quest_clear_reward_05" to "reward_group_id",
         "dome_quest_reward" to "quest_id",
-        "trial_battle_reward_data" to "reward_group_id"
+        "trial_battle_reward_data" to "reward_group_id",
+        "quest_reward_data" to "reward_group_id"
     )
 
     /** Battle effect table to WHERE condition (%d = quest_id) */

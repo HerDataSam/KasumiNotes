@@ -65,8 +65,8 @@ open class EventSchedule(
     val navTarget: Int
         get() = when (type) {
             EventType.SecretDungeon -> R.id.nav_secret_dungeon
-            // TODO P4: no matching screen yet
-            EventType.TDF -> R.id.nav_information
+            EventType.TDF -> R.id.nav_tdf
+            EventType.Dome -> R.id.nav_dome
             else -> group.navTarget
         }
 
