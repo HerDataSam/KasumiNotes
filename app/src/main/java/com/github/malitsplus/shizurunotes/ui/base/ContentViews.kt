@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.base
 
+import android.graphics.drawable.Drawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ImageSpan
@@ -15,6 +16,8 @@ import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.bumptech.glide.Glide
+import com.bumptech.glide.request.target.DrawableImageViewTarget
+import com.bumptech.glide.request.transition.Transition
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.utils.Utils
 import com.github.malitsplus.shizurunotes.common.I18N
@@ -85,12 +88,21 @@ fun ItemPictureGridBinding.bind(grid: PictureGrid, onClick: (ContentLink) -> Uni
 
 /** The name is shown as long as there is no picture */
 fun ItemRelicBinding.bind(relic: Relic) {
+    // The picture has its own frame, name and stars
+    fun showFrame(isVisible: Boolean) = listOf(relicName, relicStars).forEach { it.isVisible = isVisible }
+    showFrame(true)
     relicFrame.setBackgroundResource(RELIC_FRAMES[(relic.rarity - 1).coerceIn(RELIC_FRAMES.indices)])
     relicName.text = relic.name
     relicStars.text = relic.stars
     relicBadge.text = relic.badge
     relicBadge.isVisible = relic.markId != 0
-    Glide.with(relicImage).load(relic.iconUrl).into(relicImage)
+    Glide.with(relicImage).load(relic.iconUrl).into(object : DrawableImageViewTarget(relicImage) {
+        override fun onResourceReady(resource: Drawable, transition: Transition<in Drawable>?) {
+            super.onResourceReady(resource, transition)
+            relicFrame.background = null
+            showFrame(false)
+        }
+    })
     root.contentDescription = listOf(relic.name, relic.stars, relic.badge).joinToString(" ")
 }
 

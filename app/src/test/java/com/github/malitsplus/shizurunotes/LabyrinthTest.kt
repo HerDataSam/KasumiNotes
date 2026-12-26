@@ -40,6 +40,15 @@ class LabyrinthTest {
     }
 
     @Test
+    fun highestRelicOfASeriesHasFourStars() {
+        fun relic(markCount: Int) = Relic(31006, "풍신의 호풍 은총", 3, 1, "가속", markCount, 9999, 10, "", "", "", "")
+        assertEquals(listOf(4, 3, 3), listOf(5, 3, 1).map { relic(it).rarity })
+        assertEquals("★★★★", relic(5).stars)
+        assertTrue(relic(5).matches("", 0, 4))
+        assertFalse(relic(5).matches("", 0, 3))
+    }
+
+    @Test
     fun searchesRelics() {
         val relic = Relic(11002, "수련 방패", 1, 1, "가속", 1, 1800, 10, "데미지를 입을 때마다 TP 100 회복(최대 1회)", "", "", "")
         assertTrue(relic.matches("", 0, 0))

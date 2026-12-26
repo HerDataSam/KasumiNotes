@@ -1564,6 +1564,7 @@
     <string name="labyrinth_missions">미션</string>
     <string name="labyrinth_my_points">내 누적 포인트</string>
     <string name="labyrinth_next_s">다음 보상까지 %s 포인트</string>
+    <string name="labyrinth_count_d">%d개</string>
     <string name="labyrinth_no_relic">조건에 맞는 유물이 없습니다</string>
     <string name="labyrinth_or_more_d">%d개 이상</string>
     <string name="labyrinth_point_rewards">포인트 보상</string>

@@ -3,13 +3,14 @@ package com.github.malitsplus.shizurunotes.data
 import java.util.Locale
 
 /***
+ * @param rarity number of stars in the picture, see [rarity]
  * @param markId series, 0 = none
  * @param guild name of the guild that starts with it, empty = none
  */
 class Relic(
     val id: Int,
     val name: String,
-    val rarity: Int,
+    rarity: Int,
     val markId: Int,
     val markName: String,
     val markCount: Int,
@@ -20,6 +21,8 @@ class Relic(
     val guild: String,
     val iconUrl: String
 ) {
+    /** The highest relic of a series has rarity 3 in the database, but 4 stars. Only these count as 5 relics */
+    val rarity = if (rarity == 3 && markCount == 5) 4 else rarity
     val stars get() = "★".repeat(rarity)
     val badge get() = if (markId == 0) "" else "$markName+$markCount"
 

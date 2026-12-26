@@ -31,7 +31,9 @@ class StepChips @JvmOverloads constructor(
         isSaveFromParentEnabled = false
     }
 
-    fun setSteps(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    /** @param isCumulative whether the steps before the selected one are active too */
+    fun setSteps(labels: List<String>, selected: Int, isCumulative: Boolean = false, onSelect: (Int) -> Unit) {
+        isSingleSelection = !isCumulative
         // Keep the chips when only the selection changes, otherwise a touched chip would be replaced
         if (childCount != labels.size) {
             removeAllViews()
@@ -42,7 +44,7 @@ class StepChips @JvmOverloads constructor(
         labels.forEachIndexed { index, label ->
             (getChildAt(index) as Chip).apply {
                 text = label
-                isChecked = index == selected
+                isChecked = index == selected || isCumulative && index < selected
                 setOnClickListener { onSelect(index) }
             }
         }

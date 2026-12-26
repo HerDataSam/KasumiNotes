@@ -11,9 +11,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.Relic
-import com.github.malitsplus.shizurunotes.data.Stepper
 import com.github.malitsplus.shizurunotes.databinding.DialogRelicBinding
 import com.github.malitsplus.shizurunotes.databinding.FragmentRelicBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemRelicEffectBinding
 import com.github.malitsplus.shizurunotes.ui.base.OnItemActionListener
 import com.github.malitsplus.shizurunotes.ui.base.RelicVT
 import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
@@ -51,22 +51,26 @@ class RelicFragment : Fragment(), OnItemActionListener {
             labyrinthVM.step = 0
             show(data)
         }
-        relicRarity.setSteps(listOf(getString(R.string.content_all)) + (1..3).map { "★$it" }, labyrinthVM.rarity) {
+        relicRarity.setSteps(listOf(getString(R.string.content_all)) + (1..4).map { "★$it" }, labyrinthVM.rarity) {
             labyrinthVM.rarity = it
             show(data)
         }
         val series = data.series.find { it.id == labyrinthVM.markId }
         relicSeriesCard.isVisible = series != null
         if (series != null) {
-            relicSeriesEffect.bind(Stepper(
-                series.description,
-                series.effects.map { getString(R.string.labyrinth_or_more_d, it.first) },
-                { series.effects[it].second },
-                {
-                    labyrinthVM.step = it
-                    ""
+            relicSeriesDescription.text = series.description
+            relicSeriesSteps.setSteps(series.effects.map { getString(R.string.labyrinth_or_more_d, it.first) }, labyrinthVM.step, isCumulative = true) {
+                labyrinthVM.step = it
+                show(data)
+            }
+            // The effects of the steps before stay active
+            relicSeriesEffects.removeAllViews()
+            series.effects.take(labyrinthVM.step + 1).forEach { (count, effect) ->
+                ItemRelicEffectBinding.inflate(layoutInflater, relicSeriesEffects, true).apply {
+                    relicEffectCount.text = getString(R.string.labyrinth_count_d, count)
+                    relicEffectText.text = effect
                 }
-            ).apply { selected = labyrinthVM.step })
+            }
         }
         val relics = data.relics.filter { it.matches(labyrinthVM.query, labyrinthVM.markId, labyrinthVM.rarity) }
         relicEmpty.isVisible = relics.isEmpty()

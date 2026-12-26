@@ -44,9 +44,28 @@
             android:visibility="gone"
             app:cardCornerRadius="12dp">
 
-            <include
-                android:id="@+id/relic_series_effect"
-                layout="@layout/item_stepper" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:id="@+id/relic_series_description"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <com.github.malitsplus.shizurunotes.ui.base.StepChips
+                    android:id="@+id/relic_series_steps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <LinearLayout
+                    android:id="@+id/relic_series_effects"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <FrameLayout
