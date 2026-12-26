@@ -66,6 +66,10 @@ class App : Application() {
         ResourceManager.with(this)
         I18N.application = this
         com.github.malitsplus.shizurunotes.common.NotificationManager.with(this)
+        // Must be initialized here (not in a Fragment) so it survives process death:
+        // after the system kills the app, it may restore directly into any screen.
+        dbExtension = ExtensionDB.getDB(this)
+        dbExtensionRepository = DBExtensionRepository(dbExtension.actionPrefabDao())
     }
 
     private fun initUserServer() {

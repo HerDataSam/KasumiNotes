@@ -13,6 +13,9 @@ class DropViewModel : ViewModel() {
     var searchText: CharSequence = ""
 
     fun refreshList() {
+        // May be triggered by EditText state restoration (TextWatcher) before data is loaded,
+        // e.g. after process death. The list will be refreshed once equipmentList is set.
+        if (!::equipmentList.isInitialized) return
         var equipList = equipmentList.toList()
         val itemList: MutableList<Any> = ArrayList()
         var currentPromotionLevel = 0
