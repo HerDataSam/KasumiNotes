@@ -344,34 +344,13 @@
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right" />
-        <action
-            android:id="@+id/action_nav_information_to_nav_srt_list"
-            app:destination="@id/nav_srt_list"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"/>
-        <action
-            android:id="@+id/action_nav_information_to_nav_special_event"
-            app:destination="@id/nav_special_event"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"/>
-        <action
-            android:id="@+id/action_nav_information_to_nav_skill_search_list"
-            app:destination="@+id/nav_skill_search_list"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"/>
     </fragment>
 
     <fragment
         android:id="@+id/nav_menu"
         android:name="com.github.malitsplus.shizurunotes.ui.menu.MenuFragment"
         android:label="fragment_menu"
-        tools:layout="@layout/fragment_menu">
+        tools:layout="@layout/fragment_menu_grid">
         <action
             android:id="@+id/action_nav_menu_to_nav_setting_container"
             app:destination="@id/nav_setting_container"
@@ -393,13 +372,6 @@
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right"/>
-        <!--action
-            android:id="@+id/action_nav_menu_to_nav_equipment"
-            app:destination="@id/nav_equipment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"/-->
         <action
             android:id="@+id/action_nav_menu_to_nav_my_chara"
             app:destination="@id/nav_my_chara_register"
@@ -424,6 +396,20 @@
         <action
             android:id="@+id/action_nav_menu_to_nav_gacha_list"
             app:destination="@id/nav_gacha_list"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right"/>
+        <action
+            android:id="@+id/action_nav_menu_to_nav_srt_list"
+            app:destination="@id/nav_srt_list"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right"/>
+        <action
+            android:id="@+id/action_nav_menu_to_nav_skill_search_list"
+            app:destination="@id/nav_skill_search_list"
             app:enterAnim="@anim/slide_in_right"
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"

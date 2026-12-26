@@ -25,7 +25,10 @@
     <string name="title_gacha_details">픽업 세부 사항</string>
     <string name="section_story_quest">스토리 / 퀘스트</string>
     <string name="section_battle">전투</string>
-    <string name="section_dictionary">사전</string>
+    <string name="section_my_data">내 데이터</string>
+    <string name="section_schedule">일정</string>
+    <string name="section_dictionary">사전 / 특별 이벤트</string>
+    <string name="section_app">앱</string>
     <string name="title_exploration">탐색 / 조사</string>
     <string name="event_tab_story">스토리 이벤트</string>
     <string name="event_tab_side_story">사이드 스토리</string>

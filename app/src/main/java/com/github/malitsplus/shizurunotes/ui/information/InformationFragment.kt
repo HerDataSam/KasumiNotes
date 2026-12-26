@@ -20,7 +20,6 @@ class InformationFragment : MenuGridFragment() {
         R.string.section_battle to listOf(
             MenuEntry(R.string.title_clan_battle, R.drawable.mic_defend, R.id.action_nav_information_to_nav_clan_battle),
             MenuEntry(R.string.title_tower, R.drawable.mic_tower, R.id.action_nav_information_to_nav_tower_area),
-            MenuEntry(R.string.title_special_event, R.drawable.mic_battle, R.id.action_nav_information_to_nav_special_event),
             MenuEntry(R.string.title_abyss, R.drawable.mic_beast, R.id.action_nav_information_to_nav_abyss),
             MenuEntry(R.string.title_dome, R.drawable.mic_stadium, R.id.action_nav_information_to_nav_dome),
             MenuEntry(R.string.title_memorial, R.drawable.mic_restore, R.id.action_nav_information_to_nav_memorial),
@@ -32,10 +31,6 @@ class InformationFragment : MenuGridFragment() {
         R.string.section_mini to listOf(
             MenuEntry(R.string.title_caravan, R.drawable.mic_caravan, R.id.action_nav_information_to_nav_caravan),
             MenuEntry(R.string.title_travel, R.drawable.mic_adventure, R.id.action_nav_information_to_nav_travel)
-        ),
-        R.string.section_dictionary to listOf(
-            MenuEntry(R.string.title_srt_panel, R.drawable.mic_panels, R.id.action_nav_information_to_nav_srt_list),
-            MenuEntry(R.string.title_skill_search, R.drawable.mic_analyze, R.id.action_nav_information_to_nav_skill_search_list)
         )
     )
 }
