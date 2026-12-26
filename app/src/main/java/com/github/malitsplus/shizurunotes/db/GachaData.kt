@@ -13,4 +13,11 @@ class GachaData(
     @Column("exchange_id") val exchangeId: Int,
     @Column("prizegacha_id") val prizegachaId: Int,
     @Column("gacha_bonus_id") val gachaBonusId: Int,
+    @Column("pickup_id") val pickupId: Int = 0,
+)
+
+class GachaPickup(
+    @Column("reward_id") val unitId: Int,
+    val priority: Int = 0,
+    val name: String = ""
 )

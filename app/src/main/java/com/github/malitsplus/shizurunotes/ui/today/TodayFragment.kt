@@ -4,30 +4,28 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.edit
+import androidx.core.view.doOnLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.navigation.navOptions
+import com.afollestad.materialdialogs.MaterialDialog
+import com.afollestad.materialdialogs.list.listItems
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
-import com.github.malitsplus.shizurunotes.data.CampaignSchedule
-import com.github.malitsplus.shizurunotes.data.EventSchedule
-import com.github.malitsplus.shizurunotes.data.EventType
 import com.github.malitsplus.shizurunotes.databinding.FragmentTodayBinding
-import com.github.malitsplus.shizurunotes.ui.base.ViewType
-import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
 import com.github.malitsplus.shizurunotes.ui.calendar.CalendarViewModel
 import com.github.malitsplus.shizurunotes.ui.calendar.CalendarViewModelFactory
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelChara
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.google.android.material.appbar.MaterialToolbar
 
-class TodayFragment : Fragment(), OnTodayActionListener<EventSchedule> {
+class TodayFragment : Fragment() {
     private lateinit var binding: FragmentTodayBinding
     private lateinit var sharedChara: SharedViewModelChara
     private lateinit var sharedCalendar: CalendarViewModel
     private lateinit var todayVM: TodayViewModel
-    private val todayAdapter by lazy { ViewTypeAdapter<ViewType<*>>(onItemActionListener = this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,10 +51,14 @@ class TodayFragment : Fragment(), OnTodayActionListener<EventSchedule> {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         with(binding) {
-            todayRecycler.apply {
-                todayAdapter.setList(todayVM.viewList)
-                adapter = todayAdapter
-                layoutManager = LinearLayoutManager(this.context)
+            todayTimelineScroll.setOnScrollChangeListener { _, x, _, _, _ ->
+                todayVM.scrollX = x
+                syncTimeline(x)
+            }
+            todayTimelineScroll.doOnLayout {
+                val x = todayVM.scrollX ?: todayTimeline.initialScrollX
+                it.scrollTo(x, 0)
+                syncTimeline(it.scrollX)
             }
             setOptionItemClickListener(todayToolbar)
 
@@ -104,38 +106,57 @@ class TodayFragment : Fragment(), OnTodayActionListener<EventSchedule> {
                 R.id.menu_today_calendar -> {
                     findNavController().navigate(TodayFragmentDirections.actionTodayToNavCalendar())
                 }
+
+                R.id.menu_today_all_contents -> navigateTo(R.id.nav_information)
             }
             true
         }
     }
 
-    override fun onScheduleClickedListener(item: EventSchedule) {
-        when {
-            item is CampaignSchedule -> {
+    override fun onResume() {
+        super.onResume()
+        showTimeline()
+    }
 
-            }
-
-            item.type == EventType.Hatsune -> {
-                findNavController().navigate(TodayFragmentDirections.actionTodayToNavHatsuneStage())
-            }
-
-            item.type == EventType.ClanBattle -> {
-                findNavController().navigate(TodayFragmentDirections.actionTodayToNavClanBattle())
-            }
-
-            item.type == EventType.Tower -> {
-                findNavController().navigate(TodayFragmentDirections.actionTodayToNavTower())
-            }
-
-            item.type == EventType.PickUp -> {
-                findNavController().navigate(TodayFragmentDirections.actionTodayToNavGachaList())
-            }
-            //item.type == EventType.SecretDungeon -> {
-            //    findNavController().navigate(TodayFragmentDirections.actionTodayToNavSecretDungeon())
-            //}
+    private fun showTimeline() {
+        val timeline = todayVM.getTimeline()
+        val preference = UserSettings.get().preference
+        val showCampaign = preference.getBoolean(UserSettings.TIMELINE_SHOW_CAMPAIGN, false)
+        binding.todayTimelineAxis.timeline = timeline
+        binding.todayTimeline.setTimeline(timeline, showCampaign, ::onBarClicked) {
+            preference.edit { putBoolean(UserSettings.TIMELINE_SHOW_CAMPAIGN, !showCampaign) }
+            showTimeline()
         }
     }
 
-    override fun onItemClicked(position: Int) {
+    private fun syncTimeline(x: Int) {
+        binding.todayTimelineAxis.stickyX = x
+        binding.todayTimeline.setStickyX(x)
+    }
+
+    private fun onBarClicked(bar: TimelineBar) {
+        val schedules = bar.schedules
+        if (schedules.size == 1) {
+            navigateTo(schedules.first().navTarget)
+            return
+        }
+        MaterialDialog(requireContext()).show {
+            title(text = bar.group.label)
+            listItems(items = schedules.map { it.title + "\n" + it.durationStringForToday }) { _, index, _ ->
+                navigateTo(schedules[index].navTarget)
+            }
+        }
+    }
+
+    private fun navigateTo(navTarget: Int) {
+        findNavController().navigate(navTarget, null, navOptions {
+            launchSingleTop = true
+            anim {
+                enter = R.anim.slide_in_right
+                exit = R.anim.slide_out_left
+                popEnter = R.anim.slide_in_left
+                popExit = R.anim.slide_out_right
+            }
+        })
     }
 }

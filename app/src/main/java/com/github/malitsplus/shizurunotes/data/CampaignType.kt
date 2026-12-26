@@ -341,6 +341,8 @@ enum class CampaignType {
 
         manaTalentQuest -> I18N.getString(R.string.mana_s)
 
+        masterCoinDropShioriNormal,
+        masterCoinDropShioriHard,
         masterCoinTalentQuest,
         masterCoinAbyss,
         masterCoinSeven -> I18N.getString(R.string.master_coin_s)

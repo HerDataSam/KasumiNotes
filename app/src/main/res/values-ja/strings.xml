@@ -805,4 +805,16 @@
     <string name="passport_num_s">パスポート増加（%s）</string>
     <string name="battle_mode_d">モード%d</string>
     <string name="unique_equipment_level_d">専用 %d</string>
+    <string name="today_no_schedule">スケジュールはありません</string>
+    <string name="title_all_contents">全コンテンツ</string>
+    <string name="timeline_d_h">%1$d日%2$d時間</string>
+    <string name="timeline_h_m">%1$d時間%2$d分</string>
+    <string name="timeline_left_s">残り%s</string>
+    <string name="timeline_starts_in_s">開始まで%s</string>
+    <string name="timeline_merged_s_d">%1$s 他%2$d件</string>
+    <string name="timeline_campaign_d">キャンペーン %d件</string>
+    <string name="timeline_expanded">展開中</string>
+    <string name="timeline_collapsed">折りたたみ中</string>
+    <string name="timeline_campaign_expanded_d">▼ キャンペーン %d件</string>
+    <string name="timeline_campaign_collapsed_d">▶ キャンペーン %d件</string>
 </resources>

@@ -4,19 +4,22 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.ResourceManager
 import com.github.malitsplus.shizurunotes.common.Statics
+import com.github.malitsplus.shizurunotes.db.GachaPickup
 import com.github.malitsplus.shizurunotes.utils.Utils
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 open class EventSchedule(
     val id: Int,
     val name: String,
     val type: EventType,
     val startTime: LocalDateTime,
-    val endTime: LocalDateTime
+    val endTime: LocalDateTime,
+    private val bannerUnitId: Int = 0
 ) {
     open val title: String = when (type) {
-        EventType.Hatsune -> type.description + ": " + name.replace("\\n", " ")
+        EventType.Hatsune, EventType.Shiori, EventType.Seven -> type.description + ": " + name.replace("\\n", " ")
         EventType.Abyss -> type.description + ": " + name
         else -> type.description
     }
@@ -57,6 +60,27 @@ open class EventSchedule(
         get() {
             return type.group
         }
+
+    /** The screen opened on click */
+    val navTarget: Int
+        get() = when (type) {
+            EventType.SecretDungeon -> R.id.nav_secret_dungeon
+            // TODO P4: no matching screen yet
+            EventType.TDF, EventType.Shiori, EventType.Seven -> R.id.nav_information
+            else -> group.navTarget
+        }
+
+    /** Icons of the related characters */
+    open val unitIconUrls: List<String>
+        get() = if (bannerUnitId != 0) listOf(Statics.ICON_URL.format(Locale.US, bannerUnitId + 30)) else emptyList()
+
+    val isAlwaysOpen: Boolean
+        get() = endTime.year >= ALWAYS_OPEN_YEAR
+
+    companion object {
+        /** Always-open content ends in 2030 or later */
+        const val ALWAYS_OPEN_YEAR = 2030
+    }
 }
 
 class CampaignSchedule(
@@ -93,7 +117,8 @@ class GachaSchedule(
     val description: String,
     val exchangeLineup: List<GachaExchangeLineup>,
     val prizegachaId: Int,
-    val gachaBonusId: Int
+    val gachaBonusId: Int,
+    val pickupUnits: List<GachaPickup> = emptyList()
 ) : EventSchedule(id, name, type, startTime, endTime) {
     override val title: String by lazy {
         "$name: $description"
@@ -105,6 +130,20 @@ class GachaSchedule(
             exchangeLineup[0].iconUrl
         }
     }
+
+    /** 7xxxx and 11xxxx are not pickup gachas (guaranteed ★3 and so on) */
+    override val group: ScheduleGroup
+        get() = when (id / 10000) {
+            7, 11 -> ScheduleGroup.Gacha
+            else -> ScheduleGroup.PickUp
+        }
+
+    /** Icons of the pickup characters: gacha_pickup > gacha_exchange_lineup > default icon */
+    override val unitIconUrls: List<String> by lazy {
+        pickupUnits.map { Statics.ICON_URL.format(Locale.US, it.unitId + 30) }
+            .ifEmpty { exchangeLineup.map { it.iconUrl } }
+            .ifEmpty { listOf(iconUrl) }
+    }
 }
 
 enum class EventType(var value: Int) {
@@ -114,6 +153,8 @@ enum class EventType(var value: Int) {
     SecretDungeon(8),
     Campaign(7),
     Hatsune(6),
+    Shiori(6),
+    Seven(6),
     ClanBattleTraining(3),
     ClanBattle(4),
     Tower(5),
@@ -123,7 +164,7 @@ enum class EventType(var value: Int) {
     val description: String
         get() = when (this) {
             Campaign -> I18N.getString(R.string.campaign)
-            Hatsune -> I18N.getString(R.string.hatsune)
+            Hatsune, Shiori, Seven -> I18N.getString(R.string.hatsune)
             ClanBattleTraining -> I18N.getString(R.string.clanBattleTraining)
             ClanBattle -> I18N.getString(R.string.clanBattle)
             Tower -> I18N.getString(R.string.tower)
@@ -139,7 +180,7 @@ enum class EventType(var value: Int) {
     val color: Int
         get() = when (this) {
             Campaign -> R.color.Sage
-            Hatsune -> R.color.Tangerine
+            Hatsune, Shiori, Seven -> R.color.Tangerine
             ClanBattleTraining -> R.color.Tiffany
             ClanBattle -> R.color.Peacock
             Tower -> R.color.Grape
@@ -155,7 +196,7 @@ enum class EventType(var value: Int) {
     val order: Int
         get() = when (this) {
             Campaign -> 1
-            Hatsune -> 0
+            Hatsune, Shiori, Seven -> 0
             ClanBattleTraining -> 2
             ClanBattle -> 2
             Tower -> 2
@@ -171,7 +212,7 @@ enum class EventType(var value: Int) {
     val group: ScheduleGroup
         get() = when (this) {
             Campaign -> ScheduleGroup.Others
-            Hatsune -> ScheduleGroup.Event
+            Hatsune, Shiori, Seven -> ScheduleGroup.Event
             ClanBattleTraining, ClanBattle -> ScheduleGroup.ClanBattle
             Tower, TDF -> ScheduleGroup.TowerTdf
             Gacha -> ScheduleGroup.Gacha

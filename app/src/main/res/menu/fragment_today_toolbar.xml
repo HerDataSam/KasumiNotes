@@ -6,4 +6,9 @@
         android:icon="@drawable/mic_calendar"
         app:showAsAction="always"
         android:title="@string/title_calendar" />
+
+    <item
+        android:id="@+id/menu_today_all_contents"
+        app:showAsAction="always"
+        android:title="@string/title_all_contents" />
 </menu>

@@ -789,4 +789,16 @@
     <string name="passport_num_s">通行证增加（%s）</string>
     <string name="battle_mode_d">模式%d</string>
     <string name="unique_equipment_level_d">专武 %d</string>
+    <string name="today_no_schedule">暂无日程</string>
+    <string name="title_all_contents">全部内容</string>
+    <string name="timeline_d_h">%1$d天%2$d小时</string>
+    <string name="timeline_h_m">%1$d小时%2$d分</string>
+    <string name="timeline_left_s">剩余%s</string>
+    <string name="timeline_starts_in_s">%s后开始</string>
+    <string name="timeline_merged_s_d">%1$s 及其他%2$d项</string>
+    <string name="timeline_campaign_d">双倍活动 %d项</string>
+    <string name="timeline_expanded">已展开</string>
+    <string name="timeline_collapsed">已折叠</string>
+    <string name="timeline_campaign_expanded_d">▼ 双倍活动 %d项</string>
+    <string name="timeline_campaign_collapsed_d">▶ 双倍活动 %d项</string>
 </resources>

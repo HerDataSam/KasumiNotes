@@ -35,14 +35,21 @@ class MasterSchedule {
                 )
             )
         }
-        DBHelper.get().getHatsuneSchedule(null)?.forEach {
-            scheduleList.add(
-                EventSchedule(
-                    it.eventId, it.title, EventType.Hatsune,
-                    LocalDateTime.parse(it.startTime, formatter),
-                    LocalDateTime.parse(it.endTime, formatter)
+        mapOf(
+            EventType.Hatsune to DBHelper.get().getHatsuneSchedule(null).orEmpty(),
+            EventType.Shiori to DBHelper.get().getShioriSchedule(),
+            EventType.Seven to DBHelper.get().getSevenSchedule()
+        ).forEach { (type, schedules) ->
+            schedules.forEach {
+                scheduleList.add(
+                    EventSchedule(
+                        it.eventId, it.title, type,
+                        LocalDateTime.parse(it.startTime, formatter),
+                        LocalDateTime.parse(it.endTime, formatter),
+                        it.bannerUnitId
+                    )
                 )
-            )
+            }
         }
         DBHelper.get().getTowerSchedule(null)?.forEach {
             scheduleList.add(
@@ -100,7 +107,8 @@ class MasterSchedule {
                     LocalDateTime.parse(it.startTime, formatter),
                     LocalDateTime.parse(it.endTime, formatter),
                     it.description.replace("\\n", " "),
-                    gachaExchangeLineup.toList(), it.prizegachaId, it.gachaBonusId
+                    gachaExchangeLineup.toList(), it.prizegachaId, it.gachaBonusId,
+                    if (it.pickupId != 0) DBHelper.get().getGachaPickup(it.pickupId) else emptyList()
                 )
             )
         }

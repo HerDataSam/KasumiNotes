@@ -9,6 +9,7 @@ import android.text.TextUtils
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.Statics
+import com.github.malitsplus.shizurunotes.data.EventSchedule
 import com.github.malitsplus.shizurunotes.data.ClanBattlePeriod
 import com.github.malitsplus.shizurunotes.data.ClanBattlePhase
 import com.github.malitsplus.shizurunotes.data.Dungeon
@@ -1720,6 +1721,20 @@ class DBHelper private constructor(
     }
 
     /***
+     * Get the pickup characters
+     */
+    fun getGachaPickup(pickupId: Int): List<GachaPickup> {
+        val sqlString = """
+            SELECT reward_id, priority, name
+            FROM gacha_pickup
+            WHERE id = $pickupId
+            AND reward_type = 1
+            ORDER BY priority
+        """
+        return getKotlinListByRaw(sqlString, GachaPickup::class).orEmpty()
+    }
+
+    /***
      * 获取露娜塔日程
      */
     fun getSecretDungeonSchedule(nowTimeString: String?): List<SecretDungeonPeriod>? {
@@ -1735,7 +1750,7 @@ class DBHelper private constructor(
      */
     fun getHatsuneSchedule(nowTimeString: String?): List<HatsuneSchedule>? {
         var sqlString = """
-            SELECT a.event_id, a.teaser_time, a.start_time, a.end_time, b.title 
+            SELECT a.*, b.title 
             FROM hatsune_schedule AS a JOIN event_story_data AS b ON a.event_id = b.value
             """
         nowTimeString?.let {
@@ -1743,6 +1758,31 @@ class DBHelper private constructor(
         }
         sqlString += " ORDER BY a.event_id DESC "
         return getKotlinListByRaw(sqlString, HatsuneSchedule::class)
+    }
+
+    /***
+     * Get the shiori schedule, without always-open events
+     */
+    fun getShioriSchedule(): List<HatsuneSchedule> {
+        if (!tableExists("shiori_event_list")) return emptyList()
+        val sqlString = """
+            SELECT a.event_id, a.start_time AS teaser_time, a.start_time, a.end_time, b.title
+            FROM shiori_event_list AS a JOIN event_story_data AS b ON a.event_id = b.value
+            WHERE CAST(substr(a.end_time, 1, 4) AS INTEGER) < ${EventSchedule.ALWAYS_OPEN_YEAR}
+        """
+        return getKotlinListByRaw(sqlString, HatsuneSchedule::class).orEmpty()
+    }
+
+    /***
+     * Get the seven schedule
+     */
+    fun getSevenSchedule(): List<HatsuneSchedule> {
+        if (!tableExists("seven_schedule") || !tableExists("seven_event_setting")) return emptyList()
+        val sqlString = """
+            SELECT a.*, b.title, b.banner_unit_id
+            FROM seven_schedule AS a JOIN seven_event_setting AS b ON a.event_id = b.event_id
+        """
+        return getKotlinListByRaw(sqlString, HatsuneSchedule::class).orEmpty()
     }
 
     /***

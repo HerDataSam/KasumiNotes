@@ -241,12 +241,6 @@ data class HintTextVT(
     override val isUserInteractionEnabled: Boolean = false
 ) : ViewType<String>
 
-data class TodayEventVT(
-    override val data: EventSchedule,
-    override val layoutId: Int = R.layout.item_today_schedule,
-    override val isUserInteractionEnabled: Boolean = true
-) : ViewType<EventSchedule>
-
 data class CharaIconVT(
     override val data: Chara,
     override val layoutId: Int = R.layout.item_grid_icon_chara,

@@ -6,4 +6,5 @@ class HatsuneSchedule (
     @Column("teaser_time") val teaserTime: String,
     @Column("start_time") val startTime: String,
     @Column("end_time") val endTime: String,
+    @Column("banner_unit_id") val bannerUnitId: Int = 0,
 )

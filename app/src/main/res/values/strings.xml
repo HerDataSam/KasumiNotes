@@ -1289,4 +1289,17 @@
     <string name="unique_equipment_level_d">전용 %d</string>
     <string name="reward_num_d" translatable="false">×%d</string>
     <string name="hp_trigger_d" translatable="false">HP %d%%</string>
+    <string name="today_no_schedule">일정이 없습니다</string>
+    <string name="title_all_contents">전체 콘텐츠</string>
+    <string name="timeline_d_h">%1$d일 %2$d시간</string>
+    <string name="timeline_h_m">%1$d시간 %2$d분</string>
+    <string name="timeline_left_s">%s 남음</string>
+    <string name="timeline_starts_in_s">%s 후 시작</string>
+    <string name="timeline_merged_s_d">%1$s 외 %2$d개</string>
+    <string name="timeline_campaign_d">캠페인 %d개</string>
+    <string name="timeline_expanded">펼쳐짐</string>
+    <string name="timeline_collapsed">접힘</string>
+    <string name="timeline_campaign_expanded_d">▼ 캠페인 %d개</string>
+    <string name="timeline_campaign_collapsed_d">▶ 캠페인 %d개</string>
+    <string name="timeline_more_d" translatable="false">+%d</string>
 </resources>
