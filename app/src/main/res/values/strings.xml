@@ -1380,6 +1380,7 @@
     <string name="section_collapsed">접힘</string>
     <string name="section_expanded">펼침</string>
     <string name="content_battle_effect">전투 효과</string>
+    <string name="content_effect_values">전투 효과 수치 (아군 = 몬스터, 적 = 캐릭터)</string>
     <string name="content_block_goal">골</string>
     <string name="content_block_mile">마일</string>
     <string name="content_block_shop">상점</string>

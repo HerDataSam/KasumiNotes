@@ -16,6 +16,7 @@ object ContentTables {
         "mirage" to "mirage_enemy_parameter",
         "talent_quest" to "talent_quest_enemy_parameter",
         "tdf" to "enemy_parameter", // there is no tdf_enemy_parameter
+        "dome" to "enemy_parameter",
         "tower" to "tower_enemy_parameter",
         "shiori" to "shiori_enemy_parameter",
         "seven" to "seven_enemy_parameter",
