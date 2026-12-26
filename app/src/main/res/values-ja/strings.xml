@@ -784,4 +784,25 @@
     <string name="count_of_debuffs_and_status_ailments">デバフおよび状態異常の数</string>
     <string name="stacks_of_mark_ID_d">マーク [ID: %d] の数</string>
     <string name="Increase_damage_taken_by_s1_by_s2_per_s3_for_s4_sec_s5">%1$sの受けるダメージを[%3$s]1つにつき[%2$s倍]増加させる。効果時間 [%4$s]秒。 %5$s</string>
+    <string name="schedule_group_gacha">ガチャ</string>
+    <string name="schedule_group_pick_up">ピックアップ</string>
+    <string name="schedule_group_clan_battle">クランバトル</string>
+    <string name="schedule_group_quest_drop">クエストドロップ</string>
+    <string name="schedule_group_master_coin">マスターコイン</string>
+    <string name="schedule_group_event">イベント</string>
+    <string name="schedule_group_tower_tdf">ルナの塔 / 次元断層</string>
+    <string name="schedule_group_mana">マナ</string>
+    <string name="schedule_group_shrine_temple">聖跡 / 神殿</string>
+    <string name="schedule_group_dome_abyss_secret">スタジアム / 深淵 / スペシャルダンジョン</string>
+    <string name="schedule_group_others">その他</string>
+    <string name="campaign_secret_dungeon">スペシャルダンジョン</string>
+    <string name="campaign_talent_quest">深域クエスト</string>
+    <string name="campaign_abyss">深淵討伐戦</string>
+    <string name="campaign_labyrinth">ラビリンス</string>
+    <string name="campaign_seven">セブンイベント</string>
+    <string name="challenge_num_s">挑戦回数増加（%s）</string>
+    <string name="free_recovery">挑戦回数無料回復</string>
+    <string name="passport_num_s">パスポート増加（%s）</string>
+    <string name="battle_mode_d">モード%d</string>
+    <string name="unique_equipment_level_d">専用 %d</string>
 </resources>

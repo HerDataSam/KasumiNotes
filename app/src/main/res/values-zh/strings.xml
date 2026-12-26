@@ -768,4 +768,25 @@
     <string name="count_of_debuffs_and_status_ailments">减益和异常状态数量</string>
     <string name="stacks_of_mark_ID_d">标记 [ID: %d] 层数</string>
     <string name="Increase_damage_taken_by_s1_by_s2_per_s3_for_s4_sec_s5">使%1$s受到的伤害额外增加每[%3$s] [%2$s倍]，持续时间 [%4$s]秒。 %5$s</string>
+    <string name="schedule_group_gacha">扭蛋</string>
+    <string name="schedule_group_pick_up">PICK UP</string>
+    <string name="schedule_group_clan_battle">公会战</string>
+    <string name="schedule_group_quest_drop">任务掉落</string>
+    <string name="schedule_group_master_coin">大师币</string>
+    <string name="schedule_group_event">剧情活动</string>
+    <string name="schedule_group_tower_tdf">露娜塔 / 次元断层</string>
+    <string name="schedule_group_mana">魔力</string>
+    <string name="schedule_group_shrine_temple">圣迹 / 神殿</string>
+    <string name="schedule_group_dome_abyss_secret">竞技场馆 / 深渊 / 特殊迷宫</string>
+    <string name="schedule_group_others">其他</string>
+    <string name="campaign_secret_dungeon">特殊迷宫</string>
+    <string name="campaign_talent_quest">深域任务</string>
+    <string name="campaign_abyss">深渊讨伐战</string>
+    <string name="campaign_labyrinth">拉比林斯</string>
+    <string name="campaign_seven">Seven活动</string>
+    <string name="challenge_num_s">挑战次数增加（%s）</string>
+    <string name="free_recovery">免费恢复挑战次数</string>
+    <string name="passport_num_s">通行证增加（%s）</string>
+    <string name="battle_mode_d">模式%d</string>
+    <string name="unique_equipment_level_d">专武 %d</string>
 </resources>

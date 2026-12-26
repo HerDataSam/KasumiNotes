@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.db
 
+import com.github.malitsplus.shizurunotes.data.ExEquipment
 import com.github.malitsplus.shizurunotes.data.Property
 
 class ExEquipmentData(
@@ -10,6 +11,8 @@ class ExEquipmentData(
     val category: Int = 0,
     @Column("restriction_id") val restrictionId: Int = 0,
     @Column("clan_battle_equip_flag") val clanBattleEquipFlag: Boolean = false,
+    @Column("talent_id") val talentId: Int = 0,
+    @Column("max_rank_flag") val maxRankFlag: Boolean = false,
     @Column("default_hp") val defaultHp: Double = 0.0,
     @Column("max_hp") val maxHp: Double = 0.0,
     @Column("default_atk") val defaultAtk: Double = 0.0,
@@ -63,4 +66,25 @@ class ExEquipmentData(
             maxDodge, maxPhysicalPenetrate, maxMagicPenetrate, maxLifeSteal,
             maxHpRecoveryRate, maxEnergyRecoveryRate, maxEnergyReduceRate, maxAccuracy
         )
+
+    val exEquipment: ExEquipment
+        get() = ExEquipment(
+            exEquipmentId,
+            name,
+            description.replace("\\n", " "),
+            rarity,
+            category,
+            talentId,
+            clanBattleEquipFlag,
+            defaultProperty,
+            maxProperty,
+            listOf(passiveSkillId1, passiveSkillId2).filter { it != 0 }
+        )
 }
+
+class UnitExEquipmentSlot(
+    @Column("unit_id") val unitId: Int,
+    @Column("slot_category_1") val slotCategory1: Int = 0,
+    @Column("slot_category_2") val slotCategory2: Int = 0,
+    @Column("slot_category_3") val slotCategory3: Int = 0
+)

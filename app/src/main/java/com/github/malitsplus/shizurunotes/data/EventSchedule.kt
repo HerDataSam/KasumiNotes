@@ -52,6 +52,11 @@ open class EventSchedule(
         get() {
             return type.value
         }
+
+    open val group: ScheduleGroup
+        get() {
+            return type.group
+        }
 }
 
 class CampaignSchedule(
@@ -66,7 +71,7 @@ class CampaignSchedule(
     val systemId: Int
 ) : EventSchedule(id, name, type, startTime, endTime) {
     override val title: String by lazy {
-        campaignType.description().format(Utils.roundIfNeed(value / 1000.0))
+        campaignType.description().format(Utils.roundIfNeed(if (campaignType.isCount) value else value / 1000.0))
     }
     override val color: Int by lazy {
         campaignType.shortColor()
@@ -74,6 +79,8 @@ class CampaignSchedule(
     override val importance: Int by lazy {
         campaignType.value
     }
+    override val group: ScheduleGroup
+        get() = campaignType.group
     val shortTitle: String = campaignType.shortDescription().format(Utils.roundIfNeed(value / 1000.0))
 }
 
@@ -158,6 +165,18 @@ enum class EventType(var value: Int) {
             Abyss -> 2
             Dome -> 3
             TDF -> 3
+        }
+
+    // The group of a campaign is decided by CampaignType
+    val group: ScheduleGroup
+        get() = when (this) {
+            Campaign -> ScheduleGroup.Others
+            Hatsune -> ScheduleGroup.Event
+            ClanBattleTraining, ClanBattle -> ScheduleGroup.ClanBattle
+            Tower, TDF -> ScheduleGroup.TowerTdf
+            Gacha -> ScheduleGroup.Gacha
+            PickUp -> ScheduleGroup.PickUp
+            SecretDungeon, Abyss, Dome -> ScheduleGroup.DomeAbyssSecret
         }
 
 }

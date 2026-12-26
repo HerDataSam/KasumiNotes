@@ -682,4 +682,25 @@
     <string name="count_of_debuffs_and_status_ailments">count of debuffs and status ailments</string>
     <string name="stacks_of_mark_ID_d">stacks of mark [ID: %d]</string>
     <string name="Increase_damage_taken_by_s1_by_s2_per_s3_for_s4_sec_s5">Increases damage taken by %1$s by [%2$s×] per [%3$s] for [%4$s]s. %5$s</string>
+    <string name="schedule_group_gacha">Gacha</string>
+    <string name="schedule_group_pick_up">Pick Up</string>
+    <string name="schedule_group_clan_battle">Clan Battle</string>
+    <string name="schedule_group_quest_drop">Quest Drop</string>
+    <string name="schedule_group_master_coin">Master Coin</string>
+    <string name="schedule_group_event">Event</string>
+    <string name="schedule_group_tower_tdf">Tower of Luna / TDF</string>
+    <string name="schedule_group_mana">Mana</string>
+    <string name="schedule_group_shrine_temple">Shrine / Temple</string>
+    <string name="schedule_group_dome_abyss_secret">Stadium / Abyss / Special Dungeon</string>
+    <string name="schedule_group_others">Others</string>
+    <string name="campaign_secret_dungeon">"Special Dungeon "</string>
+    <string name="campaign_talent_quest">"Talent Quest "</string>
+    <string name="campaign_abyss">"Abyss "</string>
+    <string name="campaign_labyrinth">"Labyrinth "</string>
+    <string name="campaign_seven">"Seven Event "</string>
+    <string name="challenge_num_s">Extra Attempts (%s)</string>
+    <string name="free_recovery">Free Attempt Recovery</string>
+    <string name="passport_num_s">Extra Passports (%s)</string>
+    <string name="battle_mode_d">Mode %d</string>
+    <string name="unique_equipment_level_d">UE %d</string>
 </resources>

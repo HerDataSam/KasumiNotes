@@ -35,6 +35,8 @@ enum class CampaignType {
     coinDungeon(51),
     cooltimeArena(61),
     cooltimeGrandArena,
+    challengeNumHard(75),
+    challengeNumVeryHard,
     playerExpAmountNormal(81),
     playerExpAmountHard,
     playerExpAmountVeryHard,
@@ -78,7 +80,23 @@ enum class CampaignType {
     expRevivalEventNormal(251),
     expRevivalEventHard,
     playerExpAmountShioriNormal(351),
-    playerExpAmountShioriHard;
+    playerExpAmountShioriHard,
+    dropAmountShioriNormal(331),
+    dropAmountShioriHard,
+    manaShioriNormal(341),
+    manaShioriHard,
+    manaSecretDungeon(541),
+    dropAmountTalentQuest(621),
+    manaTalentQuest(631),
+    playerExpAmountTalentQuest(641),
+    masterCoinTalentQuest(651),
+    freeRecoveryTalentQuest(661),
+    challengeNumTalentQuest,
+    playerExpAmountAbyss(711),
+    masterCoinAbyss,
+    labyrinthPassport(901),
+    masterCoinSeven(1041),
+    playerExpAmountSeven(1051);
 
     var value: Int = 0
 
@@ -93,6 +111,88 @@ enum class CampaignType {
             return none
         }
     }
+
+    // value is a count, not a multiplier (multipliers are in units of 1000)
+    val isCount: Boolean
+        get() = when (this) {
+            challengeNumHard,
+            challengeNumVeryHard,
+            challengeNumTalentQuest,
+            labyrinthPassport -> true
+
+            else -> false
+        }
+
+    val group: ScheduleGroup
+        get() = when (this) {
+            dropRareNormal,
+            dropRareHard,
+            dropRareBoth,
+            dropRareVeryHard,
+            dropAmountNormal,
+            dropAmountHard,
+            dropAmountBoth,
+            dropAmountVeryHard,
+            dropRareEventNormal,
+            dropRareEventHard,
+            dropRareEventBoth,
+            dropAmountEventNormal,
+            dropAmountEventHard,
+            dropAmountEventBoth,
+            dropRareRevivalEventNormal,
+            dropRareRevivalEventHard,
+            dropAmountRevivalEventNormal,
+            dropAmountRevivalEventHard,
+            dropAmountShioriNormal,
+            dropAmountShioriHard,
+            dropAmountTalentQuest -> ScheduleGroup.QuestDrop
+
+            masterCoin,
+            masterCoinNormal,
+            masterCoinHard,
+            masterCoinVeryHard,
+            masterCoinEventNormal,
+            masterCoinEventHard,
+            masterCoinRevivalEventNormal,
+            masterCoinRevivalEventHard,
+            masterCoinDropShioriNormal,
+            masterCoinDropShioriHard,
+            masterCoinTalentQuest,
+            masterCoinSeven -> ScheduleGroup.MasterCoin
+
+            manaNormal,
+            manaHard,
+            manaBoth,
+            manaExploration,
+            manaDungeon,
+            manaCoop,
+            manaVeryHard,
+            coinDungeon,
+            manaEventNormal,
+            manaEventHard,
+            manaEventBoth,
+            manaRevivalEventNormal,
+            manaRevivalEventHard,
+            manaShioriNormal,
+            manaShioriHard,
+            manaSecretDungeon,
+            manaTalentQuest -> ScheduleGroup.Mana
+
+            halfStaminaShrine,
+            halfStaminaTemple,
+            dropAmountShrine,
+            dropAmountTemple,
+            manaTemple,
+            playerExpAmountUniqueEquip,
+            playerExpAmountHighRarityEquip,
+            masterCoinShrine,
+            masterCoinTemple -> ScheduleGroup.ShrineTemple
+
+            playerExpAmountAbyss,
+            masterCoinAbyss -> ScheduleGroup.DomeAbyssSecret
+
+            else -> ScheduleGroup.Others
+        }
 
     //缩写版
     //隐藏掉一些无关紧要的活动，以免显示的活动日程过多
@@ -152,6 +252,8 @@ enum class CampaignType {
         dropAmountEventNormal,
         masterCoinDropShioriNormal,
         playerExpAmountShioriNormal,
+        dropAmountShioriNormal,
+        manaShioriNormal,
         masterCoinEventNormal -> I18N.getString(R.string.hatsune_normal)
 
         expRevivalEventNormal,
@@ -164,6 +266,7 @@ enum class CampaignType {
         dropRareHard,
         masterCoinHard,
         halfStaminaHard,
+        challengeNumHard,
         playerExpAmountHard,
         dropAmountHard -> I18N.getString(R.string.hard)
 
@@ -173,6 +276,8 @@ enum class CampaignType {
         dropAmountEventHard,
         masterCoinDropShioriHard,
         playerExpAmountShioriHard,
+        dropAmountShioriHard,
+        manaShioriHard,
         masterCoinEventHard -> I18N.getString(R.string.hatsune_hard)
 
         expRevivalEventHard,
@@ -200,7 +305,25 @@ enum class CampaignType {
         dropAmountVeryHard,
         masterCoinVeryHard,
         playerExpAmountVeryHard,
+        challengeNumVeryHard,
         halfStaminaVeryHard -> I18N.getString(R.string.very_hard)
+
+        manaSecretDungeon -> I18N.getString(R.string.campaign_secret_dungeon)
+
+        dropAmountTalentQuest,
+        manaTalentQuest,
+        playerExpAmountTalentQuest,
+        masterCoinTalentQuest,
+        freeRecoveryTalentQuest,
+        challengeNumTalentQuest -> I18N.getString(R.string.campaign_talent_quest)
+
+        playerExpAmountAbyss,
+        masterCoinAbyss -> I18N.getString(R.string.campaign_abyss)
+
+        labyrinthPassport -> I18N.getString(R.string.campaign_labyrinth)
+
+        masterCoinSeven,
+        playerExpAmountSeven -> I18N.getString(R.string.campaign_seven)
 
         else -> I18N.getString(R.string.others)
     }
@@ -210,7 +333,25 @@ enum class CampaignType {
         playerExpAmountHard,
         playerExpAmountVeryHard,
         playerExpAmountUniqueEquip,
-        playerExpAmountHighRarityEquip -> I18N.getString(R.string.exp_s)
+        playerExpAmountHighRarityEquip,
+        playerExpAmountTalentQuest,
+        playerExpAmountAbyss -> I18N.getString(R.string.exp_s)
+
+        dropAmountTalentQuest -> I18N.getString(R.string.drop_s)
+
+        manaTalentQuest -> I18N.getString(R.string.mana_s)
+
+        masterCoinTalentQuest,
+        masterCoinAbyss,
+        masterCoinSeven -> I18N.getString(R.string.master_coin_s)
+
+        challengeNumHard,
+        challengeNumVeryHard,
+        challengeNumTalentQuest -> I18N.getString(R.string.challenge_num_s)
+
+        freeRecoveryTalentQuest -> I18N.getString(R.string.free_recovery)
+
+        labyrinthPassport -> I18N.getString(R.string.passport_num_s)
 
         else -> when (value / 10 % 10) {
             3 -> I18N.getString(R.string.drop_s)

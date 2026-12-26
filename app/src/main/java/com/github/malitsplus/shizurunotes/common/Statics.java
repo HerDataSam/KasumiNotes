@@ -33,6 +33,7 @@ public class Statics {
     public static final String SKILL_ICON_URL = IMAGE_URL + "/icon/skill/%d.webp";
     public static final String FULL_IMAGE_URL = IMAGE_URL + "/card/full/%d.webp";
     public static final String EQUIPMENT_ICON_URL = IMAGE_URL + "/icon/equipment/%d.webp";
+    public static final String EX_EQUIPMENT_ICON_URL = IMAGE_URL + "/icon/ex_equipment/%d.webp";
     public static final String ITEM_ICON_URL = IMAGE_URL + "/icon/item/%d.webp";
     //public static final String CONTENTS_MAX_URL_CUSTOM = API_URL + "/contents_max_kr.json";
     public static final String EVENT_BANNER_URL = IMAGE_URL + "/event/%d.webp";

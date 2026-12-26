@@ -4,7 +4,7 @@ import com.github.malitsplus.shizurunotes.db.Column
 import com.github.malitsplus.shizurunotes.db.DBHelper
 
 class WaveGroup(
-    val id: Int,
+    val id: Int = 0, // mirage, tdf, shiori, seven and labyrinth don't have this column
     @Column("wave_group_id") val waveGroupId: Int,
     @Column("enemy_id_1") val enemyId1: Int = 0,
     @Column("drop_gold_1") val dropGold1: Int = 0,

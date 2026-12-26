@@ -1266,4 +1266,27 @@
     <string name="count_of_debuffs_and_status_ailments">디버프 및 상태 이상 수</string>
     <string name="stacks_of_mark_ID_d">마크 [ID: %d] 수</string>
     <string name="Increase_damage_taken_by_s1_by_s2_per_s3_for_s4_sec_s5">%1$s가 받는 대미지를 [%3$s] 1개당 [%2$s배] 증가시킨다. 지속시간 [%4$s]초. %5$s</string>
+    <string name="schedule_group_gacha">가챠</string>
+    <string name="schedule_group_pick_up">픽업</string>
+    <string name="schedule_group_clan_battle">클랜전</string>
+    <string name="schedule_group_quest_drop">퀘스트 드롭</string>
+    <string name="schedule_group_master_coin">마스터 코인</string>
+    <string name="schedule_group_event">이벤트</string>
+    <string name="schedule_group_tower_tdf">루나의 탑 / 차원 단층</string>
+    <string name="schedule_group_mana">마나</string>
+    <string name="schedule_group_shrine_temple">유적 / 신전</string>
+    <string name="schedule_group_dome_abyss_secret">스타디움 / 심연 / 스페셜 던전</string>
+    <string name="schedule_group_others">기타</string>
+    <string name="campaign_secret_dungeon">스페셜 던전&#160;</string>
+    <string name="campaign_talent_quest">심역 퀘스트&#160;</string>
+    <string name="campaign_abyss">심연토벌전&#160;</string>
+    <string name="campaign_labyrinth">라비린스&#160;</string>
+    <string name="campaign_seven">세븐 이벤트&#160;</string>
+    <string name="challenge_num_s">도전 횟수 증가 (%s)</string>
+    <string name="free_recovery">도전 횟수 무료 회복</string>
+    <string name="passport_num_s">패스포트 증가 (%s)</string>
+    <string name="battle_mode_d">모드 %d</string>
+    <string name="unique_equipment_level_d">전용 %d</string>
+    <string name="reward_num_d" translatable="false">×%d</string>
+    <string name="hp_trigger_d" translatable="false">HP %d%%</string>
 </resources>
