@@ -2,6 +2,12 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/menu_event_search"
+        android:icon="@drawable/mic_search"
+        android:title="@string/event_search_hint"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="always|collapseActionView" />
+    <item
         android:id="@+id/menu_event_always_open"
         android:checkable="true"
         android:title="@string/menu_event_always_open"

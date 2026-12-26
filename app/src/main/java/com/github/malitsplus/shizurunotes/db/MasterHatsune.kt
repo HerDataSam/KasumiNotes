@@ -12,12 +12,27 @@ class MasterHatsune {
     /** All Hatsune, Shiori and Seven events, newest first within each type */
     fun getHatsune(): MutableList<HatsuneStage> {
         val db = DBHelper.get()
-        return (db.getHatsuneSchedule(null).orEmpty().toStages(EventType.Hatsune) +
-                db.getShioriSchedule(includeAlwaysOpen = true).sortedByDescending { it.eventId }.toStages(EventType.Shiori) +
-                db.getSevenSchedule().sortedByDescending { it.eventId }.toStages(EventType.Seven)).toMutableList()
+        val runs = db.getHatsuneSchedule(null, includeUntitled = true).orEmpty()
+        val sideStories = db.getShioriSchedule(includeAlwaysOpen = true).sortedByDescending { it.eventId }
+        val sevens = db.getSevenSchedule().sortedByDescending { it.eventId }
+        val titles = titlesByRoot(runs + sideStories)
+        val names = getCharaNames(db)
+        return (runs.toStages(EventType.Hatsune, titles, names) +
+                sideStories.toStages(EventType.Shiori, titles, names) +
+                sevens.toStages(EventType.Seven, titles, names)).toMutableList()
     }
 
-    private fun List<HatsuneSchedule>.toStages(type: EventType): List<HatsuneStage> {
+    /** Names of the featured characters by event id, used by the search */
+    private fun getCharaNames(db: DBHelper): Map<Int, List<String>> = listOf(
+        "SELECT event_id, banner_unit_id AS unit_id FROM hatsune_schedule",
+        "SELECT event_id, unit_id FROM hatsune_unlock_unit_condition",
+        "SELECT event_id, banner_unit_id AS unit_id FROM seven_event_setting"
+    ).flatMap { db.getContentRecords("SELECT e.event_id, u.unit_name FROM ($it) e JOIN unit_data u ON u.unit_id = e.unit_id") }
+        .groupBy({ it.int("event_id") }, { it.text("unit_name") })
+
+    private fun List<HatsuneSchedule>.toStages(
+        type: EventType, titles: Map<Int, String>, names: Map<Int, List<String>>
+    ): List<HatsuneStage> {
         val formatter = DateTimeFormatter.ofPattern("yyyy/M/d H:m:s")
         return map {
             HatsuneStage(
@@ -25,10 +40,11 @@ class MasterHatsune {
                 LocalDateTime.parse(it.teaserTime, formatter),
                 LocalDateTime.parse(it.startTime, formatter),
                 LocalDateTime.parse(it.endTime, formatter),
-                it.title,
+                it.title.ifEmpty { titles[it.rootId].orEmpty() },
                 type,
                 it.bannerUnitId,
-                it.originalEventId
+                it.originalEventId,
+                (names[it.eventId].orEmpty() + names[it.rootId].orEmpty()).distinct()
             )
         }
     }
@@ -61,6 +77,15 @@ class MasterHatsune {
                 db.getHatsuneItem(hatsune.eventId)?.forEach { hatsune.hatsuneItem.addAll(it.unitMaterials()) }
             }
         }
+        hatsune.isLoaded = true
         return hatsune
+    }
+
+    companion object {
+        /***
+         * The title of an event moves to its rerun or side story, so a past run often has none of its own
+         */
+        fun titlesByRoot(schedules: List<HatsuneSchedule>): Map<Int, String> =
+            schedules.filter { it.title.isNotEmpty() }.associate { it.rootId to it.title }
     }
 }

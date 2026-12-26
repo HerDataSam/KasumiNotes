@@ -20,7 +20,7 @@ class SharedViewModelHatsune : ViewModel() {
     }
 
     fun loadHatsuneWaveData() {
-        if (selectedHatsune.value?.battleWaveGroupMap.isNullOrEmpty()) {
+        if (selectedHatsune.value?.isLoaded == false) {
             thread(start = true) {
                 selectedHatsune.postValue(MasterHatsune().getHatsuneBattleWave(selectedHatsune.value!!))
             }

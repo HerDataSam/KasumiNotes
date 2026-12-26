@@ -17,7 +17,8 @@ class HatsuneStage(
     val title: String,
     val type: EventType = EventType.Hatsune,
     private val bannerUnitId: Int = 0,
-    private val originalEventId: Int = 0
+    private val originalEventId: Int = 0,
+    private val charaNames: List<String> = emptyList()
 ) {
     val battleWaveGroupMap = mutableMapOf<String, WaveGroup>()
 
@@ -66,4 +67,15 @@ class HatsuneStage(
         get() = endTime.year >= EventSchedule.ALWAYS_OPEN_YEAR
 
     val revisedTitle = title.replace("\\n", " ")
+
+    /** Whether the bosses were read, an event can have none */
+    var isLoaded = false
+
+    /** Searches the title and the featured characters, ignoring spaces and case */
+    fun matches(query: String): Boolean {
+        val text = query.filterNot { it.isWhitespace() }
+        return (charaNames + revisedTitle).any { name ->
+            name.filterNot { it.isWhitespace() }.contains(text, ignoreCase = true)
+        }
+    }
 }

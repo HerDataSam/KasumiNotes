@@ -1903,10 +1903,10 @@ class DBHelper private constructor(
     /***
      * 获取hatsune日程
      */
-    fun getHatsuneSchedule(nowTimeString: String?): List<HatsuneSchedule>? {
+    fun getHatsuneSchedule(nowTimeString: String?, includeUntitled: Boolean = false): List<HatsuneSchedule>? {
         var sqlString = """
-            SELECT a.*, b.title 
-            FROM hatsune_schedule AS a JOIN event_story_data AS b ON a.event_id = b.value
+            SELECT a.*, IFNULL(b.title, '') AS title
+            FROM hatsune_schedule AS a ${if (includeUntitled) "LEFT" else ""} JOIN event_story_data AS b ON a.event_id = b.value
             """
         nowTimeString?.let {
             sqlString += " WHERE a.end_time > '$it' "

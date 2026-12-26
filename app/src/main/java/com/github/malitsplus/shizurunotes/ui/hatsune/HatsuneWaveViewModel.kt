@@ -1,6 +1,8 @@
 package com.github.malitsplus.shizurunotes.ui.hatsune
 
 import androidx.lifecycle.ViewModel
+import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.ui.base.HatsuneWaveVT
 import com.github.malitsplus.shizurunotes.ui.base.HintTextVT
@@ -23,7 +25,11 @@ class HatsuneWaveViewModel(
                 stage.hatsuneItem.forEach { item ->
                     field.add(ItemIconVT(item))
                 }
-                field.add(HintTextVT("보스"))
+                if (stage.battleWaveGroupMap.isNotEmpty()) {
+                    field.add(HintTextVT("보스"))
+                } else if (stage.isLoaded) {
+                    field.add(HintTextVT(I18N.getString(R.string.event_no_boss)))
+                }
                 stage.battleWaveGroupMap.forEach {
                     field.add(HatsuneWaveVT(it))
                 }

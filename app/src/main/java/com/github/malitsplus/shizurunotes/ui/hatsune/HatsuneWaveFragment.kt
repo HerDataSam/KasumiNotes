@@ -52,11 +52,7 @@ class HatsuneWaveFragment : Fragment(), OnWaveClickListener {
         super.onViewCreated(view, savedInstanceState)
         sharedHatsune.loadHatsuneWaveData()
         sharedHatsune.selectedHatsune.observe(viewLifecycleOwner, Observer {
-            binding.hatsuneWaveProgressBar.visibility = if (it.battleWaveGroupMap.isEmpty()) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
+            binding.hatsuneWaveProgressBar.visibility = if (it.isLoaded) View.GONE else View.VISIBLE
             hatsuneWaveAdapter.setUpdatedList(hatsuneWaveVM.viewList)
         })
         binding.hatsuneWaveToolbar.setNavigationOnClickListener {

@@ -32,6 +32,10 @@
     <string name="event_badge_rerun">복각</string>
     <string name="menu_event_always_open">상시 오픈 이벤트 보기</string>
     <string name="event_always_open_hidden">상시 오픈 이벤트 %d개는 숨겨져 있습니다</string>
+    <string name="event_always_open">상시 오픈</string>
+    <string name="event_year_d">%d년</string>
+    <string name="event_search_hint">이벤트, 캐릭터 이름 검색</string>
+    <string name="event_no_boss">이 이벤트의 보스 데이터가 DB에 없습니다</string>
     <string name="event_boss_mode">%1$s MODE %2$d</string>
     <string name="text_no_data_in_db">이 DB에는 데이터가 없습니다</string>
     <string name="title_hatsune">이벤트</string>
