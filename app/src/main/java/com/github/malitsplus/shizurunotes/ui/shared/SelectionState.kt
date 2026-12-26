@@ -12,7 +12,6 @@ import com.github.malitsplus.shizurunotes.db.DBHelper
 import com.github.malitsplus.shizurunotes.db.MasterHatsune
 import com.github.malitsplus.shizurunotes.db.MasterQuest
 import com.github.malitsplus.shizurunotes.db.MasterSrt
-import com.github.malitsplus.shizurunotes.db.MasterTower
 import com.github.malitsplus.shizurunotes.user.UserSettings
 
 /***
@@ -30,7 +29,6 @@ class SelectionState : ViewModel() {
         val clanBattle = provider[SharedViewModelClanBattle::class.java]
         val quest = provider[SharedViewModelQuest::class.java]
         val hatsune = provider[SharedViewModelHatsune::class.java]
-        val tower = provider[SharedViewModelTower::class.java]
         val srt = provider[SharedViewModelSrt::class.java]
     }
 
@@ -62,7 +60,6 @@ class SelectionState : ViewModel() {
             QUEST_AREA to quest.selectedQuestArea?.areaId,
 
             HATSUNE to hatsune.selectedHatsune.value?.eventId,
-            TOWER to tower.selectedTowerArea.value?.areaId,
             SRT to srt.selectedSrt?.let { intArrayOf(it.readingId, it.panelId) },
             SRT_FROM_LIST to srt.isFromList,
             EXTENSION to UserSettings.get().selectedExtension?.type?.name
@@ -139,9 +136,6 @@ class SelectionState : ViewModel() {
         find(HATSUNE) { id -> MasterHatsune().getHatsune().find { it.eventId == id } }?.let {
             hatsune.selectedHatsune.postValue(it)
         }
-        find(TOWER) { id -> MasterTower().getTower().find { it.areaId == id } }?.let {
-            tower.selectedTowerArea.postValue(it)
-        }
         state.getIntArray(SRT)?.let { (readingId, panelId) ->
             val panels = MasterSrt().getSrtPanels()
             srt.srtList.postValue(panels)
@@ -188,7 +182,6 @@ class SelectionState : ViewModel() {
         const val ENEMY_MINION = "enemyMinion"
         const val QUEST_AREA = "questArea"
         const val HATSUNE = "hatsune"
-        const val TOWER = "tower"
         const val SRT = "srt"
         const val SRT_FROM_LIST = "srtFromList"
         const val EXTENSION = "extension"

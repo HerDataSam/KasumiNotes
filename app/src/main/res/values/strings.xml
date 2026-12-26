@@ -717,7 +717,6 @@
     <string name="tower_d_floor">%d층</string>
     <string name="tower_d_floor_ex">%d층 EX</string>
     <string name="tower_cloister">회랑탐색</string>
-    <string name="tower_cloister_d_wave">회랑탐색 %d Wave</string>
     <string name="tower_floor_from_d1_to_d2">%1$d ~ %2$d층</string>
     <string name="icon_bookmark">내 캐릭터 등록</string>
     <string name="icon_analyze">분석</string>

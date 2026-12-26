@@ -28,7 +28,6 @@ import com.github.malitsplus.shizurunotes.data.Section
 import com.github.malitsplus.shizurunotes.data.Skill
 import com.github.malitsplus.shizurunotes.data.Stepper
 import com.github.malitsplus.shizurunotes.data.SrtPanel
-import com.github.malitsplus.shizurunotes.data.TowerArea
 import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.data.extension.Extension
 import com.github.malitsplus.shizurunotes.db.BattleEffect
@@ -263,18 +262,6 @@ data class TabsVT(
     override val layoutId: Int = R.layout.item_tabs,
     override val isUserInteractionEnabled: Boolean = true
 ) : ViewType<Tabs>
-
-data class TowerAreaVT(
-    override val data: TowerArea,
-    override val layoutId: Int = R.layout.item_tower_area,
-    override val isUserInteractionEnabled: Boolean = true
-) : ViewType<TowerArea>
-
-data class TowerWaveVT(
-    override val data: Map.Entry<String, WaveGroup>,
-    override val layoutId: Int = R.layout.item_tower_wave,
-    override val isUserInteractionEnabled: Boolean = true
-) : ViewType<Map.Entry<String, WaveGroup>>
 
 data class PropertyGroupVT(
     override val data: Property,

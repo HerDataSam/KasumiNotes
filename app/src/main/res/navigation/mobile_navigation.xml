@@ -939,31 +939,23 @@
     </fragment>
     <fragment
         android:id="@+id/nav_tower_area"
-        android:name="com.github.malitsplus.shizurunotes.ui.tower.TowerAreaFragment"
-        android:label="fragment_tower_area"
-        tools:layout="@layout/fragment_tower_area" >
-        <action
-            android:id="@+id/action_nav_tower_area_to_nav_tower_wave"
-            app:destination="@id/nav_tower_wave"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"/>
-    </fragment>
-    <fragment
-        android:id="@+id/nav_tower_wave"
-        android:name="com.github.malitsplus.shizurunotes.ui.tower.TowerWaveFragment"
-        android:label="fragment_tower_wave"
-        tools:layout="@layout/fragment_tower_wave" >
-        <action
-            android:id="@+id/action_nav_tower_wave_to_nav_enemy"
-            app:destination="@id/nav_enemy"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"/>
-    </fragment>
-    <fragment
+        android:name="com.github.malitsplus.shizurunotes.ui.content.ContentFragment"
+        android:label="@string/title_tower"
+        tools:layout="@layout/fragment_content" >
+        <argument
+            android:name="page"
+            app:argType="string"
+            android:defaultValue="TOWER" />
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>    <fragment
         android:id="@+id/nav_analyze"
         android:name="com.github.malitsplus.shizurunotes.ui.analyze.AnalyzeFragment"
         android:label="analyze_fragment"

@@ -20,7 +20,6 @@ import com.github.malitsplus.shizurunotes.data.QuestArea
 import com.github.malitsplus.shizurunotes.data.SecretDungeon
 import com.github.malitsplus.shizurunotes.data.SecretDungeonPeriod
 import com.github.malitsplus.shizurunotes.data.SekaiEvent
-import com.github.malitsplus.shizurunotes.data.TowerArea
 import com.github.malitsplus.shizurunotes.data.UnitCoefficient
 import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.user.UserSettings
@@ -1944,77 +1943,12 @@ class DBHelper private constructor(
     }
 
     /***
-     * Get Tower Area
-     */
-    fun getTowerArea(): List<TowerArea>? {
-        val sqlString = """
-            SELECT
-            a.tower_area_id,
-            a.max_floor_num,
-            a.cloister_quest_id,
-            b.tower_ex_quest_id,
-            b.wave_group_id,
-            c.start_time
-            FROM
-            tower_area_data a,
-            tower_ex_quest_data b
-            LEFT JOIN tower_schedule c ON a.tower_area_id = c.max_tower_area_id
-            WHERE a.tower_area_id = b.tower_area_id
-        """
-        return getKotlinListByRaw(sqlString, TowerArea::class)
-    }
-
-    /***
-     * Get Tower Area
-     */
-    fun getTowerWave(waveGroupList: List<Int>): List<TowerWave>? {
-        val sqlString = """
-            SELECT
-            a.*
-            FROM
-            tower_wave_group_data a
-            WHERE wave_group_id IN ( ${waveGroupList.joinToString(", ")} ) 
-        """
-        return getKotlinListByRaw(sqlString, TowerWave::class)
-    }
-
-    /***
      * Tower Enemy List
      * @param
      * @return
      */
     fun getTowerEnemy(enemyIdList: List<Int>): List<EnemyData>? {
         return getEnemyFrom("tower_enemy_parameter", enemyIdList)
-    }
-
-    /***
-     * Get Tower Boss
-     */
-
-    fun getTowerEnemyBoss(start: Int, end: Int): Int {
-        return getOne(
-            """
-                SELECT
-                a.unit_id
-                FROM tower_enemy_parameter a
-                WHERE a.enemy_id >= $start AND a.enemy_id < $end
-                ORDER BY a.hp DESC LIMIT 1
-                """
-        )?.toInt() ?: 0
-    }
-
-    /***
-     * Get Tower Cloister
-     */
-    fun getTowerCloister(id: Int): TowerCloister? {
-        val sqlString = """
-            SELECT
-            a.*
-            FROM
-            tower_cloister_quest_data a
-            WHERE a.tower_cloister_quest_id = $id
-        """
-        return getKotlinListByRaw(sqlString, TowerCloister::class)?.firstOrNull()
     }
 
     fun getAbyssSchedule(nowTimeString: String?): List<AbyssSchedule>? {

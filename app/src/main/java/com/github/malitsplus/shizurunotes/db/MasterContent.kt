@@ -93,6 +93,8 @@ class MasterContent {
         ContentPage.CARAVAN_BUDDY -> caravanBuddies()
         ContentPage.CLAN_BATTLE -> clanBattles()
         ContentPage.CLAN_BATTLE_PERIOD -> clanBattle(id)
+        ContentPage.TOWER -> towerAreas()
+        ContentPage.TOWER_AREA -> towerArea(id)
         ContentPage.DUNGEON -> dungeons()
         ContentPage.SECRET_DUNGEON -> secretDungeons()
         ContentPage.SECRET_DUNGEON_SCHEDULE -> secretDungeon(id)
@@ -696,6 +698,47 @@ class MasterContent {
 
     private fun ContentRecord.waves() = (1..5).map { int("wave_group_id_$it") }.filter { it != 0 }
 
+    /************************* 루나의 탑 **************************/
+
+    private fun towerAreas(): List<ViewType<*>> {
+        val schedules = query("SELECT * FROM tower_schedule").associateBy { it.int("max_tower_area_id") }
+        // The boss has the most HP
+        return query(
+            """
+            SELECT a.*, u.prefab_id 'enemy_prefab_id', MAX(e.hp) FROM (
+                SELECT tower_area_id, max_floor_num,
+                1 + IFNULL((SELECT MAX(max_floor_num) FROM tower_area_data b WHERE b.tower_area_id < t.tower_area_id), 0) 'min_floor_num' FROM tower_area_data t
+            ) a
+            LEFT JOIN tower_enemy_parameter e ON e.enemy_id BETWEEN $TOWER_ENEMY + a.min_floor_num * 100 AND $TOWER_ENEMY + a.max_floor_num * 100 + 99
+            LEFT JOIN unit_enemy_data u ON u.unit_id = e.unit_id
+            GROUP BY a.tower_area_id ORDER BY a.tower_area_id DESC
+            """
+        ).map { area ->
+            val schedule = schedules[area.int("tower_area_id")]
+            link(
+                text(R.string.tower_floor_from_d1_to_d2, area.int("min_floor_num"), area.int("max_floor_num")),
+                schedule?.let { text(R.string.text_open, date(it, "start_time")) }.orEmpty(),
+                ContentPage.TOWER_AREA, area.int("tower_area_id"), enemyIcon(area), state = schedule?.let { listState(it) }
+            )
+        }
+    }
+
+    private fun towerArea(areaId: Int): List<ViewType<*>> {
+        val floors = query("SELECT floor_num, wave_group_id FROM tower_quest_data WHERE tower_area_id = $areaId ORDER BY floor_num DESC")
+            .map { text(R.string.tower_d_floor, it.int("floor_num")) to it.int("wave_group_id") }
+        val ex = query("SELECT floor_num, wave_group_id FROM tower_ex_quest_data WHERE tower_area_id = $areaId")
+            .map { text(R.string.tower_d_floor_ex, it.int("floor_num")) to it.int("wave_group_id") }
+        val cloister = query(
+            "SELECT c.* FROM tower_cloister_quest_data c JOIN tower_area_data a ON a.cloister_quest_id = c.tower_cloister_quest_id WHERE a.tower_area_id = $areaId"
+        ).flatMap { record -> (1..3).map { text(R.string.content_wave_d, it) to record.int("wave_group_id_$it") } }.filter { it.second != 0 }
+
+        val enemyIds = query("SELECT * FROM tower_wave_group_data WHERE wave_group_id IN (${(ex + floors + cloister).joinToString { it.second.toString() }})")
+            .associate { wave -> wave.int("wave_group_id") to (1..5).map { wave.int("enemy_id_$it") }.filter { it != 0 } }
+        val enemies = db.getTowerEnemy(enemyIds.values.flatten()).orEmpty().associate { it.enemy.enemyId to it.enemy }
+        fun waves(waves: List<Pair<String, Int>>) = waves.map { (title, id) -> wave(title, id, enemyIds[id].orEmpty().mapNotNull { enemies[it] }) }
+        return waves(ex + floors) + section(text(R.string.tower_cloister), waves(cloister))
+    }
+
     /************************* 던전 **************************/
 
     private fun dungeons() = db.getDungeons().orEmpty().groupBy { it.dungeonAreaId }.values.flatMap { bosses ->
@@ -884,6 +927,9 @@ class MasterContent {
     }
 
     internal companion object {
+        /** Floor 1 of the tower has the enemies from 710000101 on */
+        const val TOWER_ENEMY = 710000000
+
         /** Events from this id on only happen in special cells */
         const val SPECIAL_EVENTS = 100
         const val TREASURE_REFERENCE = 10003
