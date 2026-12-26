@@ -16,7 +16,9 @@ open class EventSchedule(
     val type: EventType,
     val startTime: LocalDateTime,
     val endTime: LocalDateTime,
-    private val bannerUnitId: Int = 0
+    private val bannerUnitId: Int = 0,
+    /** Id in the list of [navTarget] */
+    val listId: Int = id
 ) {
     open val title: String = when (type) {
         EventType.Hatsune, EventType.Shiori, EventType.Seven -> type.description + ": " + name.replace("\\n", " ")

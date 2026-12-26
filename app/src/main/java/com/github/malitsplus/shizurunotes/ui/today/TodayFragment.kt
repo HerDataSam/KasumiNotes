@@ -1,5 +1,7 @@
 package com.github.malitsplus.shizurunotes.ui.today
 
+import androidx.core.os.bundleOf
+import com.github.malitsplus.shizurunotes.ui.base.FOCUS_ID
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -137,19 +139,19 @@ class TodayFragment : Fragment() {
     private fun onBarClicked(bar: TimelineBar) {
         val schedules = bar.schedules
         if (schedules.size == 1) {
-            navigateTo(schedules.first().navTarget)
+            navigateTo(schedules.first().navTarget, schedules.first().listId)
             return
         }
         MaterialDialog(requireContext()).show {
             title(text = bar.group.label)
             listItems(items = schedules.map { it.title + "\n" + it.durationStringForToday }) { _, index, _ ->
-                navigateTo(schedules[index].navTarget)
+                navigateTo(schedules[index].navTarget, schedules[index].listId)
             }
         }
     }
 
-    private fun navigateTo(navTarget: Int) {
-        findNavController().navigate(navTarget, null, navOptions {
+    private fun navigateTo(navTarget: Int, focusId: Int = 0) {
+        findNavController().navigate(navTarget, bundleOf(FOCUS_ID to focusId), navOptions {
             launchSingleTop = true
             anim {
                 enter = R.anim.slide_in_right

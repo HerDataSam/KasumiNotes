@@ -1,5 +1,7 @@
 package com.github.malitsplus.shizurunotes.ui.hatsune
 
+import com.github.malitsplus.shizurunotes.ui.base.takeFocusId
+import com.github.malitsplus.shizurunotes.ui.base.focusItem
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -86,7 +88,7 @@ class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
             // Later the list keeps its own position
             if (!isPositioned && it.isNotEmpty()) {
                 isPositioned = true
-                if (searchText.isEmpty()) scrollToCurrent()
+                if (!focusStage(it) && searchText.isEmpty()) scrollToCurrent()
             }
         })
         binding.hatsuneStageToolbar.setNavigationOnClickListener {
@@ -150,6 +152,15 @@ class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
 
     private fun updateList() {
         hatsuneStageAdapter.setUpdatedList(hatsuneStageVM.getViewList(eventTabs[selectedTab].second, searchText))
+    }
+
+    /** @return false when the screen was not opened for one of the events */
+    private fun focusStage(stages: List<HatsuneStage>): Boolean {
+        val focusId = takeFocusId()
+        val stage = stages.find { it.eventId == focusId } ?: return false
+        binding.hatsuneStageTabs.getTabAt(eventTabs.indexOfFirst { (_, types) -> stage.type in types })?.select()
+        binding.hatsuneStageRecycler.focusItem(hatsuneStageAdapter.list.indexOfFirst { it.data === stage })
+        return true
     }
 
     /** Shows the current event a little above the middle, below a part of the next events */

@@ -55,7 +55,8 @@ class MasterSchedule {
             scheduleList.add(
                 EventSchedule(
                     it.towerScheduleId, "", EventType.Tower,
-                    LocalDateTime.parse(it.startTime, formatter), LocalDateTime.parse(it.endTime, formatter)
+                    LocalDateTime.parse(it.startTime, formatter), LocalDateTime.parse(it.endTime, formatter),
+                    listId = it.maxTowerAreaId
                 )
             )
         }

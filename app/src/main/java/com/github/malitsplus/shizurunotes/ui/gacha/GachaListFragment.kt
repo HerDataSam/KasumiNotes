@@ -1,5 +1,7 @@
 package com.github.malitsplus.shizurunotes.ui.gacha
 
+import com.github.malitsplus.shizurunotes.ui.base.takeFocusId
+import com.github.malitsplus.shizurunotes.ui.base.focusItem
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -61,6 +63,9 @@ class GachaListFragment : Fragment(), OnGachaClickListener<GachaSchedule> {
         with(binding.gachaListRecycler) {
             adapter = gachaListAdapter
             layoutManager = LinearLayoutManager(requireContext())
+            val focusId = takeFocusId()
+            val position = gachaListAdapter.list.indexOfFirst { (it.data as? GachaSchedule)?.id == focusId }
+            if (position != -1) focusItem(position)
         }
     }
 

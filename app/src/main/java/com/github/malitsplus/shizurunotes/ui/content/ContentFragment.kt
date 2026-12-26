@@ -1,5 +1,9 @@
 package com.github.malitsplus.shizurunotes.ui.content
 
+import com.github.malitsplus.shizurunotes.ui.base.takeFocusId
+import com.github.malitsplus.shizurunotes.ui.base.focusItem
+import com.github.malitsplus.shizurunotes.data.ContentRow
+import com.github.malitsplus.shizurunotes.data.PictureGrid
 import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
@@ -88,7 +92,9 @@ class ContentFragment : Fragment(), OnContentClickListener {
             savedInstanceState?.getIntArray(TABS)?.let { saved ->
                 tabs(it).zip(saved.toList()).forEach { (tabs, selected) -> tabs.selected = selected.coerceIn(tabs.rows.indices) }
             }
-            binding.contentRecycler.adapter = ViewTypeAdapter(visibleRows(it.rows), this)
+            val rows = visibleRows(it.rows)
+            binding.contentRecycler.adapter = ViewTypeAdapter(rows, this)
+            focusLink(rows)
             binding.contentMap.map = it.map
             binding.contentMap.isVisible = it.map != null
             showLegend(it.map?.legend.orEmpty())
@@ -98,6 +104,12 @@ class ContentFragment : Fragment(), OnContentClickListener {
         contentVM.load(
             ContentPage.valueOf(requireNotNull(requireArguments().getString(PAGE))), requireArguments().getInt(ID)
         )
+    }
+
+    private fun focusLink(rows: List<ViewType<*>>) {
+        val focusId = takeFocusId()
+        val position = rows.indexOfFirst { row -> focusId != 0 && row.data.let { (it as? ContentRow)?.link ?: (it as? PictureGrid)?.link }?.id == focusId }
+        if (position != -1) binding.contentRecycler.focusItem(position)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
