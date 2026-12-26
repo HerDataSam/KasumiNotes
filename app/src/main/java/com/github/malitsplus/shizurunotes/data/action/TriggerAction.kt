@@ -45,7 +45,7 @@ class TriggerAction : ActionParameter() {
             TriggerType.dead -> I18N.getString(R.string.Trigger_d_on_dead, actionValue1.value.roundToInt())
             TriggerType.critical -> I18N.getString(R.string.Trigger_d_on_critical_damaged, actionValue1.value.roundToInt())
             TriggerType.stealthFree -> I18N.getString(R.string.Trigger_d_on_stealth, actionValue1.value.roundToInt())
-            TriggerType.Break -> I18N.getString(R.string.Trigger_d1_on_break_and_last_for_s2_sec, actionValue1.value.roundToInt(), actionValue3.value)
+            TriggerType.Break -> I18N.getString(R.string.Trigger_d1_on_break_and_last_for_s2_sec, actionValue1.value.roundToInt(), actionValue3.valueString())
             TriggerType.dot -> I18N.getString(R.string.Trigger_d_on_dot_damaged, actionValue1.value.roundToInt())
             TriggerType.allBreak -> I18N.getString(R.string.Trigger_d_on_all_targets_break, actionValue1.value.roundToInt())
             TriggerType.hpReduce -> I18N.getString(R.string.Trigger_HP_decreased_by_d, actionValue3.value.roundToInt())

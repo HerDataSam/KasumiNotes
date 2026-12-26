@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.data.action
 
+import com.github.malitsplus.shizurunotes.utils.withoutNoise
 import android.annotation.SuppressLint
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
@@ -106,7 +107,7 @@ class DoubleValue(
     @JvmField var description: String = index.description()
 
     fun valueString(): String {
-        return value.toString()
+        return value.withoutNoise().toString()
     }
 
     fun multiply(m: Double): DoubleValue {
@@ -125,8 +126,8 @@ open class ActionValue {
     constructor(initial: DoubleValue, perLevel: DoubleValue, key: PropertyKey?) {
         this.initialValue = initial
         this.perLevelValue = perLevel
-        this.initial = initial.valueString()
-        this.perLevel = perLevel.valueString()
+        this.initial = initial.value.toString()
+        this.perLevel = perLevel.value.toString()
         this.key = key
     }
 
@@ -266,7 +267,7 @@ open class ActionParameter {
             rawActionType,
             targetParameter.buildTargetClause(),
             actionDetails.toString(),
-            rawActionValues.toString()
+            rawActionValues.map { it.withoutNoise() }.toString()
         )
     }
 
@@ -309,7 +310,7 @@ open class ActionParameter {
                     if (initialValue == 0.0 && perLevelValue == 0.0) {
                         continue
                     } else if (initialValue == 0.0) {
-                        part.append(String.format("%s * %s (%d)", perLevelValue, I18N.getString(R.string.SLv), level))
+                        part.append(String.format("%s * %s (%d)", perLevelValue.withoutNoise(), I18N.getString(R.string.SLv), level))
                     } else if (perLevelValue == 0.0) {
                         if (actionValues.size == 1) {
                             part.append(" ")
@@ -317,10 +318,10 @@ open class ActionParameter {
                             val bigDecimal = BigDecimal(initialValue)
                             part.append(bigDecimal.setScale(0, roundingMode).toInt())
                         } else {
-                            part.append(initialValue)
+                            part.append(initialValue.withoutNoise())
                         }
                     } else {
-                        part.append(String.format("%s + %s * %s (%d)", initialValue, perLevelValue, I18N.getString(R.string.SLv), level))
+                        part.append(String.format("%s + %s * %s (%d)", initialValue.withoutNoise(), perLevelValue.withoutNoise(), I18N.getString(R.string.SLv), level))
                     }
                     if (value.key != null) {
                         if (initialValue == 0.0 && perLevelValue == 0.0) {
@@ -358,7 +359,7 @@ open class ActionParameter {
                     if (initialValue == 0.0 && perLevelValue == 0.0) {
                         continue
                     } else if (initialValue == 0.0) {
-                        part.append(String.format("##%s##%s * %s (%d)", value.perLevelValue!!.description, perLevelValue, I18N.getString(R.string.SLv), level))
+                        part.append(String.format("##%s##%s * %s (%d)", value.perLevelValue!!.description, perLevelValue.withoutNoise(), I18N.getString(R.string.SLv), level))
                     } else if (perLevelValue == 0.0) {
                         if (actionValues.size == 1) {
                             part.append(String.format("##%s##", value.initialValue!!.description))
@@ -366,10 +367,10 @@ open class ActionParameter {
                             val bigDecimal = BigDecimal(initialValue)
                             part.append(String.format("##%s##%s", value.initialValue!!.description, bigDecimal.setScale(0, roundingMode).toInt()))
                         } else {
-                            part.append(String.format("##%s##%s", value.initialValue!!.description, initialValue))
+                            part.append(String.format("##%s##%s", value.initialValue!!.description, initialValue.withoutNoise()))
                         }
                     } else {
-                        part.append(String.format("##%s##%s + ##%s##%s * %s (%d)", value.initialValue!!.description, initialValue, value.perLevelValue!!.description, perLevelValue, I18N.getString(R.string.SLv), level))
+                        part.append(String.format("##%s##%s + ##%s##%s * %s (%d)", value.initialValue!!.description, initialValue.withoutNoise(), value.perLevelValue!!.description, perLevelValue.withoutNoise(), I18N.getString(R.string.SLv), level))
                     }
                     if (value.key != null) {
                         if (initialValue == 0.0 && perLevelValue == 0.0) {
@@ -411,7 +412,7 @@ open class ActionParameter {
         }
 
         if (roundingMode == RoundingMode.UNNECESSARY) {
-            return equation + fixedValue.stripTrailingZeros().toPlainString()
+            return equation + fixedValue.withoutNoise().stripTrailingZeros().toPlainString()
         }
 
         val bigDecimal = fixedValue

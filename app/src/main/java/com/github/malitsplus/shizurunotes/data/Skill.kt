@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.data
 
+import com.github.malitsplus.shizurunotes.utils.withoutNoise
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import com.github.malitsplus.shizurunotes.R
@@ -199,9 +200,9 @@ class Skill(
     var bossUbCoolTime = 0.0
     var iconType = 0
     val castTimeText: String
-        get() = I18N.getString(R.string.text_cast_time, skillCastTime)
+        get() = I18N.getString(R.string.text_cast_time, skillCastTime.withoutNoise())
     val ubCoolTimeText: String
-        get() = I18N.getString(R.string.text_cool_time, bossUbCoolTime)
+        get() = I18N.getString(R.string.text_cool_time, bossUbCoolTime.withoutNoise())
 
     lateinit var skillName: String
     lateinit var description: String
@@ -401,13 +402,13 @@ class Skill(
                                 I18N.getString(
                                     R.string.text_time_weight,
                                     decimal.setScale(4, RoundingMode.HALF_EVEN).stripTrailingZeros().toPlainString(),
-                                    it.weight.toString()
+                                    it.weight.withoutNoise().toString()
                                 )
                             } else {
                                 I18N.getString(
                                     R.string.text_time_weight,
                                     decimal.stripTrailingZeros().toPlainString(),
-                                    it.weight.toString()
+                                    it.weight.withoutNoise().toString()
                                 )
                             }
                             builder.append("  ").append(text).append("  ")

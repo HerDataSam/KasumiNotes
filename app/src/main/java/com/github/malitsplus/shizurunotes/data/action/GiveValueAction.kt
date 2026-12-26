@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.data.action
 
+import com.github.malitsplus.shizurunotes.utils.withoutNoise
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.Property
@@ -38,7 +39,7 @@ class GiveValueAction : ActionParameter() {
             2 -> {
                 var s1 = expr
                 try {
-                    s1 = (2.0 * s1.toDouble()).toString()
+                    s1 = (2.0 * s1.toDouble()).withoutNoise().toString()
                 } catch (e: Exception) {
                     s1 = "2 * $s1"
                 }

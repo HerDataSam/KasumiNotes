@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.db
 
+import com.github.malitsplus.shizurunotes.utils.withoutNoise
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.Statics
@@ -86,7 +87,7 @@ class UnitBasic(
         chara.roleIcon = ROLE_ICONS.getOrElse(roleId) { 0 }
 
         chara.moveSpeed = moveSpeed
-        chara.normalAtkCastTime = normalAtkCastTime
+        chara.normalAtkCastTime = normalAtkCastTime.withoutNoise()
         chara.actualName = actualName
         chara.age = age
         chara.guildId = guildId

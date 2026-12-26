@@ -74,7 +74,8 @@ public class Utils {
         return format.format(Math.round(value));
     }
 
-    public static String roundIfNeed(double value) {
+    public static String roundIfNeed(double exactValue) {
+        double value = DecimalsKt.withoutNoise(exactValue);
         if (value % 1 == 0) {
             return roundDouble(value);
         } else {
