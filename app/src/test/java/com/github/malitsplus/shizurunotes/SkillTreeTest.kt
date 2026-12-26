@@ -58,6 +58,7 @@ class SkillTreeTest {
         assertEquals(8 * 50L, rank.points(tree.reachedSteps(mapOf(1 to 5, 2 to 3))))
         assertEquals(listOf(1, 1, 2, 3, 3), listOf(0L, 99, 100, 250, 9999).map { rank.rank(it) })
         assertEquals(null, rank.total(4))
+        assertEquals(listOf(100L, 175L, 250L), listOf(2 to 0.0, 2 to 0.5, 3 to 0.5).map { (level, progress) -> rank.points(level, progress) })
     }
 
     @Test

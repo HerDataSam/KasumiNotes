@@ -41,12 +41,24 @@
                 android:layout_height="wrap_content"
                 android:importantForAccessibility="no" />
 
-            <TextView
-                android:id="@+id/knight_rank_next"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="end"
-                android:textSize="12sp" />
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/knight_rank_max"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/knight_rank_next"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/knight_rank_sources"
@@ -55,11 +67,19 @@
                 android:orientation="vertical" />
 
             <TextView
+                android:id="@+id/knight_rank_note"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="6dp"
-                android:text="@string/knight_rank_note"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/knight_rank_enter"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text="@string/game_rank" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 </layout>

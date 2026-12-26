@@ -34,6 +34,14 @@ class KnightRank(private val points: Map<Int, Long>, private val totals: List<Lo
 
     /** Points needed for a rank, null = it doesn't exist */
     fun total(rank: Int): Long? = totals.getOrNull(rank - 1)
+
+    val max get() = totals.size
+
+    /** @param progress to the next rank, 0 to 1 */
+    fun points(rank: Int, progress: Double): Long {
+        val start = total(rank) ?: 0
+        return start + (((total(rank + 1) ?: start) - start) * progress).toLong()
+    }
 }
 
 /***

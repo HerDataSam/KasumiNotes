@@ -1378,7 +1378,15 @@
     <string name="content_total_effect">총 효과</string>
     <string name="knight_detail">강화 상세</string>
     <string name="knight_rank_next_s">다음 RANK까지 %s</string>
-    <string name="knight_rank_note">데이터에 있는 재료만 계산합니다. 롤 마스터리 등은 빠져 있어 게임보다 낮게 나올 수 있습니다.</string>
+    <string name="knight_rank_changed">롤 마스터리가 바뀌었습니다. 게임 속 RANK를 다시 입력해 주세요.</string>
+    <string name="knight_rank_mastery">롤 마스터리 (서버 계산)</string>
+    <string name="knight_rank_max_d">최대 %d (롤 마스터리 제외)</string>
+    <string name="knight_rank_note">롤 마스터리 제외</string>
+    <string name="game_rank">게임 속 내 RANK</string>
+    <string name="game_rank_bar">RANK 막대</string>
+    <string name="game_rank_clear">지우기</string>
+    <string name="game_rank_progress_s">RANK 막대 %s%%</string>
+    <string name="game_rank_too_low">저장한 진행도로 계산한 RANK보다 낮습니다.</string>
     <string name="knight_rank_points_s">%1$s / %2$s</string>
     <string name="knight_saved_and_max">내 진행 / 최대</string>
     <string name="knight_talent_attack">속성 공격력</string>

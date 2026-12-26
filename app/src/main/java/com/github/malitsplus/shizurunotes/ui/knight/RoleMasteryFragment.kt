@@ -24,11 +24,13 @@ class RoleMasteryFragment : Fragment() {
     private var roleIndex = 0
     private var slotIndex = 0
 
+    private val knightVM by lazy { ViewModelProvider(requireParentFragment())[KnightViewModel::class.java] }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         binding = FragmentRoleMasteryBinding.inflate(inflater, container, false)
         roleIndex = savedInstanceState?.getInt(ROLE) ?: 0
         slotIndex = savedInstanceState?.getInt(SLOT) ?: 0
-        ViewModelProvider(requireParentFragment())[KnightViewModel::class.java].roles.observe(viewLifecycleOwner) {
+        knightVM.roles.observe(viewLifecycleOwner) {
             roles = it
             binding.masteryProgress.isVisible = false
             binding.masteryEmpty.isVisible = it.isEmpty()
@@ -71,7 +73,7 @@ class RoleMasteryFragment : Fragment() {
                 val slot = role.slots.getOrNull(index)
                 view.root.visibility = if (slot == null) View.INVISIBLE else View.VISIBLE
                 if (slot == null) return@forEachIndexed
-                val step = slot.steps[selected(slot)]
+                val step = slot.steps[knightVM.mastery(slot)]
                 view.masterySlotName.text = slot.name
                 view.masterySlotValue.text = step.value
                 loadImage(view.masterySlotIcon, step.iconUrl, R.drawable.mic_chara_icon_place_holder, R.drawable.mic_chara_icon_error)
@@ -82,7 +84,7 @@ class RoleMasteryFragment : Fragment() {
                 }
             }
             val slot = role.slots[slotIndex]
-            val index = selected(slot)
+            val index = knightVM.mastery(slot)
             val step = slot.steps[index]
             masteryName.text = slot.name
             masteryValue.text = step.value
@@ -98,12 +100,8 @@ class RoleMasteryFragment : Fragment() {
         }
     }
 
-    /** Index of the chosen step, the highest one by default */
-    private fun selected(slot: MasterySlot) =
-        KnightViewModel.getSelected("knightMastery${slot.id}", slot.steps.lastIndex).coerceIn(slot.steps.indices)
-
     private fun select(slot: MasterySlot, level: Int, star: Int) {
-        KnightViewModel.setSelected("knightMastery${slot.id}", slot.steps.indexOfFirst { it.level == level && it.star == star })
+        knightVM.saveMastery(slot, slot.steps.indexOfFirst { it.level == level && it.star == star })
         update()
     }
 

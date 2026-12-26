@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp">
+
+        <com.github.malitsplus.shizurunotes.ui.base.LevelPicker
+            android:id="@+id/game_rank_picker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/game_rank_progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/game_rank_slider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/game_rank_bar"
+            android:saveEnabled="false"
+            android:stepSize="0.5"
+            android:valueFrom="0"
+            android:valueTo="100"
+            app:tickVisible="false" />
+
+        <TextView
+            android:id="@+id/game_rank_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/game_rank_too_low"
+            android:textColor="@color/red_200"
+            android:visibility="gone" />
+    </LinearLayout>
+</layout>

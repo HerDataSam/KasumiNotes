@@ -6,6 +6,7 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.KnightLevel
 import com.github.malitsplus.shizurunotes.data.KnightRank
 import com.github.malitsplus.shizurunotes.data.MasteryRole
+import com.github.malitsplus.shizurunotes.data.MasterySlot
 import com.github.malitsplus.shizurunotes.data.PrincessKnight
 import com.github.malitsplus.shizurunotes.data.SkillEffect
 import com.github.malitsplus.shizurunotes.data.SkillTree
@@ -57,12 +58,49 @@ class KnightViewModel : ViewModel() {
         }
     }
 
-    /** Title, saved and maximum points for the knight rank. Includes levels that are not saved yet */
-    fun rankSources(): List<Triple<Int, Long, Long>> {
+    /***
+     * Points from role mastery, which only the server knows. They follow from the rank in the game, null = not entered
+     */
+    val masteryPoints: Long?
+        get() = UserSettings.get().preference.run { if (contains(MASTERY_POINTS)) getLong(MASTERY_POINTS, 0) else null }
+
+    /** The role mastery was changed after entering the rank */
+    val isMasteryChanged: Boolean
+        get() = masteryPoints != null && UserSettings.get().preference.getString(MASTERY_STATE, null) != masteryState()
+
+    /** @return false when the rank is lower than the saved progress alone gives */
+    fun saveGameRank(gameRank: Int, progress: Double): Boolean {
+        val points = rank.points(gameRank, progress) - rankSources(false).sumOf { it.second }
+        if (points < 0) return false
+        UserSettings.get().preference.edit().putLong(MASTERY_POINTS, points).putString(MASTERY_STATE, masteryState()).apply()
+        progressChange.value = Unit
+        return true
+    }
+
+    fun clearGameRank() {
+        UserSettings.get().preference.edit().remove(MASTERY_POINTS).remove(MASTERY_STATE).apply()
+        progressChange.value = Unit
+    }
+
+    private fun masteryState() = roles.value.orEmpty().flatMap { it.slots }.joinToString(",") { "${mastery(it)}" }
+
+    /** Index of the chosen step, the highest one by default */
+    fun mastery(slot: MasterySlot) = getSelected(MASTERY + slot.id, slot.steps.lastIndex).coerceIn(slot.steps.indices)
+
+    fun saveMastery(slot: MasterySlot, index: Int) {
+        setSelected(MASTERY + slot.id, index)
+        progressChange.value = Unit
+    }
+
+    /***
+     * Title, saved and maximum points for the knight rank
+     * @param isEdited includes levels that are not saved yet
+     */
+    fun rankSources(isEdited: Boolean = true): List<Triple<Int, Long, Long>> {
         val levels = levels.value.orEmpty()
         val talents = Triple(
             R.string.content_talent_level,
-            levels.sumOf { rank.points(it.itemId, it.costs.total(editedLevels?.get(it.key) ?: level(it))) },
+            levels.sumOf { rank.points(it.itemId, it.costs.total(editedLevels?.get(it.key)?.takeIf { isEdited } ?: level(it))) },
             levels.sumOf { rank.points(it.itemId, it.costs.total(it.costs.max)) }
         )
         return listOf(talents) + listOf(false, true).mapNotNull { isMaster ->
@@ -114,6 +152,10 @@ class KnightViewModel : ViewModel() {
     private fun progressKey(isMaster: Boolean) = if (isMaster) "knightMasterSkills" else "knightTalentSkills"
 
     companion object {
+        private const val MASTERY = "knightMastery"
+        private const val MASTERY_POINTS = "knightRankMasteryPoints"
+        private const val MASTERY_STATE = "knightRankMasteryState"
+
         fun getSelected(key: String, default: Int) = UserSettings.get().preference.getInt(key, default)
 
         fun setSelected(key: String, value: Int) = UserSettings.get().preference.edit().putInt(key, value).apply()
