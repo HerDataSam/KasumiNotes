@@ -84,7 +84,6 @@ dependencies {
     androidTestImplementation(libs.espressoCore)
 
     implementation(libs.brotliDec)
-    implementation(project(":calendarview"))
 
     ksp(libs.glideCompiler)
     implementation(libs.glide)

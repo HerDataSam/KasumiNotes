@@ -59,11 +59,11 @@ class GachaListFragment : Fragment(), OnGachaClickListener<GachaSchedule> {
                 view.findNavController().navigateUp()
             }
         }
-        gachaListAdapter.setList(gachaListVM.viewList)
+        val focusId = takeFocusId()
+        gachaListAdapter.setList(gachaListVM.getViewList(focusId))
         with(binding.gachaListRecycler) {
             adapter = gachaListAdapter
             layoutManager = LinearLayoutManager(requireContext())
-            val focusId = takeFocusId()
             val position = gachaListAdapter.list.indexOfFirst { (it.data as? GachaSchedule)?.id == focusId }
             if (position != -1) focusItem(position)
         }

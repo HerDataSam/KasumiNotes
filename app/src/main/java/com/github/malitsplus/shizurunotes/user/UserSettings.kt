@@ -42,7 +42,6 @@ class UserSettings private constructor(
         const val CONTENTS_SELECTION = "contentsSelection"
         const val EXTERNAL_URL_OR_DATA = "externalUrlOrData"
         const val EXTERNAL_DATA = "externalData"
-        const val CALENDAR_FILTER = "calendarFilter"
         const val TIMELINE_SHOW_CAMPAIGN = "timelineShowCampaign"
         const val EXPORT_IMPORT_USER_DATA = "exportImportUserData"
         const val DELETE_USER_DATA = "deleteUserData"
@@ -395,18 +394,6 @@ class UserSettings private constructor(
 
     fun setShowSrtReading(newValue: Boolean) {
         preference.edit { putBoolean(SHOW_SRT_READING, newValue) }
-    }
-
-    fun getCalendarFilter(): Boolean {
-        return preference.getBoolean(CALENDAR_FILTER, false)
-    }
-
-    fun setCalendarFilter(newValue: Boolean) {
-        preference.edit { putBoolean(CALENDAR_FILTER, newValue) }
-    }
-
-    fun reverseCalendarFilter() {
-        preference.edit { putBoolean(CALENDAR_FILTER, !getCalendarFilter()) }
     }
 
     fun getAbnormalExit(): Boolean {

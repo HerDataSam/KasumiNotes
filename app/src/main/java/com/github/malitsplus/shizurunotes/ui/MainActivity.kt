@@ -211,10 +211,7 @@ class MainActivity : AppCompatActivity(),
         sharedQuest.questList.value = mutableListOf()
         sharedEquipment.selectedDrops.value = mutableListOf()
         ViewModelProvider(this)[SharedViewModelHatsune::class.java].hatsuneStageList.value = listOf()
-        with(ViewModelProvider(this)[CalendarViewModel::class.java]) {
-            scheduleMap.clear()
-            calendarMap.clear()
-        }
+        ViewModelProvider(this)[CalendarViewModel::class.java].clear()
     }
 
     private fun setDefaultFontSizePreference() {

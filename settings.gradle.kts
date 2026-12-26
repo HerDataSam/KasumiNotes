@@ -1,5 +1,5 @@
 rootProject.name = "KasumiNotes"
-include(":app", ":calendarview")
+include(":app")
 
 pluginManagement {
     repositories {

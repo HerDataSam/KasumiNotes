@@ -507,7 +507,6 @@
     <string name="master_coin_s">마스터 코인 %s배</string>
     <string name="others">등</string>
     <string name="icon_share">공유하기</string>
-    <string name="icon_filter">정렬</string>
     <string name="icon_notification">알림</string>
     <string name="title_notification_setting">알림설정</string>
     <string name="setting_enable">알림 표시</string>
@@ -1339,6 +1338,12 @@
     <string name="unique_equipment_level_d">전용 %d</string>
     <string name="reward_num_d" translatable="false">×%d</string>
     <string name="hp_trigger_d" translatable="false">HP %d%%</string>
+    <string name="calendar_battle">전투 콘텐츠</string>
+    <string name="calendar_today">오늘</string>
+    <string name="calendar_previous">이전 달</string>
+    <string name="calendar_next">다음 달</string>
+    <string name="calendar_schedules_d">일정 %d개</string>
+    <string name="calendar_day_s_s" translatable="false">%1$s (%2$s)</string>
     <string name="today_no_schedule">일정이 없습니다</string>
     <string name="title_all_contents">전체 콘텐츠</string>
     <string name="timeline_d_h">%1$d일 %2$d시간</string>

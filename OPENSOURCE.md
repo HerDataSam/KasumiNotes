@@ -1,6 +1,5 @@
 ## Open source list
 KasumiNotes and ShizuruNotes uses these open source software and tools, thanks them:  
-* CalendarView: https://github.com/huanghaibin-dev/CalendarView
 * brotli: https://github.com/google/brotli
 * okhttp: https://github.com/square/okhttp
 * gson: https://github.com/google/gson

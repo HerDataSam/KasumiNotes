@@ -35,11 +35,8 @@ class Timeline(
         val (campaigns, events) = allSchedules
             .filter { !it.isAlwaysOpen && position(it.startTime) < DAYS && position(it.endTime) > 0f }
             .partition { it is CampaignSchedule }
-        lanes = pack(events
-            // Events split into parts have the same title and time
-            .distinctBy { if (it.group == ScheduleGroup.Event) listOf(it.type, it.title, it.startTime, it.endTime) else it }
-            .map { TimelineBar(it.group, listOf(it)) })
-        campaignLanes = pack(merge(campaigns.filterIsInstance<CampaignSchedule>()))
+        lanes = pack(bars(events))
+        campaignLanes = pack(bars(campaigns))
     }
 
     private fun position(time: LocalDateTime): Float {
@@ -53,13 +50,6 @@ class Timeline(
 
     /** Keep very short items wide enough to tap */
     fun right(bar: TimelineBar): Float = maxOf(position(bar.end), left(bar) + MIN_BAR_DAYS)
-
-    private fun merge(campaigns: List<CampaignSchedule>): List<TimelineBar> {
-        // campaign_schedule contains fully identical schedules
-        return campaigns.distinctBy { listOf(it.category, it.value, it.startTime, it.endTime) }
-            .groupBy { Triple(it.group, it.startTime, it.endTime) }
-            .map { (key, schedules) -> TimelineBar(key.first, schedules.sortedBy { it.importance }) }
-    }
 
     private fun pack(bars: List<TimelineBar>): List<List<TimelineBar>> {
         return bars.groupBy { it.group }
@@ -97,5 +87,22 @@ class Timeline(
             ScheduleGroup.ShrineTemple,
             ScheduleGroup.Others
         )
+
+        /** In the order of the rows, campaigns last */
+        fun bars(schedules: List<EventSchedule>): List<TimelineBar> {
+            val (campaigns, events) = schedules.partition { it is CampaignSchedule }
+            val order = compareBy<TimelineBar>({ GROUP_ORDER.indexOf(it.group) }, { it.start }, { it.end })
+            return events
+                // Events split into parts have the same title and time
+                .distinctBy { if (it.group == ScheduleGroup.Event) listOf(it.type, it.title, it.startTime, it.endTime) else it }
+                .map { TimelineBar(it.group, listOf(it)) }.sortedWith(order) + merge(campaigns.filterIsInstance<CampaignSchedule>()).sortedWith(order)
+        }
+
+        private fun merge(campaigns: List<CampaignSchedule>): List<TimelineBar> {
+            // campaign_schedule contains fully identical schedules
+            return campaigns.distinctBy { listOf(it.category, it.value, it.startTime, it.endTime) }
+                .groupBy { Triple(it.group, it.startTime, it.endTime) }
+                .map { (key, schedules) -> TimelineBar(key.first, schedules.sortedBy { it.importance }) }
+        }
     }
 }

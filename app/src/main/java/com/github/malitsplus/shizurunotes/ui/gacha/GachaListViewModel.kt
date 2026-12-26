@@ -12,17 +12,11 @@ import java.time.LocalDateTime
 class GachaListViewModel(
     private val sharedCalendar: CalendarViewModel
 ) : ViewModel() {
-    val viewList = mutableListOf<ViewType<*>>()
-        get() {
-            field.clear()
-            sharedCalendar.allSchedules
-                .filter { it.type == EventType.PickUp && it.endTime.isAfter(LocalDateTime.now()) }
-                .sortedBy { it.startTime }
-                .forEach {
-                    field.add(GachaListVT(it as GachaSchedule))
-                }
-            return field
-        }
+    /** @param focusId the gacha the list was opened for, also shown when it has ended */
+    fun getViewList(focusId: Int): List<ViewType<*>> = sharedCalendar.allSchedules
+        .filter { it.type == EventType.PickUp && (it.id == focusId || it.endTime.isAfter(LocalDateTime.now())) }
+        .sortedBy { it.startTime }
+        .map { GachaListVT(it as GachaSchedule) }
 }
 
 interface OnGachaClickListener<T> : OnItemActionListener {

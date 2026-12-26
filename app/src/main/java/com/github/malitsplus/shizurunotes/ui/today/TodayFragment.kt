@@ -16,6 +16,7 @@ import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.list.listItems
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.EventSchedule
 import com.github.malitsplus.shizurunotes.databinding.FragmentTodayBinding
 import com.github.malitsplus.shizurunotes.ui.calendar.CalendarViewModel
 import com.github.malitsplus.shizurunotes.ui.calendar.CalendarViewModelFactory
@@ -139,26 +140,29 @@ class TodayFragment : Fragment() {
     private fun onBarClicked(bar: TimelineBar) {
         val schedules = bar.schedules
         if (schedules.size == 1) {
-            navigateTo(schedules.first().navTarget, schedules.first().listId)
+            openSchedule(schedules.first())
             return
         }
         MaterialDialog(requireContext()).show {
             title(text = bar.group.label)
             listItems(items = schedules.map { it.title + "\n" + it.durationStringForToday }) { _, index, _ ->
-                navigateTo(schedules[index].navTarget, schedules[index].listId)
+                openSchedule(schedules[index])
             }
         }
     }
+}
 
-    private fun navigateTo(navTarget: Int, focusId: Int = 0) {
-        findNavController().navigate(navTarget, bundleOf(FOCUS_ID to focusId), navOptions {
-            launchSingleTop = true
-            anim {
-                enter = R.anim.slide_in_right
-                exit = R.anim.slide_out_left
-                popEnter = R.anim.slide_in_left
-                popExit = R.anim.slide_out_right
-            }
-        })
-    }
+/** Opens the screen of the schedule, which highlights it */
+fun Fragment.openSchedule(schedule: EventSchedule) = navigateTo(schedule.navTarget, schedule.listId)
+
+private fun Fragment.navigateTo(navTarget: Int, focusId: Int = 0) {
+    findNavController().navigate(navTarget, bundleOf(FOCUS_ID to focusId), navOptions {
+        launchSingleTop = true
+        anim {
+            enter = R.anim.slide_in_right
+            exit = R.anim.slide_out_left
+            popEnter = R.anim.slide_in_left
+            popExit = R.anim.slide_out_right
+        }
+    })
 }
