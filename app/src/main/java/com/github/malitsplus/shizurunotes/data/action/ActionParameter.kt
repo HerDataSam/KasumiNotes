@@ -116,6 +116,17 @@ class DoubleValue(
     }
 }
 
+/***
+ * Value of an action at a skill level. Boss damage is above the range of Int
+ * @param stat stat that the value is multiplied with, null = none
+ */
+internal fun skillValue(initial: String, perLevel: String, level: Int, stat: Double?): BigDecimal {
+    val value = BigDecimal(initial).add(BigDecimal(perLevel).multiply(BigDecimal(level)))
+    return if (stat == null) value else value.multiply(BigDecimal.valueOf(stat))
+}
+
+internal fun BigDecimal.wholeText(roundingMode: RoundingMode): String = setScale(0, roundingMode).toPlainString()
+
 open class ActionValue {
     @JvmField var initial: String? = null
     @JvmField var perLevel: String? = null
@@ -316,7 +327,7 @@ open class ActionParameter {
                             part.append(" ")
                         } else if (value.key == null && roundingMode != RoundingMode.UNNECESSARY) {
                             val bigDecimal = BigDecimal(initialValue)
-                            part.append(bigDecimal.setScale(0, roundingMode).toInt())
+                            part.append(bigDecimal.wholeText(roundingMode))
                         } else {
                             part.append(initialValue.withoutNoise())
                         }
@@ -327,10 +338,10 @@ open class ActionParameter {
                         if (initialValue == 0.0 && perLevelValue == 0.0) {
                             continue
                         } else if (initialValue == 0.0 || perLevelValue == 0.0) {
-                            part.append(String.format(" * %s (%d)", value.key!!.description(), property.getItem(value.key).toInt()))
+                            part.append(String.format(" * %s (%d)", value.key!!.description(), property.getItem(value.key).toLong()))
                         } else {
                             part.insert(0, "(")
-                            part.append(String.format(") * %s (%d)", value.key!!.description(), property.getItem(value.key).toInt()))
+                            part.append(String.format(") * %s (%d)", value.key!!.description(), property.getItem(value.key).toLong()))
                         }
                     }
                 }
@@ -338,9 +349,8 @@ open class ActionParameter {
                     expression.append(part).append(" + ")
                 }
             }
-            if (expression.isEmpty()) {
-                equation = "0"
-            } else {
+            // The calculated value follows, also when all coefficients are 0
+            if (expression.isNotEmpty()) {
                 expression.delete(expression.lastIndexOf(" +"), expression.length)
                 equation = if (hasBracesIfNeeded) bracesIfNeeded(expression.toString()) else expression.toString()
                 if (!(actionValues.size == 1 && actionValues[0].perLevel!!.toDouble() == 0.0)) {
@@ -365,7 +375,7 @@ open class ActionParameter {
                             part.append(String.format("##%s##", value.initialValue!!.description))
                         } else if (value.key == null && roundingMode != RoundingMode.UNNECESSARY) {
                             val bigDecimal = BigDecimal(initialValue)
-                            part.append(String.format("##%s##%s", value.initialValue!!.description, bigDecimal.setScale(0, roundingMode).toInt()))
+                            part.append(String.format("##%s##%s", value.initialValue!!.description, bigDecimal.wholeText(roundingMode)))
                         } else {
                             part.append(String.format("##%s##%s", value.initialValue!!.description, initialValue.withoutNoise()))
                         }
@@ -376,10 +386,10 @@ open class ActionParameter {
                         if (initialValue == 0.0 && perLevelValue == 0.0) {
                             continue
                         } else if (initialValue == 0.0 || perLevelValue == 0.0) {
-                            part.append(String.format(" * %s (%d)", value.key!!.description(), property.getItem(value.key).toInt()))
+                            part.append(String.format(" * %s (%d)", value.key!!.description(), property.getItem(value.key).toLong()))
                         } else {
                             part.insert(0, "(")
-                            part.append(String.format(") * %s (%d)", value.key!!.description(), property.getItem(value.key).toInt()))
+                            part.append(String.format(") * %s (%d)", value.key!!.description(), property.getItem(value.key).toLong()))
                         }
                     }
                 }
@@ -387,9 +397,8 @@ open class ActionParameter {
                     expression.append(part).append(" + ")
                 }
             }
-            if (expression.isEmpty()) {
-                equation = "0"
-            } else {
+            // The calculated value follows, also when all coefficients are 0
+            if (expression.isNotEmpty()) {
                 expression.delete(expression.lastIndexOf(" +"), expression.length)
                 equation = if (hasBracesIfNeeded) bracesIfNeeded(expression.toString()) else expression.toString()
                 if (!(actionValues.size == 1 && actionValues[0].perLevel!!.toDouble() == 0.0)) {
@@ -399,15 +408,9 @@ open class ActionParameter {
         }
         var fixedValue = BigDecimal("0.0")
         for (value in actionValues) {
-            var part = BigDecimal("0.0")
-            if (value.initial != null && value.perLevel != null) {
-                val initialValue = BigDecimal(value.initial)
-                val perLevelValue = BigDecimal(value.perLevel)
-                part = initialValue.add(perLevelValue.multiply(BigDecimal(level)))
-            }
-            if (value.key != null) {
-                part = part.multiply(BigDecimal.valueOf(property.getItem(value.key)))
-            }
+            val part = if (value.initial != null && value.perLevel != null)
+                skillValue(value.initial!!, value.perLevel!!, level, value.key?.let { property.getItem(it) })
+            else BigDecimal.ZERO
             fixedValue = fixedValue.add(part)
         }
 
@@ -415,10 +418,7 @@ open class ActionParameter {
             return equation + fixedValue.withoutNoise().stripTrailingZeros().toPlainString()
         }
 
-        val bigDecimal = fixedValue
-        val calculatedValue = ""
-
-        return equation + bigDecimal.setScale(0, roundingMode).toInt() + calculatedValue
+        return equation + fixedValue.wholeText(roundingMode)
     }
 
     companion object {

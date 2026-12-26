@@ -108,16 +108,16 @@ public class Property {
         }
     }
 
-    public int getEffectivePhysicalHP() {
-        return (int) Math.round(hp * (1 + def / 100));
+    public long getEffectivePhysicalHP() {
+        return Math.round(hp * (1 + def / 100));
     }
 
-    public int getEffectiveMagicalHP() {
-        return (int) Math.round(hp * (1 + magicDef / 100));
+    public long getEffectiveMagicalHP() {
+        return Math.round(hp * (1 + magicDef / 100));
     }
 
-    public int getEffectiveHP(int physical, int magical) {
-        return (int) Math.round(hp * (1 + (def * physical + magicDef * magical) / 10000));
+    public long getEffectiveHP(int physical, int magical) {
+        return Math.round(hp * (1 + (def * physical + magicDef * magical) / 10000));
     }
 
     public double getPhysicalDamageCut() {

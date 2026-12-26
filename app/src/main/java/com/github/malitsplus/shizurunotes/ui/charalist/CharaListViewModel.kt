@@ -183,13 +183,13 @@ class CharaListViewModel(
                 }
 
                 "10" -> {
-                    valueA = a.charaProperty.effectivePhysicalHP
-                    valueB = b.charaProperty.effectivePhysicalHP
+                    valueA = a.charaProperty.effectivePhysicalHP.toInt()
+                    valueB = b.charaProperty.effectivePhysicalHP.toInt()
                 }
 
                 "11" -> {
-                    valueA = a.charaProperty.effectiveMagicalHP
-                    valueB = b.charaProperty.effectiveMagicalHP
+                    valueA = a.charaProperty.effectiveMagicalHP.toInt()
+                    valueB = b.charaProperty.effectiveMagicalHP.toInt()
                 }
 
                 "12" -> {
