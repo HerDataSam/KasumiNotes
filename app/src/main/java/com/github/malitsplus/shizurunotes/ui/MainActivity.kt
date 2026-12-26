@@ -1,5 +1,9 @@
 package com.github.malitsplus.shizurunotes.ui
 
+import android.os.Process
+import android.os.SystemClock
+import android.view.ViewTreeObserver
+import androidx.annotation.RequiresApi
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -69,6 +73,9 @@ class MainActivity : AppCompatActivity(),
 
         /** 20% */
         private const val SPLASH_PICTURE_ONE_IN = 5
+        private const val SPLASH_PICTURE_CHOSEN = "splashPictureChosen"
+        private const val MIN_SPLASH_MILLIS = 750L
+        private const val MAX_SPLASH_MILLIS = 1900L
     }
 
     override fun attachBaseContext(base: Context?) {
@@ -118,8 +125,34 @@ class MainActivity : AppCompatActivity(),
     /** The system shows the splash screen before the app runs, so the picture is chosen for the next start. Not possible before Android 12 */
     private fun chooseNextSplash() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            splashScreen.setSplashScreenTheme(if (Random.nextInt(SPLASH_PICTURE_ONE_IN) == 0) R.style.SplashPicture else Resources.ID_NULL)
+            val preference = UserSettings.get().preference
+            if (preference.getBoolean(SPLASH_PICTURE_CHOSEN, false) && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) extendSplashTime()
+            val picture = Random.nextInt(SPLASH_PICTURE_ONE_IN) == 0
+            splashScreen.setSplashScreenTheme(if (picture) R.style.SplashPicture else Resources.ID_NULL)
+            preference.edit { putBoolean(SPLASH_PICTURE_CHOSEN, picture) }
         }
+    }
+
+    /** The system removes the splash screen with the first drawn frame, so that frame waits. Loading goes on meanwhile */
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun extendSplashTime() {
+        val start = Process.getStartUptimeMillis()
+        // Only when the process was started for this activity
+        if (SystemClock.uptimeMillis() - start > MAX_SPLASH_MILLIS) return
+        var end = 0L
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                val now = SystemClock.uptimeMillis()
+                if (end == 0L) {
+                    end = start + ((now - start) * 3 / 2).coerceIn(MIN_SPLASH_MILLIS, MAX_SPLASH_MILLIS)
+                    content.postDelayed({ content.invalidate() }, end - now)
+                }
+                if (now < end) return false
+                content.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
     }
 
     private fun setupContent() {
