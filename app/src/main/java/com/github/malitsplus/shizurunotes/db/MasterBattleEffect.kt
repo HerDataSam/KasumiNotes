@@ -16,6 +16,7 @@ import com.github.malitsplus.shizurunotes.data.EffectAction
 import com.github.malitsplus.shizurunotes.data.EffectText
 import com.github.malitsplus.shizurunotes.data.Enemy
 import com.github.malitsplus.shizurunotes.data.Skill
+import com.github.malitsplus.shizurunotes.data.taggedText
 
 /***
  * Battle effects with their values. The effect tables only have words like (대), but extra_effect_data names the
@@ -26,9 +27,9 @@ class MasterBattleEffect {
 
     /***
      * @param effects effects with the values in the text
-     * @param others descriptions of the values that don't belong to a size word
+     * @param others descriptions of the values that are not in the text of the effects
      */
-    class Result(val effects: List<BattleEffect>, val others: List<String>)
+    class Result(val effects: List<BattleEffect>, val others: List<CharSequence>)
 
     /***
      * @param prefix table prefix of the hidden enemies
@@ -64,9 +65,11 @@ class MasterBattleEffect {
                 if (note != null) append("\n").append(I18N.getString(note), RelativeSizeSpan(0.85f), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
-        val others = actions.filterKeys { it.type in DESCRIBED_TYPES && it !in used }.values
+        val others = actions.filterKeys {
+            it.type in DESCRIBED_TYPES && it !in used && effects.none { effect -> it.isWrittenIn(effect.description.toString()) }
+        }.values
             .map { (enemy, skill, action) -> action.parameter.localizedDetail(skill.enemySkillLevel, enemy.property, null) }
-        return Result(effects, others.distinct())
+        return Result(effects, others.distinct().map { taggedText(it) })
     }
 
     /** Enemies that the hidden enemies summon to cast effects later in the battle */

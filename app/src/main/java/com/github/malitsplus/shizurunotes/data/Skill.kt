@@ -1,6 +1,7 @@
 package com.github.malitsplus.shizurunotes.data
 
 import com.github.malitsplus.shizurunotes.utils.withoutNoise
+import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import com.github.malitsplus.shizurunotes.R
@@ -17,6 +18,13 @@ import com.github.malitsplus.shizurunotes.ui.base.BackgroundSpan
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import java.math.BigDecimal
 import java.math.RoundingMode
+
+/** Shows the names of the coefficients, such as ##name##, on a coloured background */
+fun taggedText(text: String): SpannableString = SpannableString(text.replace("##", "  ")).apply {
+    Regex("##.+?##").findAll(text).forEach {
+        setSpan(BackgroundSpan(BackgroundSpan.BACKGROUND_RECT), it.range.first + 1, it.range.last, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+}
 
 /***
  *
@@ -336,26 +344,7 @@ class Skill(
                 builder.length - 1,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
-            val currentLength = builder.length
-            var original = actions[i].parameter.localizedDetail(level, property, enemyProperty)
-            var result: List<MatchResult>? = null
-            if (UserSettings.get().getExpression() == UserSettings.EXPRESSION_ORIGINAL) {
-                result = Regex("""##.+?##""").findAll(original).toList()
-                result.forEach {
-                    original = original.replace(it.value, it.value.replace("##", "  "))
-                }
-            }
-            builder.append(original)
-            if (!result.isNullOrEmpty()) {
-                result.forEach {
-                    builder.setSpan(
-                        BackgroundSpan(BackgroundSpan.BACKGROUND_RECT),
-                        it.range.first + currentLength + 1,
-                        it.range.last + currentLength,
-                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
-                }
-            }
+            builder.append(taggedText(actions[i].parameter.localizedDetail(level, property, enemyProperty)))
             //if (i != actions.size - 1) {
             //    builder.append("\n")
             //}

@@ -42,6 +42,18 @@ class EffectAction(
             else -> number(value(0))
         }
 
+    /** Whether an effect text already has the value, such as 물리 데미지 50％ 컷 */
+    fun isWrittenIn(text: String): Boolean {
+        val compact = text.filterNot { it.isWhitespace() }.replace('％', '%')
+        return when {
+            type == DAMAGE_CUT -> WRITTEN_CUT.findAll(compact).any {
+                it.groupValues[2] == valueText && (it.groupValues[1].isEmpty() || it.groupValues[1] == CUT_KINDS[detail1])
+            }
+            type == BUFF && param == MAX_HP && isReduce -> compact.contains("최대HP가${valueText}감소")
+            else -> false
+        }
+    }
+
     private fun round(value: Double) = Math.round(value * 1e6) / 1e6
 
     private fun number(value: Double) = "%,.2f".format(Locale.US, value).trimEnd('0').removeSuffix(".")
@@ -54,11 +66,17 @@ class EffectAction(
         const val HEAL_DOWN = 59
         const val DAMAGE_CUT = 72
         private const val CURRENT_PERCENT = 3
+        private const val MAX_HP = 0
+        private val WRITTEN_CUT = Regex("""(물리|마법)?데미지(\d+)%컷""")
+
+        /** detail1 of a damage cut, the other value is both */
+        private val CUT_KINDS = mapOf(1 to "물리", 2 to "마법")
     }
 }
 
 /***
- * Puts the values of the actions after the size words in an effect text, such as (대)
+ * Puts the values of the actions after the size words in an effect text, such as (대). Percentages that are already in
+ * the text are values too
  * @param isBonus bonus of a character in an event, where the allies are the characters
  */
 class EffectText(text: String, actions: List<EffectAction>, isBonus: Boolean = false) {
@@ -88,7 +106,7 @@ class EffectText(text: String, actions: List<EffectAction>, isBonus: Boolean = f
             copied = end
         }
         this.text = result.append(text, copied, text.length).toString()
-        valueRanges = ranges
+        valueRanges = ranges + PERCENT.findAll(this.text).map { it.range }.filter { range -> ranges.none { it.first <= range.last && range.first <= it.last } }
         usedActions = used
     }
 
@@ -125,6 +143,8 @@ class EffectText(text: String, actions: List<EffectAction>, isBonus: Boolean = f
 
     private companion object {
         val SIZE = Regex("""\((소|중|대|특대|극대|절대)\)""")
+
+        val PERCENT = Regex("""\d[\d,]*[%％]""")
 
         /** Between two phrases, but not the slash of 물리/마법 */
         val SEPARATOR = Regex("""[.「]|(?<!물리)/|\((소|중|대|특대|극대|절대)\)""")

@@ -55,6 +55,17 @@ class EffectTextTest {
     }
 
     @Test
+    fun writtenValues() {
+        val text = "모든 몬스터가 마법 데미지 50％ 컷 상태가 된다."
+        assertEquals(listOf("50％"), EffectText(text, actions).valueRanges.map { text.substring(it) })
+        val cuts = listOf(1, 2, 3).map { action(72, it, 0, true, 50.0) }
+        assertEquals(listOf(false, true, false), cuts.map { it.isWrittenIn(text) })
+        assertEquals(listOf(true, true, true), cuts.map { it.isWrittenIn("모든 몬스터가 데미지 50％ 컷 상태가 된다.") })
+        assertEquals(false, cuts[1].isWrittenIn("모든 몬스터가 TP 감소 50％ 컷 상태가 된다. 데미지 10％ 컷"))
+        assertEquals(true, action(10, 1, 0, false, 2.0, 30.0).isWrittenIn("모든 캐릭터의 최대 HP가 30％ 감소한다."))
+    }
+
+    @Test
     fun bonusesUseTheSideOfTheCharacters() {
         val bonus = listOf(
             action(10, 10, 400, false, 1.0, 250000.0), action(10, 21, 400, true, 1.0, 1000.0), action(16, 4, 400, false, 500.0)
