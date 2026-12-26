@@ -24,27 +24,22 @@ class EnemyRewardData(
     @Column("reward_type_5") val rewardType5: Int = 0,
     @Column("reward_id_5") val rewardId5: Int = 0,
     @Column("reward_num_5") val rewardNum5: Int = 0,
-    @Column("odds_5") val odds5: Int = 0,
-    val rewardDataList: List<RewardData> = emptyList()
+    @Column("odds_5") val odds5: Int = 0
 ) {
     val enemyRewardData: EnemyRewardData get() = this
 
     val rewardList: List<RewardData> by lazy {
-        if (rewardDataList.isNotEmpty()) {
-            rewardDataList
-        } else {
-            val list = mutableListOf<RewardData>()
-            val types = listOf(rewardType1, rewardType2, rewardType3, rewardType4, rewardType5)
-            val ids = listOf(rewardId1, rewardId2, rewardId3, rewardId4, rewardId5)
-            val nums = listOf(rewardNum1, rewardNum2, rewardNum3, rewardNum4, rewardNum5)
-            val oddsList = listOf(odds1, odds2, odds3, odds4, odds5)
+        val list = mutableListOf<RewardData>()
+        val types = listOf(rewardType1, rewardType2, rewardType3, rewardType4, rewardType5)
+        val ids = listOf(rewardId1, rewardId2, rewardId3, rewardId4, rewardId5)
+        val nums = listOf(rewardNum1, rewardNum2, rewardNum3, rewardNum4, rewardNum5)
+        val oddsList = listOf(odds1, odds2, odds3, odds4, odds5)
 
-            for (i in ids.indices) {
-                if (ids[i] != 0) {
-                    list.add(RewardData(types[i], ids[i], nums[i], oddsList[i]))
-                }
+        for (i in ids.indices) {
+            if (ids[i] != 0) {
+                list.add(RewardData(types[i], ids[i], nums[i], oddsList[i]))
             }
-            list
         }
+        list
     }
 }

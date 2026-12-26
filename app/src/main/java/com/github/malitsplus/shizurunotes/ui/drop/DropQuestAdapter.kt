@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.Item
 import com.github.malitsplus.shizurunotes.data.Quest
+import com.github.malitsplus.shizurunotes.data.isSameDrop
 import com.github.malitsplus.shizurunotes.databinding.ItemDropEquipmentBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemDropEquipmentSimpleBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemHintTextBinding
@@ -63,7 +64,7 @@ class DropQuestAdapter(
                         }
                         sharedEquipment.selectedDrops.value?.let { itemList ->
                             for (item: Item in itemList) {
-                                if (it.rewardId % 10000 == item.itemId % 10000) {
+                                if (isSameDrop(it.rewardId, item.itemId)) {
                                     rewardItem.root.background = mContext.getDrawable(R.drawable.shape_text_border)
                                     break
                                 }

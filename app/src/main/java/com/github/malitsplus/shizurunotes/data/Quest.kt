@@ -39,7 +39,7 @@ class Quest(
 
     fun contains(itemId: Int): Boolean {
         dropList.forEach {
-            if (it.rewardId % 10000 == itemId % 10000) {
+            if (isSameDrop(it.rewardId, itemId)) {
                 return true
             }
         }
@@ -50,7 +50,7 @@ class Quest(
         var point = 0.0
         itemList?.forEach { item ->
             dropList.forEach {
-                if (it.rewardId % 10000 == item.itemId % 10000) {
+                if (isSameDrop(it.rewardId, item.itemId)) {
                     point += it.odds
                 }
             }
@@ -62,7 +62,7 @@ class Quest(
         var odds: Int = 0
         itemList.forEach { item ->
             dropList.forEach {
-                if (it.rewardId % 10000 == item.itemId % 10000) {
+                if (isSameDrop(it.rewardId, item.itemId)) {
                     odds += it.odds
                 }
             }
@@ -75,7 +75,7 @@ class Quest(
             rewardImages.forEach { rewardImage ->
                 waveGroupList.forEach { wave ->
                     wave.dropRewardList?.forEach { drop ->
-                        drop.rewardDataList.forEach { reward ->
+                        drop.rewardList.forEach { reward ->
                             if (reward.rewardId == rewardImage) {
                                 this.add(reward)
                             }
@@ -85,7 +85,7 @@ class Quest(
             }
             waveGroupList.forEach { wave ->
                 wave.dropRewardList?.forEach { drop ->
-                    drop.rewardDataList.forEach { reward ->
+                    drop.rewardList.forEach { reward ->
                         if (reward.rewardType == 4 && !rewardImages.contains(reward.rewardId))
                             this.add(reward)
                     }
@@ -138,3 +138,11 @@ class Quest(
         }
     }
 }
+
+/** An equipment and its pieces differ only in the leading digits: 6-digit ids share the last 4, 8-digit ids the last 6 */
+fun isSameDrop(rewardId: Int, itemId: Int): Boolean =
+    if (rewardId >= 10000000 || itemId >= 10000000) {
+        rewardId >= 10000000 && itemId >= 10000000 && rewardId % 1000000 == itemId % 1000000
+    } else {
+        rewardId % 10000 == itemId % 10000
+    }
