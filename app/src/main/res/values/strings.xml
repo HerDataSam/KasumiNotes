@@ -1373,7 +1373,7 @@
     <string name="content_total_effect">전부 강화한 효과</string>
     <string name="content_boss_s">보스전 %s</string>
     <string name="content_first_clear_reward">첫 클리어 보상</string>
-    <string name="content_phase_extra">EXTRA PHASE</string>
+    <string name="content_phase_extra">보물 퀘스트</string>
     <string name="content_risk_s">위험도 %s</string>
     <string name="menu_princess_knight">프린세스\n나이트 강화</string>
     <string name="menu_tdf">루나의 탑\n차원 단층</string>
