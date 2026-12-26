@@ -5,6 +5,7 @@ import com.github.malitsplus.shizurunotes.data.mergeRanges
 import com.github.malitsplus.shizurunotes.db.ContentRecord
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.LocalDateTime
 
 class ContentTest {
     @Test
@@ -32,6 +33,13 @@ class ContentTest {
         assertEquals("", record.text("missing"))
         assertEquals("x\ny", record.text("b"))
         assertEquals("x y", record.line("b"))
+    }
+
+    @Test
+    fun recordReadsTimesWithSingleDigitHours() {
+        val record = ContentRecord(mapOf("a" to "2025/03/13 8:00:00", "b" to ""))
+        assertEquals(LocalDateTime.of(2025, 3, 13, 8, 0), record.time("a"))
+        assertEquals(null, record.time("b"))
     }
 
     @Test

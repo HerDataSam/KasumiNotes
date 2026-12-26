@@ -24,8 +24,7 @@ class InformationFragment : MenuGridFragment() {
             MenuEntry(R.string.title_abyss, R.drawable.mic_exceed, R.id.action_nav_information_to_nav_abyss),
             MenuEntry(R.string.title_dome, R.drawable.mic_sword, R.id.action_nav_information_to_nav_dome),
             MenuEntry(R.string.title_memorial, R.drawable.mic_restore, R.id.action_nav_information_to_nav_memorial),
-            MenuEntry(R.string.title_tdf, R.drawable.mic_swap_vert, R.id.action_nav_information_to_nav_tdf),
-            MenuEntry(R.string.title_colosseum, R.drawable.mic_chara_target, R.id.action_nav_information_to_nav_colosseum)
+            MenuEntry(R.string.title_tdf, R.drawable.mic_swap_vert, R.id.action_nav_information_to_nav_tdf)
         ),
         R.string.section_growth to listOf(
             MenuEntry(R.string.title_princess_knight, R.drawable.mic_chart, R.id.action_nav_information_to_nav_princess_knight)

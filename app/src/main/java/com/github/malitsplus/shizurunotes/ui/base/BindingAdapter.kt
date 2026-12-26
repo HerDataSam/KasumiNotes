@@ -14,6 +14,9 @@ import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.toColorInt
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import com.github.malitsplus.shizurunotes.data.ScheduleState
 import androidx.databinding.BindingAdapter
 import com.allen.library.SuperTextView
 import com.bumptech.glide.Glide
@@ -162,6 +165,17 @@ fun setSComparisonColor(v: SuperTextView, value: Double) {
 @BindingAdapter("backgroundColorTint")
 fun setBackgroundColorTint(v: MaterialCardView, value: Int) {
     v.backgroundTintList = ResourceManager.get().getColorStateList(value)
+}
+
+@BindingAdapter("scheduleState")
+fun setScheduleState(v: TextView, state: ScheduleState?) {
+    v.isVisible = state != null
+    if (state == null) return
+    v.setText(state.label)
+    v.setBackgroundResource(R.drawable.shape_item_hint_text_background)
+    v.backgroundTintList = ContextCompat.getColorStateList(v.context, state.color)
+    val isColored = state == ScheduleState.ONGOING || state == ScheduleState.UPCOMING
+    v.setTextColor(ContextCompat.getColor(v.context, if (isColored) R.color.black_800 else R.color.textPrimary))
 }
 
 @BindingAdapter("questType")

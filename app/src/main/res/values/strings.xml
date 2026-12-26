@@ -30,9 +30,7 @@
     <string name="event_tab_story">스토리 이벤트</string>
     <string name="event_tab_side_story">사이드 스토리</string>
     <string name="event_badge_rerun">복각</string>
-    <string name="menu_event_always_open">상시 오픈 이벤트 보기</string>
-    <string name="event_always_open_hidden">상시 오픈 이벤트 %d개는 숨겨져 있습니다</string>
-    <string name="event_always_open">상시 오픈</string>
+    <string name="event_always_open">상시</string>
     <string name="event_year_d">%d년</string>
     <string name="event_search_hint">이벤트, 캐릭터 이름 검색</string>
     <string name="event_no_boss">이 이벤트의 보스 데이터가 DB에 없습니다</string>
@@ -537,7 +535,7 @@
     <string name="notification_tower_last_hour_title">루나의 탑 종료 직전</string>
     <string name="notification_tower_last_hour_text">2시간 후 루나의 탑 종료!</string>
 
-    <string name="today_ongoing">진행중</string>
+    <string name="today_ongoing">진행 중</string>
     <string name="today_upcoming">예정</string>
     <string name="today_ended">종료</string>
     <string name="simple_year_date_format">Y년 M월 d일 H시 m분</string>
@@ -1361,7 +1359,6 @@
     <string name="content_block_unknown_d">칸 종류 %d</string>
     <string name="content_board">지도</string>
     <string name="content_bonus">보너스</string>
-    <string name="content_boss">보스</string>
     <string name="content_buddy">버디</string>
     <string name="content_challenge">챌린지</string>
     <string name="content_clear_reward">클리어 보상</string>
@@ -1385,13 +1382,14 @@
     <string name="content_limit_time_d">제한 시간: %d초</string>
     <string name="content_main_reward">주요 보상</string>
     <string name="content_material">재료</string>
-    <string name="content_memorial_floor">층</string>
+    <string name="content_memorial_floor">기억전</string>
     <string name="content_mission">미션</string>
     <string name="content_need_clear_d">필요 클리어 수: %d</string>
     <string name="content_need_power_s">필요 전투력: %s</string>
-    <string name="content_nemesis">네메시스</string>
-    <string name="content_normal_quest">노말 퀘스트</string>
+    <string name="content_memorial_conquest">기억전 제패</string>
+    <string name="content_outpost_quest">전초 퀘스트</string>
     <string name="content_or_more_d">%d 이상</string>
+    <string name="content_past_format">이전 방식</string>
     <string name="content_phase_d">페이즈 %d</string>
     <string name="content_phase_reward">페이즈 보상</string>
     <string name="content_point_s">포인트 %s</string>
@@ -1429,10 +1427,9 @@
     <string name="title_talent_quest">심역 퀘스트</string>
     <string name="title_abyss">심연토벌전</string>
     <string name="title_dome">배틀 스타디움</string>
-    <string name="title_memorial">기억 전투</string>
+    <string name="title_memorial">기억의 전장</string>
     <string name="title_tdf">차원 단층</string>
     <string name="title_travel">여행</string>
-    <string name="title_colosseum">콜로세움</string>
     <string name="title_princess_knight">프린세스 나이트</string>
     <string name="title_caravan">캐러밴</string>
 </resources>

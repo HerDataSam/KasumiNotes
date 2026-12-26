@@ -3,6 +3,7 @@ package com.github.malitsplus.shizurunotes
 import com.github.malitsplus.shizurunotes.common.TextImage
 import com.github.malitsplus.shizurunotes.data.EventType
 import com.github.malitsplus.shizurunotes.data.HatsuneStage
+import com.github.malitsplus.shizurunotes.data.ScheduleState
 import com.github.malitsplus.shizurunotes.db.HatsuneSchedule
 import com.github.malitsplus.shizurunotes.db.MasterHatsune
 import org.junit.Assert.assertEquals
@@ -71,6 +72,31 @@ class HatsuneStageTest {
         )
         for (query in listOf("", "라이트프린", "세스 re:m", "우즈키")) assertTrue(query, stage.matches(query))
         assertFalse(stage.matches("유이"))
+    }
+
+    private fun run(id: Int, start: LocalDateTime, end: LocalDateTime) = HatsuneStage(id, start, start, end, "")
+
+    @Test
+    fun listStartsAtTheOngoingOrTheNextEvent() {
+        val ended = run(1, time.minusDays(20), time.minusDays(10))
+        val ongoing = run(2, time.minusDays(1), time.plusDays(5))
+        val next = run(3, time.plusDays(10), time.plusDays(20))
+        val later = run(4, time.plusDays(30), time.plusDays(40))
+        val open = LocalDateTime.of(2030, 12, 30, 14, 59)
+        val alwaysOpen = run(5, open, open)
+        val all = listOf(alwaysOpen, ended, later, ongoing, next)
+        assertEquals(listOf(4, 3, 2, 1, 5), HatsuneStage.sort(all).map { it.eventId })
+        assertEquals(ongoing, HatsuneStage.current(all, time))
+        assertEquals(next, HatsuneStage.current(all - ongoing, time))
+        assertEquals(null, HatsuneStage.current(listOf(ended, alwaysOpen), time))
+    }
+
+    @Test
+    fun scheduleStates() {
+        val states = listOf(time.minusDays(1) to time, time.plusDays(1) to time.plusDays(2), time.minusDays(2) to time.minusDays(1))
+            .map { (start, end) -> ScheduleState.of(start, end, time) }
+        assertEquals(listOf(ScheduleState.ONGOING, ScheduleState.UPCOMING, ScheduleState.ENDED), states)
+        assertEquals(ScheduleState.ALWAYS_OPEN, ScheduleState.of(time.minusYears(1), time.withYear(2030), time))
     }
 
     @Test

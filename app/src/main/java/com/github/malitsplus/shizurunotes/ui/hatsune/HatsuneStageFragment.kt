@@ -6,7 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.SearchView
-import androidx.core.content.edit
+import androidx.core.view.doOnLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
@@ -23,7 +23,6 @@ import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelHatsune
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelHatsuneFactory
-import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.google.android.material.tabs.TabLayout
 
 class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
@@ -34,6 +33,7 @@ class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
     )
     private var selectedTab = 0
     private var searchText = ""
+    private var isPositioned = false
 
     private lateinit var binding: FragmentHatsuneStageBinding
     private lateinit var sharedHatsune: SharedViewModelHatsune
@@ -46,6 +46,7 @@ class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
         savedInstanceState?.let {
             selectedTab = it.getInt(SELECTED_TAB)
             searchText = it.getString(SEARCH_TEXT).orEmpty()
+            isPositioned = it.getBoolean(IS_POSITIONED)
         }
         sharedHatsune = ViewModelProvider(requireActivity())[SharedViewModelHatsune::class.java]
         hatsuneStageVM =
@@ -73,7 +74,6 @@ class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setTabs()
-        setMenu()
         setSearch()
         sharedHatsune.loadData()
         sharedHatsune.hatsuneStageList.observe(viewLifecycleOwner, Observer {
@@ -83,6 +83,11 @@ class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
                 View.GONE
             }
             updateList()
+            // Later the list keeps its own position
+            if (!isPositioned && it.isNotEmpty()) {
+                isPositioned = true
+                if (searchText.isEmpty()) scrollToCurrent()
+            }
         })
         binding.hatsuneStageToolbar.setNavigationOnClickListener {
             it.findNavController().navigateUp()
@@ -103,29 +108,14 @@ class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
             addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
                 override fun onTabSelected(tab: TabLayout.Tab) {
                     selectedTab = tab.position
-                    updateMenu()
                     updateList()
-                    binding.hatsuneStageRecycler.scrollToPosition(0)
+                    if (searchText.isEmpty()) scrollToCurrent() else binding.hatsuneStageRecycler.scrollToPosition(0)
                 }
 
                 override fun onTabUnselected(tab: TabLayout.Tab) {}
 
                 override fun onTabReselected(tab: TabLayout.Tab) {}
             })
-        }
-    }
-
-    private fun setMenu() {
-        val preference = UserSettings.get().preference
-        binding.hatsuneStageToolbar.apply {
-            updateMenu()
-            setOnMenuItemClickListener {
-                if (it.itemId != R.id.menu_event_always_open) return@setOnMenuItemClickListener false
-                preference.edit { putBoolean(UserSettings.EVENT_SHOW_ALWAYS_OPEN, !showAlwaysOpen) }
-                it.isChecked = showAlwaysOpen
-                updateList()
-                true
-            }
         }
     }
 
@@ -158,24 +148,27 @@ class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
         }
     }
 
-    private fun updateMenu() {
-        binding.hatsuneStageToolbar.menu.findItem(R.id.menu_event_always_open).apply {
-            isVisible = eventTabs[selectedTab].second.contains(EventType.Hatsune)
-            isChecked = showAlwaysOpen
-        }
+    private fun updateList() {
+        hatsuneStageAdapter.setUpdatedList(hatsuneStageVM.getViewList(eventTabs[selectedTab].second, searchText))
     }
 
-    private val showAlwaysOpen: Boolean
-        get() = UserSettings.get().preference.getBoolean(UserSettings.EVENT_SHOW_ALWAYS_OPEN, false)
-
-    private fun updateList() {
-        hatsuneStageAdapter.setUpdatedList(hatsuneStageVM.getViewList(eventTabs[selectedTab].second, showAlwaysOpen, searchText))
+    /** Shows the current event a little above the middle, below a part of the next events */
+    private fun scrollToCurrent() {
+        val current = hatsuneStageVM.getCurrent(eventTabs[selectedTab].second)
+        val position = hatsuneStageAdapter.list.indexOfFirst { current != null && it.data === current }.coerceAtLeast(0)
+        with(binding.hatsuneStageRecycler) {
+            doOnLayout {
+                // A scroll requested during the layout is lost
+                post { (layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(position, (height * CURRENT_OFFSET).toInt()) }
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(SELECTED_TAB, selectedTab)
         outState.putString(SEARCH_TEXT, searchText)
+        outState.putBoolean(IS_POSITIONED, isPositioned)
     }
 
     override fun onStageClicked(item: HatsuneStage) {
@@ -189,5 +182,7 @@ class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
     private companion object {
         const val SELECTED_TAB = "selectedTab"
         const val SEARCH_TEXT = "searchText"
+        const val IS_POSITIONED = "isPositioned"
+        const val CURRENT_OFFSET = 0.36f
     }
 }

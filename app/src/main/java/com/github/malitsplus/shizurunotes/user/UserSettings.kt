@@ -44,7 +44,6 @@ class UserSettings private constructor(
         const val EXTERNAL_DATA = "externalData"
         const val CALENDAR_FILTER = "calendarFilter"
         const val TIMELINE_SHOW_CAMPAIGN = "timelineShowCampaign"
-        const val EVENT_SHOW_ALWAYS_OPEN = "eventShowAlwaysOpen"
         const val DROP_QUEST_SIMPLE = "dropQuestSimple"
         const val EXPORT_IMPORT_USER_DATA = "exportImportUserData"
         const val DELETE_USER_DATA = "deleteUserData"

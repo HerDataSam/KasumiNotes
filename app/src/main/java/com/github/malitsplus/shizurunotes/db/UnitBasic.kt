@@ -39,7 +39,8 @@ class UnitBasic(
     val kana: String = ""
 ) {
     companion object {
-        private val DRAWABLE_RESOURCES = intArrayOf(
+        // The index is talent_id
+        val TALENT_ICONS = intArrayOf(
             R.drawable.mic_chara_icon_error,
             R.drawable.unit_talent_001,
             R.drawable.unit_talent_002,
@@ -113,7 +114,7 @@ class UnitBasic(
 
         var talent = talentId
         if (talent > 5) talent = 0
-        chara.talentIcon = DRAWABLE_RESOURCES[talent]
+        chara.talentIcon = TALENT_ICONS[talent]
 
         if (searchAreaWidth < 300) {
             chara.position = "1"

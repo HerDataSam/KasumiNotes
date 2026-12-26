@@ -4,9 +4,12 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 
 class ViewTypeAdapter<E : ViewType<*>>(
-    private var list: MutableList<E> = mutableListOf(),
+    list: MutableList<E> = mutableListOf(),
     private val onItemActionListener: OnItemActionListener? = null
 ) : RecyclerView.Adapter<ViewTypeHolder>() {
+
+    var list: MutableList<E> = list
+        private set
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewTypeHolder {
         return ViewTypeHolder.create(parent, viewType, onItemActionListener)

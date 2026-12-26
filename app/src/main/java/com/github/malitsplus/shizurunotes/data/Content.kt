@@ -10,10 +10,10 @@ enum class ContentPage {
     TALENT_QUEST, TALENT_QUEST_AREA, TALENT_QUEST_DETAIL,
     ABYSS, ABYSS_SCHEDULE, ABYSS_BOSS, ABYSS_QUEST, ABYSS_SCORE,
     DOME, DOME_SCHEDULE, DOME_QUEST, DOME_MISSION,
-    MEMORIAL, MEMORIAL_FLOOR, NEMESIS_AREA, NEMESIS_QUEST, MIROKU,
+    MEMORIAL, MEMORIAL_FLOOR, NEMESIS_AREA, NEMESIS_QUEST,
     TDF, TDF_SCHEDULE, TDF_QUEST, TDF_PHASE,
     TRAVEL, TRAVEL_QUEST, TRAVEL_COST,
-    COLOSSEUM, COLOSSEUM_SCHEDULE, COLOSSEUM_QUEST, COLOSSEUM_MISSION,
+    COLOSSEUM_SCHEDULE, COLOSSEUM_QUEST, COLOSSEUM_MISSION,
     PRINCESS_KNIGHT, KNIGHT_RANK, TALENT_LEVEL, TALENT_SKILL, TEAM_SKILL, ROLE_MASTERY,
     CARAVAN, CARAVAN_SEASON, CARAVAN_BOARD, CARAVAN_SHOP, CARAVAN_BONUS, CARAVAN_TREASURE, CARAVAN_DISH, CARAVAN_BUDDY
 }
@@ -26,6 +26,7 @@ class ContentLink(
 
 /***
  * @param iconRes small bundled icon, 0 = none
+ * @param iconLabel read aloud instead of iconRes
  * @param link null = not clickable
  */
 class ContentRow(
@@ -33,7 +34,9 @@ class ContentRow(
     val subtitle: String = "",
     val iconUrl: String? = null,
     val link: ContentLink? = null,
-    val iconRes: Int = 0
+    val iconRes: Int = 0,
+    val iconLabel: String = "",
+    val state: ScheduleState? = null
 )
 
 /***

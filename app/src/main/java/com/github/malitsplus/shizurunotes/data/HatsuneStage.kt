@@ -63,8 +63,15 @@ class HatsuneStage(
     val badgeText: String
         get() = if (badge == 0) "" else I18N.getString(badge)
 
-    val isAlwaysOpen: Boolean
-        get() = endTime.year >= EventSchedule.ALWAYS_OPEN_YEAR
+    /** Always-open runs have no real dates, side stories are always open but have a real start time */
+    val hasDates: Boolean
+        get() = startTime.year < EventSchedule.ALWAYS_OPEN_YEAR
+
+    fun state(now: LocalDateTime) = ScheduleState.of(startTime, endTime, now)
+
+    /** Most events have ended and all side stories are always open, so these get no chip */
+    val stateChip: ScheduleState?
+        get() = state(LocalDateTime.now()).takeIf { type != EventType.Shiori && it != ScheduleState.ENDED }
 
     val revisedTitle = title.replace("\\n", " ")
 
@@ -76,6 +83,19 @@ class HatsuneStage(
         val text = query.filterNot { it.isWhitespace() }
         return (charaNames + revisedTitle).any { name ->
             name.filterNot { it.isWhitespace() }.contains(text, ignoreCase = true)
+        }
+    }
+
+    companion object {
+        /** Newest first, runs without dates last */
+        fun sort(stages: List<HatsuneStage>) =
+            stages.sortedWith(compareByDescending<HatsuneStage> { it.hasDates }.thenByDescending { it.startTime })
+
+        /** The ongoing event that started last, otherwise the next one to start */
+        fun current(stages: List<HatsuneStage>, now: LocalDateTime): HatsuneStage? {
+            val byState = stages.groupBy { it.state(now) }
+            return byState[ScheduleState.ONGOING]?.maxByOrNull { it.startTime }
+                ?: byState[ScheduleState.UPCOMING]?.minByOrNull { it.startTime }
         }
     }
 }
