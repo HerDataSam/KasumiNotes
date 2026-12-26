@@ -11,6 +11,7 @@ class RewardData(
     val odds: Int
 ) {
     val rewardIcon: String = when (rewardType) {
+        1 -> Statics.ICON_URL.format(rewardId + 30) // character
         2, 8, 12 -> Statics.itemIconUrl(rewardId) // 8 = jewels, 12 = mana
         18 -> Statics.EX_EQUIPMENT_ICON_URL.format(rewardId)
         else -> Statics.EQUIPMENT_ICON_URL.format(rewardId)

@@ -1346,6 +1346,11 @@ class DBHelper private constructor(
         return enemyIds.mapNotNull { enemyMap[it] }
     }
 
+    /** Talents that deal more damage to an enemy */
+    fun getWeakTalents(enemyId: Int): List<Int> = getContentRecords(
+        "SELECT w.* FROM enemy_talent_weakness k JOIN talent_weakness w ON w.resist_id = k.resist_id WHERE k.enemy_id = $enemyId"
+    ).firstOrNull()?.let { record -> (1..5).filter { record.int("talent_$it") > 100 } }.orEmpty()
+
     /***
      * Get rewards of the new content
      * @param table a table name in [ContentTables.rewardKeys]

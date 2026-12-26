@@ -1473,6 +1473,25 @@
     <string name="content_drop_mana_s">드롭 마나: %s</string>
     <string name="content_early_s">빠른 도착: %s</string>
     <string name="content_enemy">적</string>
+    <string name="content_wave_d">웨이브 %d</string>
+    <string name="enemy_level_badge_d" translatable="false">Lv%d</string>
+    <string name="enemy_hp_s" translatable="false">HP %s</string>
+    <string name="enemy_stats">HP %1$s · 물리 방어 %2$s · 마법 방어 %3$s</string>
+    <string name="enemy_weakness_s">약점 %s</string>
+    <string name="reward_source_mission">미션</string>
+    <string name="reward_source_quest">퀘스트</string>
+    <string name="reward_source_score">점수</string>
+    <string name="item_jewel">쥬얼</string>
+    <string name="item_mana">마나</string>
+    <string name="reward_total">전체 보상</string>
+    <string name="reward_total_less">접기</string>
+    <string name="reward_total_more">모두 보기</string>
+    <string name="reward_total_no_picture">칭호와 가구는 빠져 있습니다</string>
+    <string name="reward_total_note_mission">퀘스트 첫 클리어 + 미션 (드롭 제외)</string>
+    <string name="reward_total_note_only_mission">미션 (순위 보상 제외)</string>
+    <string name="reward_total_note_phase">퀘스트 첫 클리어 + 페이즈, 보물 퀘스트 3회 기준 (드롭 제외)</string>
+    <string name="reward_total_note_quest">퀘스트 첫 클리어 (드롭 제외)</string>
+    <string name="reward_total_note_score">보스 첫 클리어 + 점수 최고 단계까지 (드롭 제외)\n보스 도전, 격파 보상은 별도</string>
     <string name="content_enemy_team">상대 편성</string>
     <string name="content_enemy_team_highest">상대 편성 (가장 높은 레벨 구간)</string>
     <string name="content_first_clear_score_s">첫 클리어 점수 보너스: %s</string>

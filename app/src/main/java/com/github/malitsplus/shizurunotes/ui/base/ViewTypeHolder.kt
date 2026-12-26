@@ -14,6 +14,10 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.databinding.ItemEquipmentLevelBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemStepperBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemSectionBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemTabsBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemRewardTotalBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemEnemyWaveBinding
+import com.github.malitsplus.shizurunotes.ui.hatsune.OnWaveClickListener
 import com.github.malitsplus.shizurunotes.ui.equipment.OnEquipmentActionListener
 
 sealed class ViewTypeHolder(
@@ -68,12 +72,42 @@ sealed class ViewTypeHolder(
                 val section = (item as SectionVT).data
                 sectionTitle.text = section.title
                 sectionCount.text = section.rows.size.toString()
-                sectionArrow.rotation = if (section.isExpanded) 90f else 0f
+                sectionArrow.rotation = if (section.isExpanded) 180f else 0f
                 ViewCompat.setStateDescription(
                     root, I18N.getString(if (section.isExpanded) R.string.section_expanded else R.string.section_collapsed)
                 )
                 root.setOnClickListener { (onItemActionListener as OnContentClickListener).onSectionClick(section) }
             }
+        }
+    }
+
+    class TabsViewHolder(
+        binding: ViewDataBinding,
+        onItemActionListener: OnItemActionListener?
+    ) : ViewTypeHolder(binding, onItemActionListener) {
+        override fun bindItem(item: ViewType<*>) {
+            val tabs = (item as TabsVT).data
+            (binding as ItemTabsBinding).tabsChips.setSteps(tabs.labels, tabs.selected) {
+                (onItemActionListener as OnContentClickListener).onTabClick(tabs, it)
+            }
+        }
+    }
+
+    class RewardTotalViewHolder(
+        binding: ViewDataBinding,
+        onItemActionListener: OnItemActionListener?
+    ) : ViewTypeHolder(binding, onItemActionListener) {
+        override fun bindItem(item: ViewType<*>) = (binding as ItemRewardTotalBinding).bind((item as RewardTotalVT).data)
+    }
+
+    class EnemyWaveViewHolder(
+        binding: ViewDataBinding,
+        onItemActionListener: OnItemActionListener?
+    ) : ViewTypeHolder(binding, onItemActionListener) {
+        override fun bindItem(item: ViewType<*>) {
+            val wave = (item as EnemyWaveVT).data
+            (binding as ItemEnemyWaveBinding).bind(wave)
+            binding.root.setOnClickListener { (onItemActionListener as OnWaveClickListener).onWaveClick(wave.waveGroup) }
         }
     }
 
@@ -165,6 +199,9 @@ sealed class ViewTypeHolder(
                 }
                 R.layout.item_stepper -> StepperViewHolder(binding, listener)
                 R.layout.item_section -> SectionViewHolder(binding, listener)
+                R.layout.item_tabs -> TabsViewHolder(binding, listener)
+                R.layout.item_reward_total -> RewardTotalViewHolder(binding, listener)
+                R.layout.item_enemy_wave -> EnemyWaveViewHolder(binding, listener)
 //                R.layout.item_analyze_adjust -> { AnalyzeViewHolder(binding, listener) }
                 else -> {
                     GeneralViewHolder(binding, listener)

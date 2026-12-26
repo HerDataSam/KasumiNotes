@@ -1,6 +1,9 @@
 package com.github.malitsplus.shizurunotes.ui.base
 
 import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.data.EnemyWave
+import com.github.malitsplus.shizurunotes.data.RewardTotal
+import com.github.malitsplus.shizurunotes.data.Tabs
 import com.github.malitsplus.shizurunotes.data.AttackPattern
 import com.github.malitsplus.shizurunotes.data.Chara
 import com.github.malitsplus.shizurunotes.data.CharaEquipmentLink
@@ -224,11 +227,23 @@ data class HatsuneStageVT(
     override val isUserInteractionEnabled: Boolean = true
 ) : ViewType<HatsuneStage>
 
-data class HatsuneWaveVT(
-    override val data: Map.Entry<String, WaveGroup>,
-    override val layoutId: Int = R.layout.item_hatsune_wave,
+data class EnemyWaveVT(
+    override val data: EnemyWave,
+    override val layoutId: Int = R.layout.item_enemy_wave,
     override val isUserInteractionEnabled: Boolean = true
-) : ViewType<Map.Entry<String, WaveGroup>>
+) : ViewType<EnemyWave>
+
+data class RewardTotalVT(
+    override val data: RewardTotal,
+    override val layoutId: Int = R.layout.item_reward_total,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<RewardTotal>
+
+data class TabsVT(
+    override val data: Tabs,
+    override val layoutId: Int = R.layout.item_tabs,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<Tabs>
 
 data class TowerAreaVT(
     override val data: TowerArea,

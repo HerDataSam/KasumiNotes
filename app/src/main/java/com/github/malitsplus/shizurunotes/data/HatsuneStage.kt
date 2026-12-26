@@ -27,6 +27,9 @@ class HatsuneStage(
 
     /** Bonuses of the featured characters in the boss battles */
     var bonuses: List<ContentRow> = emptyList()
+    /** Everything to get from the quests and missions */
+    var rewardTotal: RewardTotal? = null
+    val isRerun get() = originalEventId != 0
     val pattern = DateTimeFormatter.ofPattern(I18N.getString(R.string.text_year_month_day_format))
     val durationString: String
         get() {

@@ -81,6 +81,7 @@ class MasterHatsune {
                 db.getHatsuneItem(hatsune.eventId)?.forEach { hatsune.hatsuneItem.addAll(it.unitMaterials()) }
             }
         }
+        hatsune.rewardTotal = MasterReward().event(hatsune.type, hatsune.eventId, hatsune.startTime, hatsune.endTime, hatsune.isRerun)
         hatsune.isLoaded = true
         return hatsune
     }

@@ -25,18 +25,38 @@ class ContentLink(
 )
 
 /***
+ * Several lists in the same place, one is shown at a time
+ */
+class Tabs(
+    val labels: List<String>,
+    val rows: List<List<ViewType<*>>>
+) {
+    var selected = 0
+}
+
+/***
+ * @param title shown above the enemies, can be empty
+ */
+class EnemyWave(
+    val title: String,
+    val waveGroup: WaveGroup
+)
+
+/***
  * @param iconRes small bundled icon, 0 = none
  * @param iconLabel read aloud instead of iconRes
  * @param link null = not clickable
+ * @param badge short text on the icon, such as the level
  */
 class ContentRow(
-    val title: String,
+    val title: CharSequence,
     val subtitle: CharSequence = "",
     val iconUrl: String? = null,
     val link: ContentLink? = null,
     val iconRes: Int = 0,
     val iconLabel: String = "",
-    val state: ScheduleState? = null
+    val state: ScheduleState? = null,
+    val badge: String = ""
 )
 
 /***

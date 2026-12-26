@@ -5,4 +5,6 @@
     <dimen name="text_margin">16dp</dimen>
     <dimen name="bottom_navigation_height">48dp</dimen>
     <dimen name="legend_height">36dp</dimen>
+    <dimen name="picture_row_margin">8dp</dimen>
+    <dimen name="talent_icon_inline">18dp</dimen>
 </resources>

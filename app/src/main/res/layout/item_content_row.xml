@@ -20,14 +20,31 @@
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp">
 
-        <ImageView
-            style="@style/unitIcon"
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginEnd="12dp"
-            android:importantForAccessibility="no"
-            android:visibility="@{itemModel.iconUrl == null ? View.GONE : View.VISIBLE}"
-            bind:errorHolder="@{R.drawable.mic_chara_icon_error}"
-            bind:imageUrl="@{itemModel.iconUrl}"
-            bind:placeHolder="@{R.drawable.mic_chara_icon_place_holder}" />
+            android:visibility="@{itemModel.iconUrl == null ? View.GONE : View.VISIBLE}">
+
+            <ImageView
+                style="@style/unitIcon"
+                android:importantForAccessibility="no"
+                bind:errorHolder="@{R.drawable.mic_chara_icon_error}"
+                bind:imageUrl="@{itemModel.iconUrl}"
+                bind:placeHolder="@{R.drawable.mic_chara_icon_place_holder}" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/shape_icon_badge"
+                android:paddingHorizontal="3dp"
+                android:textColor="@android:color/white"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:text="@{itemModel.badge}"
+                android:visibility="@{itemModel.badge.empty ? View.GONE : View.VISIBLE}" />
+        </FrameLayout>
 
         <ImageView
             android:layout_width="24dp"

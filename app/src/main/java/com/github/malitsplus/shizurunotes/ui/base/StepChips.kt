@@ -6,14 +6,12 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.TextView
-import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.isVisible
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.Stepper
-import com.github.malitsplus.shizurunotes.databinding.ItemPictureBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemStepperBinding
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -60,15 +58,7 @@ fun ItemStepperBinding.bind(stepper: Stepper) {
         val pictures = stepper.pictures(stepper.selected)
         stepperPictures.isVisible = pictures.isNotEmpty()
         stepperPictures.removeAllViews()
-        pictures.forEach { picture ->
-            with(ItemPictureBinding.inflate(LayoutInflater.from(root.context), stepperPictures, true)) {
-                Glide.with(pictureImage).load(picture.url).placeholder(R.drawable.mic_chara_icon_place_holder)
-                    .error(R.drawable.mic_chara_icon_error).into(pictureImage)
-                pictureCaption.text = picture.caption
-                root.contentDescription = picture.name + " " + picture.caption
-                TooltipCompat.setTooltipText(root, picture.name)
-            }
-        }
+        pictures.forEach { stepperPictures.addPicture(it) }
     }
     if (stepper.iconUrl.isNotEmpty()) stepperValue.loadStartIcon(stepper.iconUrl, 28)
     stepperTitle.text = stepper.title

@@ -28,6 +28,10 @@ class Enemy(
     var breakDurability = false
     var virtualHP = 0
 
+    /** Talents that deal more damage */
+    var weakTalents = emptyList<Int>()
+        private set
+
     fun setBasic(
         unitId: Int,
         name: String,
@@ -54,6 +58,7 @@ class Enemy(
         this.property = property
         this.breakDurability = breakDurability
         this.virtualHP = virtualHP
+        weakTalents = DBHelper.get().getWeakTalents(enemyId)
 
         DBHelper.get().getUnitAttackPattern(unitId)?.forEach {
             attackPatternList.add(it.attackPattern.setItems(skills, atkType))

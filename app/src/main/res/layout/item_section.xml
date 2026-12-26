@@ -32,6 +32,6 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:importantForAccessibility="no"
-            app:srcCompat="@drawable/mic_navigate_next" />
+            app:srcCompat="@drawable/mic_expand_more" />
     </LinearLayout>
 </layout>
