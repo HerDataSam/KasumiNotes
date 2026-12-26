@@ -20,7 +20,9 @@ import com.github.malitsplus.shizurunotes.data.QuestArea
 import com.github.malitsplus.shizurunotes.data.Rarity6Status
 import com.github.malitsplus.shizurunotes.data.SecretDungeon
 import com.github.malitsplus.shizurunotes.data.SecretDungeonPeriod
+import com.github.malitsplus.shizurunotes.data.Section
 import com.github.malitsplus.shizurunotes.data.Skill
+import com.github.malitsplus.shizurunotes.data.Stepper
 import com.github.malitsplus.shizurunotes.data.SrtPanel
 import com.github.malitsplus.shizurunotes.data.TowerArea
 import com.github.malitsplus.shizurunotes.data.WaveGroup
@@ -108,10 +110,17 @@ data class PropertyVT(
 ) : ViewType<Map.Entry<PropertyKey, Int>>
 
 data class EquipmentLevelVT(
-    override val data: Equipment,
+    /** Lowest, highest and selected level */
+    override val data: Triple<Int, Int, Int>,
     override val layoutId: Int = R.layout.item_equipment_level,
     override val isUserInteractionEnabled: Boolean = true
-) : ViewType<Equipment>
+) : ViewType<Triple<Int, Int, Int>>
+
+data class StepperVT(
+    override val data: Stepper,
+    override val layoutId: Int = R.layout.item_stepper,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<Stepper>
 
 data class EquipmentVT(
     override val data: Equipment,
@@ -250,6 +259,12 @@ data class ContentRowVT(
     override val layoutId: Int = if (data.link == null) R.layout.item_content_row else R.layout.item_content_card,
     override val isUserInteractionEnabled: Boolean = true
 ) : ViewType<ContentRow>
+
+data class SectionVT(
+    override val data: Section,
+    override val layoutId: Int = R.layout.item_section,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<Section>
 
 data class HintTextVT(
     override val data: String,

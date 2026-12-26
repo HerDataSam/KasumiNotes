@@ -61,6 +61,15 @@ class UnitBasic(
             R.drawable.unit_role_007,
             R.drawable.unit_role_008
         )
+
+        fun talentName(talentId: Int): String = when (talentId) {
+            1 -> I18N.getString(R.string.talent_1)
+            2 -> I18N.getString(R.string.talent_2)
+            3 -> I18N.getString(R.string.talent_3)
+            4 -> I18N.getString(R.string.talent_4)
+            5 -> I18N.getString(R.string.talent_5)
+            else -> ""
+        }
     }
 
     fun setCharaBasic(chara: Chara) {

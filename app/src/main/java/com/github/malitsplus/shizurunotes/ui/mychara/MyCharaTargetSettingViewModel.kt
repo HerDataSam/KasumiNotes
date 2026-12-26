@@ -30,7 +30,7 @@ class MyCharaTargetSettingViewModel(
             maxCharaContentsEquipment = sharedChara.maxCharaContentsEquipment
             isBookmarked = false
             isBookmarkLocked = false
-            iconUrl = Statics.ITEM_ICON_URL.format(31000)
+            iconUrl = Statics.itemIconUrl(31000)
         }
     }
 }

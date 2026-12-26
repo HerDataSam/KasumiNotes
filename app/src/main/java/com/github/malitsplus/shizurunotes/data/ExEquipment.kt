@@ -87,4 +87,9 @@ class ExSubStatus(val paramType: Int, val values: List<Int>) {
     fun code(step: Int): Int = paramType * 10 + step
 
     fun getText(step: Int): String = ExLoadout.valueText(key, values[step - 1])
+
+    companion object {
+        /** Names of steps 1–5 in the game */
+        val GRADES = listOf("D", "C", "B", "A", "S")
+    }
 }

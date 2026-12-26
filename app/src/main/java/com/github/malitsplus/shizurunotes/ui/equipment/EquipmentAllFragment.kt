@@ -24,7 +24,6 @@ import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelChara
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelCharaEquipmentFactory
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelEquipment
 import com.github.malitsplus.shizurunotes.utils.Utils
-import com.google.android.material.slider.Slider
 import kotlin.math.floor
 import kotlin.math.min
 
@@ -169,8 +168,7 @@ class EquipmentAllFragment : Fragment(), OnEquipmentActionListener<Equipment>, V
     override fun onItemClicked(position: Int) {
     }
 
-    override val onSliderActionListener: Slider.OnChangeListener
-        get() = TODO("Not yet implemented")
+    override fun onLevelChanged(level: Int) {}
 
     override fun onEquipmentClickedListener(equipment: Equipment) {
         TODO("Not yet implemented")

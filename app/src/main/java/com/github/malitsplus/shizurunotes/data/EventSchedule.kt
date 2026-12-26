@@ -125,7 +125,7 @@ class GachaSchedule(
     }
     val iconUrl: String by lazy {
         if (exchangeLineup.isNullOrEmpty()) {
-            Statics.ITEM_ICON_URL.format(31000)
+            Statics.itemIconUrl(31000)
         } else {
             exchangeLineup[0].iconUrl
         }

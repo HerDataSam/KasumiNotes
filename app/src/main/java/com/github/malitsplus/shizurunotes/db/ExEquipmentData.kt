@@ -99,7 +99,9 @@ class ExEquipmentMaxLevel(
 class ExEquipmentEnhanceData(
     @Column("rankup_level") val rankUpLevel: Int,
     @Column("enhance_level") val enhanceLevel: Int,
-    @Column("needed_point") val neededPoint: Int
+    @Column("needed_point") val neededPoint: Int,
+    /** Per point */
+    @Column("needed_mana") val neededMana: Int
 )
 
 class ExEquipmentRankUpData(

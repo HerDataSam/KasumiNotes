@@ -1,13 +1,19 @@
 package com.github.malitsplus.shizurunotes.ui.base
 
+import com.github.malitsplus.shizurunotes.ui.content.OnContentClickListener
+import com.github.malitsplus.shizurunotes.common.I18N
+import androidx.core.view.ViewCompat
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.databinding.ViewDataBinding
 import androidx.recyclerview.widget.RecyclerView
 import com.github.malitsplus.shizurunotes.BR
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.databinding.ItemEquipmentLevelBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemStepperBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemSectionBinding
 import com.github.malitsplus.shizurunotes.ui.equipment.OnEquipmentActionListener
 
 sealed class ViewTypeHolder(
@@ -33,23 +39,50 @@ sealed class ViewTypeHolder(
         override fun bindItem(item: ViewType<*>) {
             super.bindItem(item)
             item as EquipmentLevelVT
-            (binding as ItemEquipmentLevelBinding).equipmentEnhanceLevelSlider.apply {
-                if (item.data.maxEnhanceLevel == 0) {
-                    isEnabled = false
+            val (min, max, level) = item.data
+            val onLevelChange: (Int) -> Unit = { (onItemActionListener as OnEquipmentActionListener<*>).onLevelChanged(it) }
+            with(binding as ItemEquipmentLevelBinding) {
+                val isStep = max - min <= MAX_STEPS
+                equipmentLevelChips.isVisible = isStep
+                equipmentLevelPicker.isVisible = !isStep
+                if (isStep) {
+                    equipmentLevelChips.setSteps((min..max).map { it.toString() }, level - min) { onLevelChange(min + it) }
                 } else {
-                    if (item.data.equipmentId in 130000..139999 && (item.data.equipmentId % 10) == 1) {
-                        valueFrom = 1f
-                        value = item.data.maxEnhanceLevel.toFloat()
-                        binding.selectedLevelInteger.text = item.data.maxEnhanceLevel.toString()
-                    } else {
-                        valueFrom = 0f
-                        value = item.data.maxEnhanceLevel.toFloat()
-                        binding.selectedLevelInteger.text = item.data.maxEnhanceLevel.toString()
-                    }
-                    valueTo = item.data.maxEnhanceLevel.toFloat()
-                    addOnChangeListener((onItemActionListener as OnEquipmentActionListener<*>).onSliderActionListener)
+                    equipmentLevelPicker.setLevels(min, max, level, onLevelChange)
                 }
             }
+        }
+
+        private companion object {
+            /** More levels don't fit in one row of chips */
+            const val MAX_STEPS = 6
+        }
+    }
+
+    class SectionViewHolder(
+        binding: ViewDataBinding,
+        onItemActionListener: OnItemActionListener?
+    ) : ViewTypeHolder(binding, onItemActionListener) {
+        override fun bindItem(item: ViewType<*>) {
+            with(binding as ItemSectionBinding) {
+                val section = (item as SectionVT).data
+                sectionTitle.text = section.title
+                sectionCount.text = section.rows.size.toString()
+                sectionArrow.rotation = if (section.isExpanded) 90f else 0f
+                ViewCompat.setStateDescription(
+                    root, I18N.getString(if (section.isExpanded) R.string.section_expanded else R.string.section_collapsed)
+                )
+                root.setOnClickListener { (onItemActionListener as OnContentClickListener).onSectionClick(section) }
+            }
+        }
+    }
+
+    class StepperViewHolder(
+        binding: ViewDataBinding,
+        onItemActionListener: OnItemActionListener?
+    ) : ViewTypeHolder(binding, onItemActionListener) {
+        override fun bindItem(item: ViewType<*>) {
+            (binding as ItemStepperBinding).bind((item as StepperVT).data)
         }
     }
 
@@ -130,6 +163,8 @@ sealed class ViewTypeHolder(
                 R.layout.item_equipment_level -> {
                     EquipmentLevelViewHolder(binding, listener)
                 }
+                R.layout.item_stepper -> StepperViewHolder(binding, listener)
+                R.layout.item_section -> SectionViewHolder(binding, listener)
 //                R.layout.item_analyze_adjust -> { AnalyzeViewHolder(binding, listener) }
                 else -> {
                     GeneralViewHolder(binding, listener)

@@ -7,6 +7,7 @@ import com.github.malitsplus.shizurunotes.data.EquipmentPiece
 import com.github.malitsplus.shizurunotes.data.GeneralItem
 import com.github.malitsplus.shizurunotes.data.Item
 import com.github.malitsplus.shizurunotes.data.ItemType
+import com.github.malitsplus.shizurunotes.data.LevelCosts
 import com.github.malitsplus.shizurunotes.utils.Utils
 
 class MasterUniqueEquipment {
@@ -20,10 +21,26 @@ class MasterUniqueEquipment {
     }
 
     /***
-     * All materials needed from rank 1 to the highest rank
+     * @return highest enhance level of each rank to the materials of the next rank
      */
-    fun getRankUpMaterials(equipmentId: Int): Map<Item, Int> {
-        return getMaterials(DBHelper.get().getUniqueEquipmentRankUp(equipmentId))
+    fun getRankUps(equipmentId: Int): List<Pair<Int, Map<Item, Int>>> {
+        return DBHelper.get().getUniqueEquipmentRankUp(equipmentId).map { it.unitLevel to getMaterials(listOf(it)) }
+    }
+
+    /***
+     * Total enhance points, also for normal equipment
+     */
+    fun getEnhancePoints(equipment: Equipment, minLevel: Int): LevelCosts {
+        val id = equipment.equipmentId
+        val rows = DBHelper.get().getContentRecords(
+            if (id in Equipment.uniqueEquipmentIdRange)
+                "SELECT enhance_level 'level', total_point FROM unique_equipment_enhance_data WHERE equip_slot = ${id % 10}"
+            else
+                "SELECT equipment_enhance_level 'level', total_point FROM equipment_enhance_data WHERE promotion_level = ${equipment.promotionLevel}"
+        )
+        if (rows.isEmpty()) return LevelCosts(emptyMap())
+        // The lowest level has no row, except unique equipment 2 where it is the cost of crafting
+        return LevelCosts(mapOf(minLevel to 0L) + rows.associate { it.int("level") to it.long("total_point") })
     }
 
     private fun getMaterials(rows: List<Any>): Map<Item, Int> {
@@ -48,6 +65,17 @@ class MasterUniqueEquipment {
             }
 
             else -> null
+        }
+    }
+
+    companion object {
+        /*** Materials to enhance from one level to another. Rank up is needed to go beyond the highest level of a rank */
+        fun remainingRankUps(rankUps: List<Pair<Int, Map<Item, Int>>>, from: Int, to: Int): Map<Item, Int> {
+            val total = linkedMapOf<Int, Pair<Item, Int>>()
+            rankUps.filter { (rankMax) -> rankMax in from until to }.flatMap { it.second.entries }.forEach { (item, count) ->
+                total[item.itemId] = item to (total[item.itemId]?.second ?: 0) + count
+            }
+            return total.values.toMap()
         }
     }
 }

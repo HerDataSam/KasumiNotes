@@ -10,5 +10,5 @@ class GeneralItem(
     override val itemCraftedId: Int,
     override var itemUseRank: Int = 99
 ) : Item {
-    override val iconUrl: String = Statics.ITEM_ICON_URL.format(itemId)
+    override val iconUrl: String = Statics.itemIconUrl(itemId)
 }

@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -19,6 +20,9 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.MapNode
 import com.github.malitsplus.shizurunotes.data.NodeMap
@@ -43,8 +47,10 @@ class NodeMapView @JvmOverloads constructor(
             contentWidth = ((value?.nodes?.maxOfOrNull { it.x } ?: 0) - minX + 1) * cellWidth
             contentHeight = ((value?.nodes?.maxOfOrNull { it.y } ?: 0) - minY + 1) * cellHeight
             resetPosition()
+            loadIcons()
         }
 
+    private val icons = mutableMapOf<String, Drawable>()
     private var nodeById = emptyMap<Int, MapNode>()
     private var minX = 0
     private var minY = 0
@@ -61,6 +67,7 @@ class NodeMapView @JvmOverloads constructor(
 
     private val gap = dp(4)
     private val corner = dp(8)
+    private val radius = dp(38)
     private val rect = RectF()
     private val nodePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val linkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -173,6 +180,10 @@ class NodeMapView @JvmOverloads constructor(
             }
         }
         nodes.filter { isOnScreen(it) }.forEach { node ->
+            if (map?.isRound == true) {
+                drawRound(canvas, node)
+                return@forEach
+            }
             rect.set(
                 centerX(node) - cellWidth / 2 + gap, centerY(node) - cellHeight / 2 + gap,
                 centerX(node) + cellWidth / 2 - gap, centerY(node) + cellHeight / 2 - gap
@@ -180,14 +191,57 @@ class NodeMapView @JvmOverloads constructor(
             nodePaint.color = node.color
             canvas.drawRoundRect(rect, corner, corner, nodePaint)
             textPaint.color = if (ColorUtils.calculateLuminance(node.color) > 0.3) Color.BLACK else Color.WHITE
-            val lines = node.label.split("\n")
-            var y = rect.centerY() - lines.size * textPaint.fontSpacing / 2 - textPaint.fontMetrics.top
-            lines.forEach {
-                canvas.drawText(it, rect.centerX(), y, textPaint)
-                y += textPaint.fontSpacing
-            }
+            drawLines(canvas, node.label, rect.centerX(), rect.centerY())
         }
         canvas.restore()
+    }
+
+    private fun drawLines(canvas: Canvas, text: String, centerX: Float, centerY: Float) {
+        val lines = text.split("\n")
+        var y = centerY - lines.size * textPaint.fontSpacing / 2 - textPaint.fontMetrics.top
+        lines.forEach {
+            canvas.drawText(it, centerX, y, textPaint)
+            y += textPaint.fontSpacing
+        }
+    }
+
+    private fun drawRound(canvas: Canvas, node: MapNode) {
+        val x = centerX(node)
+        val y = centerY(node)
+        val icon = icons[node.iconUrl]
+        if (icon != null) {
+            icon.setBounds((x - radius).toInt(), (y - radius).toInt(), (x + radius).toInt(), (y + radius).toInt())
+            icon.draw(canvas)
+        } else {
+            nodePaint.color = node.color
+            canvas.drawCircle(x, y, radius, nodePaint)
+            textPaint.color = if (ColorUtils.calculateLuminance(node.color) > 0.3) Color.BLACK else Color.WHITE
+            drawLines(canvas, node.label, x, y)
+        }
+        if (node.caption.isEmpty()) return
+        val captionY = y + radius
+        val halfWidth = textPaint.measureText(node.caption) / 2 + gap * 2
+        rect.set(x - halfWidth, captionY - textPaint.fontSpacing / 2, x + halfWidth, captionY + textPaint.fontSpacing / 2)
+        nodePaint.color = Color.BLACK
+        canvas.drawRoundRect(rect, corner, corner, nodePaint)
+        textPaint.color = Color.WHITE
+        drawLines(canvas, node.caption, x, captionY)
+    }
+
+    /** The label stays when the icon can't be loaded */
+    private fun loadIcons() {
+        map?.nodes.orEmpty().map { it.iconUrl }.distinct().filter { it.isNotEmpty() && it !in icons }.forEach { url ->
+            Glide.with(this).load(url).into(object : CustomTarget<Drawable>() {
+                override fun onResourceReady(resource: Drawable, transition: Transition<in Drawable>?) {
+                    icons[url] = resource
+                    invalidate()
+                }
+
+                override fun onLoadCleared(placeholder: Drawable?) {
+                    icons.remove(url)
+                }
+            })
+        }
     }
 
     /** Show the whole width if possible, but keep the text readable */

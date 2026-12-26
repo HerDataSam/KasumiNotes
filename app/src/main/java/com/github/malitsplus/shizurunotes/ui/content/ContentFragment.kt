@@ -13,11 +13,15 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.github.malitsplus.shizurunotes.R
+import com.github.malitsplus.shizurunotes.data.Content
 import com.github.malitsplus.shizurunotes.data.ContentLink
 import com.github.malitsplus.shizurunotes.data.ContentPage
+import com.github.malitsplus.shizurunotes.data.Section
 import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.databinding.FragmentContentBinding
 import com.github.malitsplus.shizurunotes.ui.MainActivity
+import com.github.malitsplus.shizurunotes.ui.base.SectionVT
+import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
 import com.github.malitsplus.shizurunotes.ui.hatsune.OnWaveClickListener
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelClanBattle
@@ -25,6 +29,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 interface OnContentClickListener : OnWaveClickListener {
     fun onLinkClick(link: ContentLink)
+    fun onSectionClick(section: Section)
 }
 
 /***
@@ -70,13 +75,41 @@ class ContentFragment : Fragment(), OnContentClickListener {
         }
         contentVM.content.observe(viewLifecycleOwner) {
             binding.contentProgressBar.isVisible = false
-            binding.contentRecycler.adapter = ViewTypeAdapter(it.rows.toMutableList(), this)
+            savedInstanceState?.getBooleanArray(SECTIONS)?.let { saved ->
+                sections(it).zip(saved.toList()).forEach { (section, isExpanded) -> section.isExpanded = isExpanded }
+            }
+            binding.contentRecycler.adapter = ViewTypeAdapter(visibleRows(it), this)
             binding.contentMap.map = it.map
             binding.contentMap.isVisible = it.map != null
             binding.contentEmptyText.isVisible = it.map == null && it.rows.isEmpty()
         }
         contentVM.load(
             ContentPage.valueOf(requireNotNull(requireArguments().getString(PAGE))), requireArguments().getInt(ID)
+        )
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        ViewModelProvider(this)[ContentViewModel::class.java].content.value?.let {
+            outState.putBooleanArray(SECTIONS, sections(it).map { section -> section.isExpanded }.toBooleanArray())
+        }
+    }
+
+    private fun sections(content: Content) = content.rows.filterIsInstance<SectionVT>().map { it.data }
+
+    private fun visibleRows(content: Content): MutableList<ViewType<*>> = content.rows.flatMap {
+        if (it is SectionVT && it.data.isExpanded) listOf(it) + it.data.rows else listOf(it)
+    }.toMutableList()
+
+    override fun onSectionClick(section: Section) {
+        @Suppress("UNCHECKED_CAST")
+        val adapter = binding.contentRecycler.adapter as ViewTypeAdapter<ViewType<*>>
+        val position = adapter.list.indexOfFirst { it.data === section }
+        if (position == -1) return
+        section.isExpanded = !section.isExpanded
+        adapter.notifyItemChanged(position)
+        adapter.replaceElements(
+            position + 1, if (section.isExpanded) 0 else section.rows.size, if (section.isExpanded) section.rows else emptyList()
         )
     }
 
@@ -107,5 +140,6 @@ class ContentFragment : Fragment(), OnContentClickListener {
         const val PAGE = "page"
         const val ID = "id"
         const val TITLE = "title"
+        const val SECTIONS = "sections"
     }
 }

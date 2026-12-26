@@ -12,6 +12,7 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.ExEquipment
 import com.github.malitsplus.shizurunotes.data.ExLoadout
+import com.github.malitsplus.shizurunotes.data.ExSubStatus
 import com.github.malitsplus.shizurunotes.databinding.FragmentExPickerBinding
 import com.github.malitsplus.shizurunotes.ui.base.ExEquipmentVT
 import com.github.malitsplus.shizurunotes.ui.base.OnItemActionListener
@@ -30,6 +31,9 @@ class ExEquipmentPickerBottomSheet : BottomSheetDialogFragment(), OnExEquipmentP
         ViewModelProvider(requireParentFragment())[CharaDetailsViewModel::class.java]
     }
 
+    /** Index of the sub stat whose grade is changed */
+    private var selectedSubStatus = 0
+
     private lateinit var binding: FragmentExPickerBinding
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -47,10 +51,13 @@ class ExEquipmentPickerBottomSheet : BottomSheetDialogFragment(), OnExEquipmentP
                 this@ExEquipmentPickerBottomSheet
             )
         }
-        binding.exPickerLevel.addOnChangeListener { _, value, fromUser ->
-            if (fromUser) changeEnhance(listOf(value.toInt()))
-        }
+        selectedSubStatus = savedInstanceState?.getInt(SUB_STATUS) ?: 0
         updateEnhance()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(SUB_STATUS, selectedSubStatus)
     }
 
     private fun changeEnhance(enhance: List<Int>) {
@@ -73,38 +80,49 @@ class ExEquipmentPickerBottomSheet : BottomSheetDialogFragment(), OnExEquipmentP
             val level = if (hasLevel) " Lv.${it.getLevel(enhance)}/${it.maxLevel}" else ""
             "${it.name}$level\n${it.getStatText(enhance)}"
         }
-        binding.exPickerLevel.isVisible = hasLevel
-        if (hasLevel) binding.exPickerLevel.apply {
-            value = 0f
-            valueTo = item!!.maxLevel.toFloat()
-            value = item.getLevel(enhance).toFloat()
+        binding.exPickerStep.isVisible = hasLevel || hasSubStatus && enhance.isNotEmpty()
+        if (hasLevel) {
+            binding.exPickerStep.setSteps((0..item!!.maxLevel).map { it.toString() }, item.getLevel(enhance)) { changeEnhance(listOf(it)) }
         }
         binding.exPickerSubStatus.isVisible = hasSubStatus
         binding.exPickerSubStatus.removeAllViews()
         if (hasSubStatus) {
-            val options = item!!.subStatuses.flatMap { sub ->
-                (sub.values.size downTo 1).map { step ->
-                    sub.code(step) to I18N.getString(R.string.ex_equipment_sub_status_step, sub.getText(step), step)
+            selectedSubStatus = selectedSubStatus.coerceIn(0, maxOf(enhance.lastIndex, 0))
+            enhance.forEachIndexed { index, code ->
+                val (sub, step) = findSubStatus(item!!, code) ?: return@forEachIndexed
+                addChip(I18N.getString(R.string.ex_equipment_sub_status_step, sub.getText(step), ExSubStatus.GRADES[step - 1])).apply {
+                    isCheckable = true
+                    isChecked = index == selectedSubStatus
+                    isCloseIconVisible = true
+                    setOnClickListener {
+                        selectedSubStatus = index
+                        updateEnhance()
+                    }
+                    setOnCloseIconClickListener { changeEnhance(enhance.filterIndexed { i, _ -> i != index }) }
                 }
             }
-            enhance.forEachIndexed { index, code ->
-                addChip(options.find { it.first == code }?.second ?: return@forEachIndexed).apply {
-                    isCloseIconVisible = true
-                    setOnClickListener { changeEnhance(enhance.filterIndexed { i, _ -> i != index }) }
-                    setOnCloseIconClickListener { performClick() }
+            enhance.getOrNull(selectedSubStatus)?.let { findSubStatus(item!!, it) }?.let { (sub, step) ->
+                binding.exPickerStep.setSteps(ExSubStatus.GRADES.take(sub.values.size), step - 1) { index ->
+                    changeEnhance(enhance.mapIndexed { i, code -> if (i == selectedSubStatus) sub.code(index + 1) else code })
                 }
             }
             if (enhance.size < ExLoadout.MAX_SUB_STATUS) {
                 addChip(I18N.getString(R.string.ex_equipment_sub_status_add)).setOnClickListener {
                     MaterialAlertDialogBuilder(requireContext())
-                        .setItems(options.map { it.second }.toTypedArray()) { _, which ->
-                            changeEnhance(enhance + options[which].first)
+                        .setItems(item!!.subStatuses.map { it.key.description() }.toTypedArray()) { _, which ->
+                            // Starts at the highest grade
+                            val sub = item.subStatuses[which]
+                            selectedSubStatus = enhance.size
+                            changeEnhance(enhance + sub.code(sub.values.size))
                         }
                         .show()
                 }
             }
         }
     }
+
+    private fun findSubStatus(item: ExEquipment, code: Int): Pair<ExSubStatus, Int>? =
+        item.subStatuses.firstNotNullOfOrNull { sub -> (1..sub.values.size).find { sub.code(it) == code }?.let { sub to it } }
 
     private fun addChip(label: String) = Chip(requireContext()).apply {
         text = label
@@ -134,6 +152,7 @@ class ExEquipmentPickerBottomSheet : BottomSheetDialogFragment(), OnExEquipmentP
 
     companion object {
         private const val SLOT = "slot"
+        private const val SUB_STATUS = "subStatus"
 
         fun newInstance(slot: Int) = ExEquipmentPickerBottomSheet().apply {
             arguments = bundleOf(SLOT to slot)

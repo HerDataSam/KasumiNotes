@@ -34,7 +34,9 @@ public class Statics {
     public static final String FULL_IMAGE_URL = IMAGE_URL + "/card/full/%d.webp";
     public static final String EQUIPMENT_ICON_URL = IMAGE_URL + "/icon/equipment/%d.webp";
     public static final String EX_EQUIPMENT_ICON_URL = IMAGE_URL + "/icon/ex_equipment/%d.webp";
-    public static final String ITEM_ICON_URL = IMAGE_URL + "/icon/item/%d.webp";
+    private static final String ITEM_ICON_URL = IMAGE_URL + "/icon/item/%d.webp";
+    public static final String TALENT_SKILL_ICON_URL = IMAGE_URL + "/icon/talent_skill/%d.webp";
+    public static final String TEAM_SKILL_ICON_URL = IMAGE_URL + "/icon/team_skill/%d.webp";
     //public static final String CONTENTS_MAX_URL_CUSTOM = API_URL + "/contents_max_kr.json";
     public static final String EVENT_BANNER_URL = IMAGE_URL + "/event/%d.webp";
     public static final String SRT_PANEL_URL = IMAGE_URL + "/icon/srt/%d.webp";
@@ -52,4 +54,14 @@ public class Statics {
     //public static String CONTENTS_MAX_URL = API_URL + "/contents_max_kr.json";
     public static String PREFAB_FILE_NAME = "prefabs.zip";
     public static String PREFAB_FILE_URL = API_URL_ABROAD + "/db/" + PREFAB_FILE_NAME;
+
+    /***
+     * The game uses the same picture for both kinds of jewels and for the caravan coins of all seasons
+     */
+    public static String itemIconUrl(int itemId) {
+        int iconId = itemId;
+        if (itemId == 91002) iconId = 91001;
+        else if (itemId > 96001 && itemId < 96100) iconId = 96001;
+        return String.format(java.util.Locale.US, ITEM_ICON_URL, iconId);
+    }
 }

@@ -46,6 +46,13 @@ class ViewTypeAdapter<E : ViewType<*>>(
         }
     }
 
+    fun replaceElements(start: Int, count: Int, data: List<E>) {
+        repeat(count) { list.removeAt(start) }
+        notifyItemRangeRemoved(start, count)
+        list.addAll(start, data)
+        notifyItemRangeInserted(start, data.size)
+    }
+
     fun updateElement(data: E, position: Int) {
         this.list[position] = data
         notifyItemChanged(position)

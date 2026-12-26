@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.findNavController
@@ -14,13 +13,11 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.Equipment
 import com.github.malitsplus.shizurunotes.data.Item
 import com.github.malitsplus.shizurunotes.databinding.FragmentEquipmentBinding
-import com.github.malitsplus.shizurunotes.databinding.ItemEquipmentLevelBinding
+import com.github.malitsplus.shizurunotes.ui.base.EquipmentLevelVT
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
-import com.github.malitsplus.shizurunotes.ui.base.ViewTypeHolder
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelEquipment
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelEquipmentFactory
-import com.google.android.material.slider.Slider
 
 class EquipmentFragment : Fragment(), OnEquipmentActionListener<Equipment> {
 
@@ -43,6 +40,7 @@ class EquipmentFragment : Fragment(), OnEquipmentActionListener<Equipment> {
         equipmentVM =
             ViewModelProvider(this, SharedViewModelEquipmentFactory(sharedEquipment))[EquipmentViewModel::class.java]
         equipment = sharedEquipment.selectedEquipment ?: Equipment.getNull
+        savedInstanceState?.let { equipmentVM.level = it.getInt(LEVEL, equipmentVM.level) }
     }
 
     override fun onCreateView(
@@ -67,7 +65,7 @@ class EquipmentFragment : Fragment(), OnEquipmentActionListener<Equipment> {
                 // disable the default animation
                 itemAnimator = null
 
-                equipmentAdapter.setList(equipmentVM.viewList)
+                equipmentAdapter.setList(equipmentVM.getViewList())
                 adapter = equipmentAdapter
                 layoutManager = GridLayoutManager(requireContext(), maxSpan).apply {
                     spanSizeLookup = spanSize
@@ -75,21 +73,34 @@ class EquipmentFragment : Fragment(), OnEquipmentActionListener<Equipment> {
             }
             this
         }
-        equipmentVM.selectedLevel.observe(viewLifecycleOwner, selectedLevelObserver)
-
     }
 
-    private val selectedLevelObserver = Observer<Int> { level ->
-        for (i in 0 until equipmentAdapter.itemCount) {
-            binding.equipmentRecycler.findViewHolderForAdapterPosition(i)?.let {
-                when (it) {
-                    is ViewTypeHolder.EquipmentLevelViewHolder -> {
-                        (it.binding as ItemEquipmentLevelBinding).selectedLevelInteger.text = level.toString()
-                    }
-                }
-            }
+    /** Only updates what changed, so the level selector keeps the focus while it is used */
+    override fun onLevelChanged(level: Int) {
+        if (level == equipmentVM.level) return
+        equipmentVM.level = level
+        val old = equipmentAdapter.list.toList()
+        val new = equipmentVM.getViewList()
+        val selector = old.indexOfFirst { it is EquipmentLevelVT }
+        val newSelector = new.indexOfFirst { it is EquipmentLevelVT }
+        // Below the selector first, so the positions above stay valid. Not while the list is computing its layout
+        binding.equipmentRecycler.post {
+            replace(old.drop(selector + 1), new.drop(newSelector + 1), selector + 1)
+            replace(old.take(selector), new.take(newSelector), 0)
         }
-        equipmentAdapter.updateElements(equipmentVM.getPropertyViewType(level), 1)
+    }
+
+    private fun replace(old: List<ViewType<*>>, new: List<ViewType<*>>, start: Int) {
+        if (old.map { it.layoutId } == new.map { it.layoutId }) {
+            new.forEachIndexed { index, item -> if (item != old[index]) equipmentAdapter.updateElement(item, start + index) }
+        } else {
+            equipmentAdapter.replaceElements(start, old.size, new)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(LEVEL, equipmentVM.level)
     }
 
     private val spanSize = object : GridLayoutManager.SpanSizeLookup() {
@@ -105,9 +116,6 @@ class EquipmentFragment : Fragment(), OnEquipmentActionListener<Equipment> {
         }
     }
 
-    override val onSliderActionListener: Slider.OnChangeListener
-        get() = equipmentVM.onSliderChangeListener
-
     override fun onItemClickedListener(item: Item) {
         if (Equipment.isDropItem(item.itemId)) {
             sharedEquipment.setDrop(item)
@@ -121,5 +129,9 @@ class EquipmentFragment : Fragment(), OnEquipmentActionListener<Equipment> {
     }
 
     override fun onItemClicked(position: Int) {
+    }
+
+    private companion object {
+        const val LEVEL = "level"
     }
 }

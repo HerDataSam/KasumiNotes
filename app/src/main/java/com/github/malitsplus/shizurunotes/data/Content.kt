@@ -1,7 +1,6 @@
 package com.github.malitsplus.shizurunotes.data
 
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
-import java.util.Locale
 
 /***
  * Pages of the new content. All except those in the menu need an id
@@ -14,7 +13,6 @@ enum class ContentPage {
     TDF, TDF_SCHEDULE, TDF_QUEST, TDF_PHASE,
     TRAVEL, TRAVEL_QUEST, TRAVEL_COST,
     COLOSSEUM_SCHEDULE, COLOSSEUM_QUEST, COLOSSEUM_MISSION,
-    PRINCESS_KNIGHT, KNIGHT_RANK, TALENT_LEVEL, TALENT_SKILL, TEAM_SKILL, ROLE_MASTERY,
     CARAVAN, CARAVAN_SEASON, CARAVAN_BOARD, CARAVAN_SHOP, CARAVAN_BONUS, CARAVAN_TREASURE, CARAVAN_DISH, CARAVAN_BUDDY
 }
 
@@ -40,6 +38,15 @@ class ContentRow(
 )
 
 /***
+ * Rows below a title that can be folded
+ */
+class Section(
+    val title: String,
+    var isExpanded: Boolean,
+    val rows: List<ViewType<*>>
+)
+
+/***
  * @param map shows the node map when not null, ignoring rows
  */
 class Content(
@@ -50,6 +57,7 @@ class Content(
 /***
  * @param links ids of the connected nodes
  * @param description shown after tapping the node
+ * @param iconUrl the label is shown as long as there is no icon
  */
 class MapNode(
     val id: Int,
@@ -59,31 +67,22 @@ class MapNode(
     val color: Int,
     val links: List<Int>,
     val title: String,
-    val description: String
+    val description: String = "",
+    val caption: String = "",
+    val iconUrl: String = "",
+    val stepper: Stepper? = null
 )
 
 /***
  * @param nodes the first node is the start position
+ * @param isRound round nodes with the icon or the label inside and the caption at the bottom edge
  */
 class NodeMap(
     val nodes: List<MapNode>,
     val cellWidthDp: Int,
-    val cellHeightDp: Int
+    val cellHeightDp: Int,
+    val isRound: Boolean = false
 )
-
-object PrincessKnight {
-    private const val TP_CHARGE = 14
-
-    /***
-     * Values of talent_skill_enhance_data and team_skill_enhance_data
-     * 100–103 are whole percents in these two tables, but 1/10000 in role mastery, see [RoleMastery.format]
-     */
-    fun format(parameterType: Int, value: Int): String = when (parameterType) {
-        TP_CHARGE -> "+$value"
-        in 100..103 -> "+$value%"
-        else -> "+%.2f".format(Locale.US, value / 100.0).trimEnd('0').removeSuffix(".") + "%"
-    }
-}
 
 /***
  * Merges consecutive counts with the same value

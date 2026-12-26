@@ -1,0 +1,46 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:fillColor="@color/colorCustom"
+      android:fillType="evenOdd"
+      android:pathData="M12,3l6.5,4.2H5.5z"/>
+  <path
+      android:fillColor="@color/colorCustom"
+      android:fillType="evenOdd"
+      android:pathData="M6,8h12v2H6z"/>
+  <path
+      android:fillColor="@color/colorCustom"
+      android:fillType="evenOdd"
+      android:pathData="M6.5,11h2v7h-2zM9.5,11h1.6v7H9.5zM12.9,11h1.6v7h-1.6zM15.5,11h2v7h-2z"/>
+  <path
+      android:fillColor="@color/colorCustom"
+      android:fillType="evenOdd"
+      android:pathData="M1,19h22v2.5H1z"/>
+  <path
+      android:fillColor="@color/colorCustom"
+      android:fillType="evenOdd"
+      android:pathData="M2,8.2a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0z"/>
+  <path
+      android:fillColor="@color/colorCustom"
+      android:fillType="evenOdd"
+      android:pathData="M1.7,10h3l-0.5,4.5H2.2z"/>
+  <path
+      android:fillColor="@color/colorCustom"
+      android:fillType="evenOdd"
+      android:pathData="M1.5,15.2h3.4V18H1.5z"/>
+  <path
+      android:fillColor="@color/colorCustom"
+      android:fillType="evenOdd"
+      android:pathData="M19.6,8.2a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0z"/>
+  <path
+      android:fillColor="@color/colorCustom"
+      android:fillType="evenOdd"
+      android:pathData="M19.3,10h3l-0.5,4.5h-2z"/>
+  <path
+      android:fillColor="@color/colorCustom"
+      android:fillType="evenOdd"
+      android:pathData="M19.1,15.2h3.4V18h-3.4z"/>
+</vector>

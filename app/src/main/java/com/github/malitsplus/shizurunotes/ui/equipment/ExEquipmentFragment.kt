@@ -34,7 +34,7 @@ class ExEquipmentFragment : Fragment(), OnExEquipmentPickListener, OnCharaClickL
         super.onViewCreated(view, savedInstanceState)
         sharedChara = ViewModelProvider(requireActivity())[SharedViewModelChara::class.java]
         val exVM = ViewModelProvider(this)[ExEquipmentViewModel::class.java]
-        sharedChara.selectedExEquipment?.let { exVM.load(it, sharedChara.charaList.value.orEmpty()) }
+        sharedChara.selectedExEquipment?.let { exVM.load(it, sharedChara.charaList.value.orEmpty(), savedInstanceState?.getIntArray(STEPS)) }
         with(binding) {
             equipmentToolbar.title = sharedChara.selectedExEquipment?.name
             equipmentToolbar.setNavigationOnClickListener { findNavController().navigateUp() }
@@ -50,6 +50,11 @@ class ExEquipmentFragment : Fragment(), OnExEquipmentPickListener, OnCharaClickL
         exVM.viewList.observe(viewLifecycleOwner) { exAdapter.setList(it) }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putIntArray(STEPS, ViewModelProvider(this)[ExEquipmentViewModel::class.java].steps)
+    }
+
     override fun onCharaClickedListener(chara: Chara) {
         sharedChara.mSetSelectedChara(chara)
         sharedChara.backFlag = false
@@ -60,4 +65,8 @@ class ExEquipmentFragment : Fragment(), OnExEquipmentPickListener, OnCharaClickL
     override fun isPassiveActive(item: ExEquipment?) = true
     override fun onExEquipmentPicked(item: ExEquipment?) {}
     override fun onItemClicked(position: Int) {}
+
+    private companion object {
+        const val STEPS = "steps"
+    }
 }

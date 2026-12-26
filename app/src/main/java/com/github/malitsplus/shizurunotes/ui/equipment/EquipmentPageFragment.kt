@@ -27,7 +27,6 @@ import com.github.malitsplus.shizurunotes.ui.charadetails.OnExEquipmentPickListe
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelChara
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelEquipment
 import com.github.malitsplus.shizurunotes.utils.Utils
-import com.google.android.material.slider.Slider
 
 enum class EquipmentPage(@StringRes val title: Int) {
     EQUIPMENT(R.string.title_equipment),
@@ -137,7 +136,7 @@ class EquipmentPageFragment : Fragment(), OnEquipmentActionListener<Equipment>, 
     override fun isPassiveActive(item: ExEquipment?) = true
     override fun onItemClickedListener(item: Item) {}
     override fun onItemClicked(position: Int) {}
-    override val onSliderActionListener = Slider.OnChangeListener { _, _, _ -> }
+    override fun onLevelChanged(level: Int) {}
 
     companion object {
         private const val PAGE = "page"

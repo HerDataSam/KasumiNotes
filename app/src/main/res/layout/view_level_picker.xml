@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/picker_minus"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/level_minus"
+            app:srcCompat="@drawable/mic_minus" />
+
+        <EditText
+            android:id="@+id/picker_number"
+            android:layout_width="72dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/level_number"
+            android:gravity="center"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="4"
+            android:saveEnabled="false"
+            android:selectAllOnFocus="true"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/picker_plus"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/level_plus"
+            app:srcCompat="@drawable/mic_plus" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/picker_max"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/level_max" />
+    </LinearLayout>
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/picker_slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/level_number"
+        android:saveEnabled="false"
+        android:stepSize="1"
+        android:valueFrom="0"
+        android:valueTo="1"
+        app:tickVisible="false" />
+</merge>
