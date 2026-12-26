@@ -8,4 +8,5 @@
     <dimen name="picture_row_margin">8dp</dimen>
     <dimen name="talent_icon_inline">18dp</dimen>
     <dimen name="star_inline">18dp</dimen>
+    <dimen name="relic_size">76dp</dimen>
 </resources>

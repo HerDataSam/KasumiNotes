@@ -34,11 +34,15 @@ class MasterBattleEffect {
      * @param prefix table prefix of the hidden enemies
      * @param contentType content_type of extra_effect_data
      * @param targets wave group ids or quest ids, depending on the content
+     * @param enemyIds hidden enemies when they are not in extra_effect_data
      */
-    fun getEffects(table: String, questId: Int, prefix: String, contentType: Int, targets: List<Int>): Result {
-        val skills = getEnemies(
+    fun getEffects(
+        table: String, questId: Int, prefix: String, contentType: Int, targets: List<Int>, enemyIds: List<Int> = emptyList()
+    ): Result {
+        val enemies = if (enemyIds.isNotEmpty()) db.getEnemies(prefix, enemyIds).map { it.enemy } else getEnemies(
             prefix, "content_type = $contentType AND target_value_1 IN (${targets.filter { it != 0 }.joinToString()})"
-        ).let { it + getSummons(prefix, it) }.flatMap { enemy -> enemy.usedSkills().flatMap { skill -> skill.actions.map { Triple(enemy, skill, it) } } }
+        )
+        val skills = enemies.let { it + getSummons(prefix, it) }.flatMap { enemy -> enemy.usedSkills().flatMap { skill -> skill.actions.map { Triple(enemy, skill, it) } } }
         val actions = skills.associateBy { (_, skill, action) -> action.toEffect(skill) }
         val used = mutableSetOf<EffectAction>()
         val removed = REMOVED_DEFENCES[questId]?.let { value -> listOf(1020, 1040).map { detail ->

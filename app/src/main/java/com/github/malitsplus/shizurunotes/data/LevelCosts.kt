@@ -46,8 +46,17 @@ class ExEnhanceCosts(enhances: List<ExEquipmentEnhanceData>, rankUps: List<ExEqu
     val rankUpMana = LevelCosts.ofSteps(0, newRanks.map { gold[it] ?: 0L })
 }
 
-/** @param name read aloud and shown after a long press */
-class Picture(val url: String, val name: String, val caption: String)
+/***
+ * @param name read aloud and shown after a long press
+ * @param link opened after a tap, null = nothing happens
+ */
+class Picture(val url: String?, val name: String, val caption: String, val link: ContentLink? = null)
+
+/***
+ * @param title shown above the pictures, can be empty
+ * @param link opened after a tap anywhere, null = nothing happens
+ */
+class PictureGrid(val title: String, val pictures: List<Picture>, val link: ContentLink? = null)
 
 /***
  * Value with a few steps to choose from, see StepChips

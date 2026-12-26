@@ -5,6 +5,7 @@ import android.text.Spanned
 import android.text.style.ImageSpan
 import android.text.style.LeadingMarginSpan
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Space
@@ -17,20 +18,30 @@ import com.bumptech.glide.Glide
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.utils.Utils
 import com.github.malitsplus.shizurunotes.common.I18N
+import com.github.malitsplus.shizurunotes.data.ContentLink
 import com.github.malitsplus.shizurunotes.data.Enemy
 import com.github.malitsplus.shizurunotes.data.EnemyWave
 import com.github.malitsplus.shizurunotes.data.Picture
+import com.github.malitsplus.shizurunotes.data.PictureGrid
+import com.github.malitsplus.shizurunotes.data.PointReward
+import com.github.malitsplus.shizurunotes.data.Relic
 import com.github.malitsplus.shizurunotes.data.RewardTotal
 import com.github.malitsplus.shizurunotes.data.roundNumber
+import com.github.malitsplus.shizurunotes.data.shortNumber
 import com.github.malitsplus.shizurunotes.databinding.ItemEnemyRowBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemEnemyWaveBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemPictureBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemPictureGridBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemPointRewardBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemRelicBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemRewardTotalBinding
 import com.github.malitsplus.shizurunotes.db.UnitBasic
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 private const val PICTURES_PER_ROW = 6
 private const val COLLAPSED_ROWS = 2
+private const val GRID_COLUMNS = 5
+private val RELIC_FRAMES = listOf(R.drawable.shape_relic_1, R.drawable.shape_relic_2, R.drawable.shape_relic_3)
 
 /** The name is shown after a long press */
 fun ViewGroup.addPicture(picture: Picture): ItemPictureBinding =
@@ -42,15 +53,47 @@ fun ViewGroup.addPicture(picture: Picture): ItemPictureBinding =
         TooltipCompat.setTooltipText(root, picture.name)
     }
 
-private fun LinearLayout.addPictureRows(rows: List<List<Picture>>) = rows.forEach { pictures ->
+private fun LinearLayout.addPictureRows(rows: List<List<Picture>>, columns: Int = PICTURES_PER_ROW, onClick: ((ContentLink) -> Unit)? = null) = rows.forEach { pictures ->
     val row = LinearLayout(context)
-    pictures.forEach { row.addPicture(it).root.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) }
+    pictures.forEach { picture ->
+        val view = row.addPicture(picture).root
+        view.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        picture.link?.let { link -> view.setOnClickListener { onClick?.invoke(link) } }
+    }
     // Same width in every row
-    if (pictures.size < PICTURES_PER_ROW)
-        row.addView(Space(context), LinearLayout.LayoutParams(0, 0, (PICTURES_PER_ROW - pictures.size).toFloat()))
+    if (pictures.size < columns) row.addView(Space(context), LinearLayout.LayoutParams(0, 0, (columns - pictures.size).toFloat()))
     addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
         topMargin = resources.getDimensionPixelSize(R.dimen.picture_row_margin)
     })
+}
+
+fun ItemPictureGridBinding.bind(grid: PictureGrid, onClick: (ContentLink) -> Unit) {
+    pictureGridTitle.text = grid.title
+    pictureGridTitle.isVisible = grid.title.isNotEmpty()
+    pictureGridArrow.isVisible = grid.link != null
+    pictureGridRows.removeAllViews()
+    pictureGridRows.addPictureRows(grid.pictures.chunked(GRID_COLUMNS), GRID_COLUMNS, onClick)
+    root.setOnClickListener(grid.link?.let { link -> View.OnClickListener { onClick(link) } })
+    root.isClickable = grid.link != null
+}
+
+/** The name is shown as long as there is no picture */
+fun ItemRelicBinding.bind(relic: Relic) {
+    relicFrame.setBackgroundResource(RELIC_FRAMES[(relic.rarity - 1).coerceIn(RELIC_FRAMES.indices)])
+    relicName.text = relic.name
+    relicStars.text = relic.stars
+    relicBadge.text = relic.badge
+    relicBadge.isVisible = relic.markId != 0
+    Glide.with(relicImage).load(relic.iconUrl).into(relicImage)
+    root.contentDescription = listOf(relic.name, relic.stars, relic.badge).joinToString(" ")
+}
+
+fun ItemPointRewardBinding.bind(reward: PointReward) {
+    pointPicture.removeAllViews()
+    pointPicture.addPicture(reward.picture)
+    pointNumber.text = shortNumber(reward.points)
+    root.alpha = if (reward.isReached) 0.4f else 1f
+    root.setBackgroundResource(if (reward.isNext) R.drawable.shape_item_hint_text_background else 0)
 }
 
 fun ItemRewardTotalBinding.bind(total: RewardTotal) {

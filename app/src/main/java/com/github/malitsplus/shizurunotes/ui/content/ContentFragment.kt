@@ -73,6 +73,8 @@ class ContentFragment : Fragment(), OnContentClickListener {
         super.onViewCreated(view, savedInstanceState)
         val contentVM = ViewModelProvider(this)[ContentViewModel::class.java]
         binding.contentToolbar.apply {
+            // An empty title is used inside of tabs, which have their own toolbar
+            binding.contentAppbar.isVisible = linkTitle != ""
             title = linkTitle ?: findNavController().currentDestination?.label
             setNavigationOnClickListener { findNavController().navigateUp() }
         }
@@ -86,7 +88,7 @@ class ContentFragment : Fragment(), OnContentClickListener {
             savedInstanceState?.getIntArray(TABS)?.let { saved ->
                 tabs(it).zip(saved.toList()).forEach { (tabs, selected) -> tabs.selected = selected.coerceIn(tabs.rows.indices) }
             }
-            binding.contentRecycler.adapter = ViewTypeAdapter(visibleRows(it), this)
+            binding.contentRecycler.adapter = ViewTypeAdapter(visibleRows(it.rows), this)
             binding.contentMap.map = it.map
             binding.contentMap.isVisible = it.map != null
             showLegend(it.map?.legend.orEmpty())
@@ -147,20 +149,23 @@ class ContentFragment : Fragment(), OnContentClickListener {
             contentVM.filter = it
             showFilter(content, contentVM)
         }
-        binding.contentRecycler.adapter = ViewTypeAdapter(rows.toMutableList(), this)
+        binding.contentRecycler.adapter = ViewTypeAdapter(visibleRows(rows), this)
     }
 
-    private fun sections(content: Content) = content.rows.filterIsInstance<SectionVT>().map { it.data }
+    private fun sections(content: Content) = allRows(content).flatMap { if (it is TabsVT) it.data.rows.flatten() else listOf(it) }
+        .filterIsInstance<SectionVT>().map { it.data }
 
-    private fun visibleRows(content: Content): MutableList<ViewType<*>> = content.rows.flatMap {
+    private fun allRows(content: Content) = content.rows + content.filters.flatMap { it.second }
+
+    private fun visibleRows(rows: List<ViewType<*>>): MutableList<ViewType<*>> = rows.flatMap {
         when {
             it is SectionVT && it.data.isExpanded -> listOf(it) + it.data.rows
-            it is TabsVT -> listOf(it) + it.data.rows[it.data.selected]
+            it is TabsVT -> listOf(it) + visibleRows(it.data.rows[it.data.selected])
             else -> listOf(it)
         }
     }.toMutableList()
 
-    private fun tabs(content: Content) = content.rows.filterIsInstance<TabsVT>().map { it.data }
+    private fun tabs(content: Content) = allRows(content).filterIsInstance<TabsVT>().map { it.data }
 
     override fun onTabClick(tabs: Tabs, index: Int) {
         if (index == tabs.selected) return
@@ -168,9 +173,9 @@ class ContentFragment : Fragment(), OnContentClickListener {
         val adapter = binding.contentRecycler.adapter as ViewTypeAdapter<ViewType<*>>
         val position = adapter.list.indexOfFirst { it.data === tabs }
         if (position == -1) return
-        val count = tabs.rows[tabs.selected].size
+        val count = visibleRows(tabs.rows[tabs.selected]).size
         tabs.selected = index
-        adapter.replaceElements(position + 1, count, tabs.rows[index])
+        adapter.replaceElements(position + 1, count, visibleRows(tabs.rows[index]))
     }
 
     override fun onSectionClick(section: Section) {
@@ -208,11 +213,13 @@ class ContentFragment : Fragment(), OnContentClickListener {
     override fun onItemClicked(position: Int) {
     }
 
-    private companion object {
-        const val PAGE = "page"
-        const val ID = "id"
-        const val TITLE = "title"
-        const val SECTIONS = "sections"
-        const val TABS = "tabs"
+    companion object {
+        fun embedded(page: ContentPage) = ContentFragment().apply { arguments = bundleOf(PAGE to page.name, TITLE to "") }
+
+        private const val PAGE = "page"
+        private const val ID = "id"
+        private const val TITLE = "title"
+        private const val SECTIONS = "sections"
+        private const val TABS = "tabs"
     }
 }

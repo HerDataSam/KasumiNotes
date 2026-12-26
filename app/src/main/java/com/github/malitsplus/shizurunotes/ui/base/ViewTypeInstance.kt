@@ -2,6 +2,7 @@ package com.github.malitsplus.shizurunotes.ui.base
 
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.EnemyWave
+import com.github.malitsplus.shizurunotes.data.Relic
 import com.github.malitsplus.shizurunotes.data.RewardTotal
 import com.github.malitsplus.shizurunotes.data.Tabs
 import com.github.malitsplus.shizurunotes.data.AttackPattern
@@ -17,6 +18,8 @@ import com.github.malitsplus.shizurunotes.data.HatsuneStage
 import com.github.malitsplus.shizurunotes.data.InGameStatComparison
 import com.github.malitsplus.shizurunotes.data.Item
 import com.github.malitsplus.shizurunotes.data.Minion
+import com.github.malitsplus.shizurunotes.data.PictureGrid
+import com.github.malitsplus.shizurunotes.data.PointReward
 import com.github.malitsplus.shizurunotes.data.Property
 import com.github.malitsplus.shizurunotes.data.PropertyKey
 import com.github.malitsplus.shizurunotes.data.QuestArea
@@ -238,6 +241,24 @@ data class RewardTotalVT(
     override val layoutId: Int = R.layout.item_reward_total,
     override val isUserInteractionEnabled: Boolean = true
 ) : ViewType<RewardTotal>
+
+data class PictureGridVT(
+    override val data: PictureGrid,
+    override val layoutId: Int = R.layout.item_picture_grid,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<PictureGrid>
+
+data class RelicVT(
+    override val data: Relic,
+    override val layoutId: Int = R.layout.item_relic,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<Relic>
+
+data class PointRewardVT(
+    override val data: PointReward,
+    override val layoutId: Int = R.layout.item_point_reward,
+    override val isUserInteractionEnabled: Boolean = false
+) : ViewType<PointReward>
 
 data class TabsVT(
     override val data: Tabs,

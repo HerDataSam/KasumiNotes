@@ -15,6 +15,9 @@ import com.github.malitsplus.shizurunotes.databinding.ItemEquipmentLevelBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemStepperBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemSectionBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemTabsBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemPictureGridBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemPointRewardBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemRelicBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemRewardTotalBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemEnemyWaveBinding
 import com.github.malitsplus.shizurunotes.ui.hatsune.OnWaveClickListener
@@ -91,6 +94,32 @@ sealed class ViewTypeHolder(
                 (onItemActionListener as OnContentClickListener).onTabClick(tabs, it)
             }
         }
+    }
+
+    class PictureGridViewHolder(
+        binding: ViewDataBinding,
+        onItemActionListener: OnItemActionListener?
+    ) : ViewTypeHolder(binding, onItemActionListener) {
+        override fun bindItem(item: ViewType<*>) = (binding as ItemPictureGridBinding).bind((item as PictureGridVT).data) {
+            (onItemActionListener as OnContentClickListener).onLinkClick(it)
+        }
+    }
+
+    class RelicViewHolder(
+        binding: ViewDataBinding,
+        onItemActionListener: OnItemActionListener?
+    ) : ViewTypeHolder(binding, onItemActionListener) {
+        override fun bindItem(item: ViewType<*>) {
+            (binding as ItemRelicBinding).bind((item as RelicVT).data)
+            binding.root.setOnClickListener { onItemActionListener?.onItemClicked(bindingAdapterPosition) }
+        }
+    }
+
+    class PointRewardViewHolder(
+        binding: ViewDataBinding,
+        onItemActionListener: OnItemActionListener?
+    ) : ViewTypeHolder(binding, onItemActionListener) {
+        override fun bindItem(item: ViewType<*>) = (binding as ItemPointRewardBinding).bind((item as PointRewardVT).data)
     }
 
     class RewardTotalViewHolder(
@@ -201,6 +230,9 @@ sealed class ViewTypeHolder(
                 R.layout.item_section -> SectionViewHolder(binding, listener)
                 R.layout.item_tabs -> TabsViewHolder(binding, listener)
                 R.layout.item_reward_total -> RewardTotalViewHolder(binding, listener)
+                R.layout.item_picture_grid -> PictureGridViewHolder(binding, listener)
+                R.layout.item_relic -> RelicViewHolder(binding, listener)
+                R.layout.item_point_reward -> PointRewardViewHolder(binding, listener)
                 R.layout.item_enemy_wave -> EnemyWaveViewHolder(binding, listener)
 //                R.layout.item_analyze_adjust -> { AnalyzeViewHolder(binding, listener) }
                 else -> {

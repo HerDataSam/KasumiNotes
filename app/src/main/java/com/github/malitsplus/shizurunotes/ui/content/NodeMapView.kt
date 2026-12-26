@@ -30,7 +30,9 @@ import com.github.malitsplus.shizurunotes.data.MapNode
 import com.github.malitsplus.shizurunotes.data.NodeMap
 import com.github.malitsplus.shizurunotes.data.NodeState
 import com.google.android.material.color.MaterialColors
+import kotlin.math.cos
 import kotlin.math.sign
+import kotlin.math.sin
 
 /***
  * Node map that can be dragged and zoomed (skill trees, caravan board)
@@ -90,6 +92,7 @@ class NodeMapView @JvmOverloads constructor(
 
     private val gap = dp(6)
     private val arrow = Path()
+    private val hexagon = Path()
     private val corner = dp(8)
     private val radius = dp(38)
     private val rect = RectF()
@@ -299,7 +302,7 @@ class NodeMapView @JvmOverloads constructor(
         }
         // Hides the links behind transparent nodes
         nodePaint.color = backgroundColor
-        canvas.drawCircle(x, y, radius, nodePaint)
+        drawShape(canvas, x, y, radius, nodePaint)
         if (icon != null) {
             icon.alpha = alpha
             icon.setBounds((x - radius).toInt(), (y - radius).toInt(), (x + radius).toInt(), (y + radius).toInt())
@@ -307,7 +310,7 @@ class NodeMapView @JvmOverloads constructor(
         } else {
             nodePaint.color = node.color
             nodePaint.alpha = alpha
-            canvas.drawCircle(x, y, radius, nodePaint)
+            drawShape(canvas, x, y, radius, nodePaint)
             textPaint.color = if (ColorUtils.calculateLuminance(node.color) > 0.3) Color.BLACK else Color.WHITE
             drawLines(canvas, node.label, x, y)
         }
@@ -318,7 +321,7 @@ class NodeMapView @JvmOverloads constructor(
         }
         if (ring != null) {
             ringPaint.color = ContextCompat.getColor(context, ring)
-            canvas.drawCircle(x, y, radius + ringPaint.strokeWidth / 2, ringPaint)
+            drawShape(canvas, x, y, radius + ringPaint.strokeWidth / 2, ringPaint)
         }
         if (node.caption.isEmpty()) return
         val captionY = y + radius
@@ -328,6 +331,23 @@ class NodeMapView @JvmOverloads constructor(
         canvas.drawRoundRect(rect, corner, corner, nodePaint)
         textPaint.color = if (ring == null) Color.WHITE else Color.BLACK
         drawLines(canvas, node.caption, x, captionY)
+    }
+
+    private fun drawShape(canvas: Canvas, x: Float, y: Float, radius: Float, paint: Paint) {
+        if (map?.isHexagon != true) {
+            canvas.drawCircle(x, y, radius, paint)
+            return
+        }
+        hexagon.rewind()
+        for (i in 0 until 6) {
+            // A corner at the top like the icons
+            val angle = Math.PI / 3 * i - Math.PI / 2
+            val pointX = x + radius * cos(angle).toFloat()
+            val pointY = y + radius * sin(angle).toFloat()
+            if (i == 0) hexagon.moveTo(pointX, pointY) else hexagon.lineTo(pointX, pointY)
+        }
+        hexagon.close()
+        canvas.drawPath(hexagon, paint)
     }
 
     /** The label stays when the icon can't be loaded */
@@ -351,7 +371,8 @@ class NodeMapView @JvmOverloads constructor(
         val first = nodeById[focusId] ?: map?.nodes?.firstOrNull()
         if (first == null || width == 0) return
         scroller.forceFinished(true)
-        zoom = (width / contentWidth).coerceIn(MIN_START_ZOOM, 1f)
+        // Wide maps show the whole height
+        zoom = (if (map?.isHexagon == true) height / contentHeight else width / contentWidth).coerceIn(MIN_START_ZOOM, 1f)
         centerX = centerX(first)
         centerY = centerY(first)
         place()

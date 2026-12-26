@@ -15,7 +15,8 @@ enum class ContentPage {
     TDF, TDF_SCHEDULE, TDF_QUEST, TDF_PHASE,
     TRAVEL, TRAVEL_QUEST, TRAVEL_COST,
     COLOSSEUM_SCHEDULE, COLOSSEUM_QUEST, COLOSSEUM_MISSION,
-    CARAVAN, CARAVAN_SEASON, CARAVAN_BOARD, CARAVAN_SHOP, CARAVAN_BONUS, CARAVAN_TREASURE, CARAVAN_DISH, CARAVAN_BUDDY
+    CARAVAN, CARAVAN_SEASON, CARAVAN_BOARD, CARAVAN_SHOP, CARAVAN_BONUS, CARAVAN_TREASURE, CARAVAN_DISH, CARAVAN_BUDDY,
+    LABYRINTH_GUIDE, LABYRINTH_GUILD, LABYRINTH_QUEST, LABYRINTH_EVENT, LABYRINTH_SIGN
 }
 
 class ContentLink(
@@ -115,12 +116,14 @@ enum class NodeState(@StringRes val text: Int) {
  * @param nodes the first node is the start position
  * @param legend meaning of the nodes in named groups
  * @param isRound round nodes with the icon or the label inside and the caption at the bottom edge
+ * @param isHexagon hexagons instead of circles for round nodes
  */
 class NodeMap(
     val nodes: List<MapNode>,
     val cellWidthDp: Int,
     val cellHeightDp: Int,
     val isRound: Boolean = false,
+    val isHexagon: Boolean = false,
     val legend: List<Pair<String, List<MapNode>>> = emptyList()
 )
 

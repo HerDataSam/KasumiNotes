@@ -46,6 +46,7 @@ object ContentTables {
         "mirage_battle_effect" to "quest_id = %d",
         "talent_quest_battle_effect" to "quest_id = %d",
         "tdf_battle_effect" to "quest_id = %d",
+        "labyrinth_difficulty_effect" to "difficulty = %d",
         // The dome effect table has no quest_id, dome_quest_data refers to it
         "dome_battle_effect" to """
             EXISTS (

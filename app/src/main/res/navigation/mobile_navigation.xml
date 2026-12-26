@@ -275,6 +275,13 @@
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right" />
         <action
+            android:id="@+id/action_nav_information_to_nav_labyrinth"
+            app:destination="@id/nav_labyrinth"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
             android:id="@+id/action_nav_information_to_nav_princess_knight"
             app:destination="@id/nav_princess_knight"
             app:enterAnim="@anim/slide_in_right"
@@ -879,6 +886,11 @@
             app:nullable="true"
             android:defaultValue="@null" />
     </fragment>
+    <fragment
+        android:id="@+id/nav_labyrinth"
+        android:name="com.github.malitsplus.shizurunotes.ui.labyrinth.LabyrinthFragment"
+        android:label="@string/title_labyrinth"
+        tools:layout="@layout/fragment_knight" />
     <fragment
         android:id="@+id/nav_princess_knight"
         android:name="com.github.malitsplus.shizurunotes.ui.knight.KnightFragment"

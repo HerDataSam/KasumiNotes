@@ -15,6 +15,13 @@ import java.time.LocalDateTime
 class MasterReward {
     private val db = DBHelper.get()
 
+    /** The points are the same for all difficulties, each step can be reached once */
+    fun labyrinth() = total(
+        R.string.reward_total_note_labyrinth,
+        R.string.reward_source_score to query("SELECT reward_type, reward_id, reward_num FROM labyrinth_point_reward").map(::single),
+        R.string.reward_source_mission to missions("labyrinth_mission", "labyrinth_mission_reward", "1")
+    )
+
     /** The outpost quests have no clear reward in the current data */
     fun abyss(abyssId: Int) = total(
         R.string.reward_total_note_score,
@@ -170,7 +177,7 @@ class MasterReward {
         private const val SEVEN_DAILY = 1
 
         /** Others are titles, furniture and other things without a picture on the server */
-        private val PICTURE_TYPES = setOf(UNIT, 2, 4, 8, 12, EX_EQUIPMENT)
+        private val PICTURE_TYPES = setOf(UNIT, 2, 4, 8, 11, 12, EX_EQUIPMENT)
 
         /** 281xxxxxx–285xxxxxx are the rewards of each talent, in 5 separate tables */
         fun talentQuestTable(rewardGroup: Int) = "talent_quest_clear_reward_0${rewardGroup / 1000000 % 10}"

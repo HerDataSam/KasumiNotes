@@ -42,6 +42,8 @@ public class Statics {
     public static final String CARAVAN_DISH_URL = IMAGE_URL + "/icon/caravan_dish/%d.webp";
     public static final String CARAVAN_CELL_ICON_URL = IMAGE_URL + "/icon/caravan_cell/cell_caravan_icon_%s.webp";
     public static final String CARAVAN_CELL_BASE_URL = IMAGE_URL + "/icon/caravan_cell/cell_caravan_base_%s.webp";
+    public static final String LABYRINTH_ENHANCE_URL = IMAGE_URL + "/icon/labyrinth_enhance/%d.webp";
+    public static final String LABYRINTH_RELIC_URL = IMAGE_URL + "/icon/labyrinth_relic/%d.webp";
     public static final String EVENT_BANNER_URL = IMAGE_URL + "/event/%d.webp";
     public static final String SRT_PANEL_URL = IMAGE_URL + "/icon/srt/%d.webp";
     public static final String UNKNOWN_ICON = IMAGE_URL + "/icon/equipment/999999.webp";

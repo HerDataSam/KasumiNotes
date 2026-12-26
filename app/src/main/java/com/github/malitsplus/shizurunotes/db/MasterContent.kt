@@ -48,6 +48,7 @@ class MasterContent {
     fun getContent(page: ContentPage, id: Int): Content = when (page) {
         ContentPage.CARAVAN_BOARD -> caravanBoard(id)
         ContentPage.CARAVAN_DISH -> caravanDishes()
+        ContentPage.LABYRINTH_GUIDE -> MasterLabyrinth(this).guide()
         else -> Content(getRows(page, id))
     }
 
@@ -84,7 +85,11 @@ class MasterContent {
         ContentPage.CARAVAN_BONUS -> caravanBonus(id)
         ContentPage.CARAVAN_TREASURE -> caravanTreasures()
         ContentPage.CARAVAN_BUDDY -> caravanBuddies()
-        ContentPage.CARAVAN_BOARD, ContentPage.CARAVAN_DISH -> emptyList()
+        ContentPage.LABYRINTH_GUILD -> MasterLabyrinth(this).guild(id)
+        ContentPage.LABYRINTH_QUEST -> MasterLabyrinth(this).quest(id)
+        ContentPage.LABYRINTH_EVENT -> MasterLabyrinth(this).events()
+        ContentPage.LABYRINTH_SIGN -> MasterLabyrinth(this).signs()
+        ContentPage.CARAVAN_BOARD, ContentPage.CARAVAN_DISH, ContentPage.LABYRINTH_GUIDE -> emptyList()
     }
 
     /************************* 심역 퀘스트 **************************/
@@ -646,23 +651,23 @@ class MasterContent {
 
     /*** ********************** Shared **************************/
 
-    private fun query(sql: String) = db.getContentRecords(sql)
+    internal fun query(sql: String) = db.getContentRecords(sql)
 
-    private fun text(id: Int, vararg args: Any): String = if (args.isEmpty()) I18N.getString(id) else I18N.getString(id, *args)
+    internal fun text(id: Int, vararg args: Any): String = if (args.isEmpty()) I18N.getString(id) else I18N.getString(id, *args)
 
-    private fun number(value: Long) = "%,d".format(Locale.US, value)
+    internal fun number(value: Long) = "%,d".format(Locale.US, value)
 
-    private fun row(title: CharSequence, subtitle: String = "", iconUrl: String? = null, talentId: Int = 0) =
+    internal fun row(title: CharSequence, subtitle: String = "", iconUrl: String? = null, talentId: Int = 0) =
         ContentRowVT(ContentRow(title, subtitle, iconUrl, null, talentIcon(talentId), UnitBasic.talentName(talentId)))
 
-    private fun total(total: RewardTotal?): List<ViewType<*>> = listOfNotNull(total?.let { RewardTotalVT(it) })
+    internal fun total(total: RewardTotal?): List<ViewType<*>> = listOfNotNull(total?.let { RewardTotalVT(it) })
 
-    private fun enemyLink(record: ContentRecord, subtitle: String, page: ContentPage, id: Int) = link(
+    internal fun enemyLink(record: ContentRecord, subtitle: String, page: ContentPage, id: Int) = link(
         enemyName(record), listOf(subtitle, enemyStats(record)).filter { it.isNotEmpty() }.joinToString("\n"), page, id, enemyIcon(record),
         badge = enemyLevel(record), linkTitle = record.line("enemy_name")
     )
 
-    private fun link(
+    internal fun link(
         title: CharSequence, subtitle: String, page: ContentPage, id: Int, iconUrl: String? = null, iconRes: Int = 0,
         talentId: Int = 0, state: ScheduleState? = null, badge: String = "", linkTitle: String = title.toString()
     ) = ContentRowVT(
@@ -673,7 +678,7 @@ class MasterContent {
     )
 
     /** Title block of a page */
-    private fun header(
+    internal fun header(
         title: CharSequence, vararg lines: String?, iconUrl: String? = null, talentId: Int = 0, state: ScheduleState? = null, badge: String = ""
     ): List<ViewType<*>> = listOf(
         ContentRowVT(
@@ -688,7 +693,7 @@ class MasterContent {
         query("SELECT * FROM $table WHERE schedule_id = $scheduleId").flatMap { header(text(title), period(it), state = state(it)) }
 
     /** No title when rows is empty */
-    private fun section(title: String, rows: List<ViewType<*>>): List<ViewType<*>> =
+    internal fun section(title: String, rows: List<ViewType<*>>): List<ViewType<*>> =
         if (rows.isEmpty()) rows else listOf(HintTextVT(title)) + rows
 
     private fun schedules(table: String, page: ContentPage) = query("SELECT * FROM $table ORDER BY start_time DESC").map {
@@ -710,7 +715,7 @@ class MasterContent {
 
     private fun difficulty(record: ContentRecord) = text(R.string.content_difficulty_d, record.int("difficulty"))
 
-    private fun limitTime(record: ContentRecord) = text(R.string.content_limit_time_d, record.int("limit_time"))
+    internal fun limitTime(record: ContentRecord) = text(R.string.content_limit_time_d, record.int("limit_time"))
 
     private fun rate(record: ContentRecord) = rate(record.text("score_rate").toDoubleOrNull() ?: 0.0)
 
@@ -724,13 +729,15 @@ class MasterContent {
     }
 
     /** For the parameters see [MasterBattleEffect.getEffects] */
-    private fun effects(table: String, questId: Int, prefix: String, contentType: Int, vararg targets: Int): List<ViewType<*>> {
-        val result = MasterBattleEffect().getEffects(table, questId, prefix, contentType, targets.toList())
+    private fun effects(table: String, questId: Int, prefix: String, contentType: Int, vararg targets: Int): List<ViewType<*>> =
+        effects(MasterBattleEffect().getEffects(table, questId, prefix, contentType, targets.toList()))
+
+    internal fun effects(result: MasterBattleEffect.Result): List<ViewType<*>> {
         return section(text(R.string.content_battle_effect), result.effects.map { BattleEffectVT(it) }) +
                 section(text(R.string.content_effect_values), result.others.map { row(it) })
     }
 
-    private fun waves(prefix: String, waveGroupIds: List<Int>): List<ViewType<*>> =
+    internal fun waves(prefix: String, waveGroupIds: List<Int>): List<ViewType<*>> =
         section(text(R.string.content_enemy), waveGroupIds.filter { it != 0 }.mapNotNull { db.getWaveGroup(prefix, it) }.let { waves ->
             waves.mapIndexed { index, wave ->
                 EnemyWaveVT(EnemyWave(if (waves.size > 1) text(R.string.content_wave_d, index + 1) else "", wave))
@@ -743,17 +750,17 @@ class MasterContent {
 
     private fun rewardData(record: ContentRecord, countPrefix: String) = reward.wide(record, countPrefix)
 
-    private fun rewardRow(record: ContentRecord, subtitle: String): ViewType<*> {
+    internal fun rewardRow(record: ContentRecord, subtitle: String): ViewType<*> {
         val type = record.int("reward_type")
         val id = record.int("reward_id")
         return row(itemName(type, id), subtitle, RewardData(type, id, 0, 0).rewardIcon)
     }
 
-    private fun itemName(rewardType: Int, id: Int) = reward.itemName(rewardType, id)
+    internal fun itemName(rewardType: Int, id: Int) = reward.itemName(rewardType, id)
 
     private fun itemIcon(itemId: Int) = Statics.itemIconUrl(itemId)
 
-    private fun unitIcon(unitId: Int) = Statics.ICON_URL.format(unitId + 30)
+    internal fun unitIcon(unitId: Int) = Statics.ICON_URL.format(unitId + 30)
 
     private fun talentIcon(talentId: Int) = if (talentId in 1..5) UnitBasic.TALENT_ICONS[talentId] else 0
 
@@ -775,7 +782,7 @@ class MasterContent {
 
     private fun enemyLevel(record: ContentRecord) = record.int("enemy_level").takeIf { it > 0 }?.let { "Lv$it" }.orEmpty()
 
-    private fun enemyStats(record: ContentRecord): String {
+    internal fun enemyStats(record: ContentRecord): String {
         val hp = record.long("enemy_hp")
         val defences = listOf("enemy_def", "enemy_magic_def").map { record.int(it) }
         return when {
@@ -789,13 +796,13 @@ class MasterContent {
     /** For titles that are not the name of the enemy */
     private fun enemyLine(record: ContentRecord) = record.line("enemy_name") + "\n" + enemyStats(record)
 
-    private fun enemyIcon(record: ContentRecord): String? = when (val prefabId = record.int("enemy_prefab_id")) {
+    internal fun enemyIcon(record: ContentRecord): String? = when (val prefabId = record.int("enemy_prefab_id")) {
         0 -> null
         in 100000..199999 -> Statics.SHADOW_ICON_URL.format(prefabId + 30)
         else -> Statics.ICON_URL.format(prefabId)
     }
 
-    private companion object {
+    internal companion object {
         /** Events from this id on only happen in special cells */
         const val SPECIAL_EVENTS = 100
         const val TREASURE_REFERENCE = 10003
