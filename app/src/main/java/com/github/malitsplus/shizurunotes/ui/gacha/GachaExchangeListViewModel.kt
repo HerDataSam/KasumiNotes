@@ -13,11 +13,12 @@ import com.github.malitsplus.shizurunotes.ui.calendar.CalendarViewModel
 class GachaExchangeListViewModel(
     sharedCalendar: CalendarViewModel
 ) : ViewModel() {
-    var gachaEvent: GachaSchedule = sharedCalendar.selectedGacha!!
+    private val gachaEvent: GachaSchedule? = sharedCalendar.selectedGacha
 
     val viewList = mutableListOf<ViewType<*>>()
         get() {
             field.clear()
+            val gachaEvent = gachaEvent ?: return field
             field.add(GachaDetailsVT(gachaEvent))
             field.add(TextTagVT(I18N.getString(R.string.gacha_exchange_list)))
             gachaEvent.exchangeLineup.forEach { lineup ->

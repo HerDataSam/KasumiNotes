@@ -37,6 +37,7 @@ class GachaListFragment : Fragment(), OnGachaClickListener<GachaSchedule> {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         sharedCalendar = ViewModelProvider(requireActivity())[CalendarViewModel::class.java]
+        sharedCalendar.initData()
         gachaListVM = ViewModelProvider(this, CalendarViewModelFactory(sharedCalendar))[GachaListViewModel::class.java]
     }
 

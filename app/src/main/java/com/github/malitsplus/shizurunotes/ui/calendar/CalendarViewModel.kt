@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.calendar
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.github.malitsplus.shizurunotes.data.CampaignSchedule
 import com.github.malitsplus.shizurunotes.data.EventSchedule
@@ -13,12 +14,26 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
-class CalendarViewModel : ViewModel() {
+class CalendarViewModel(
+    private val savedState: SavedStateHandle
+) : ViewModel() {
     var allSchedules = mutableListOf<EventSchedule>()
     val scheduleMap = mutableMapOf<String, MutableList<EventSchedule>>()
     val calendarMap = mutableMapOf<String, Calendar>()
-    var selectedDay: String? = null
-    var selectedGacha: GachaSchedule? = null
+
+    // Also restored after the system killed the process
+    var selectedDay: String?
+        get() = savedState["selectedDay"]
+        set(value) {
+            savedState["selectedDay"] = value
+        }
+    var selectedGacha: GachaSchedule?
+        get() = savedState.get<Int>("selectedGachaId")?.let { id ->
+            allSchedules.firstOrNull { it is GachaSchedule && it.id == id } as GachaSchedule?
+        }
+        set(value) {
+            savedState["selectedGachaId"] = value?.id
+        }
 
     private val maxDisplayNum: Int = when (Utils.getScreenRatio()) {
         in 0.0..1.7776 -> 5

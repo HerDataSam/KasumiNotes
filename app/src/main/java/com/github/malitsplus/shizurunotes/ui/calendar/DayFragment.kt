@@ -22,6 +22,7 @@ class DayFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         calendarVM = ViewModelProvider(requireActivity())[CalendarViewModel::class.java]
+        calendarVM.initData()
     }
 
     override fun onCreateView(

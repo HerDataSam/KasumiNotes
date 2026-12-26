@@ -25,6 +25,7 @@ class GachaExchangeListFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         sharedCalendar = ViewModelProvider(requireActivity())[CalendarViewModel::class.java]
+        sharedCalendar.initData()
         gachaExchangeListVM =
             ViewModelProvider(this, CalendarViewModelFactory(sharedCalendar))[GachaExchangeListViewModel::class.java]
     }
