@@ -68,7 +68,6 @@ android {
 }
 
 dependencies {
-    implementation(libs.kspSymbolProcessingApi)
     implementation(libs.appcompat)
     implementation(libs.coreKtx)
     implementation(libs.material)
@@ -77,9 +76,7 @@ dependencies {
     implementation(libs.navigationUiKtx)
     implementation(libs.kotlinReflect)
 
-    //implementation(libs.lifecycleExtensions)
     testImplementation(libs.junit)
-    implementation(libs.legacySupportV4)
     implementation(libs.recyclerview)
     implementation(libs.lifecycleViewmodelKtx)
     implementation(libs.lifecycleLivedataKtx)
@@ -94,7 +91,6 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.gson)
     implementation(libs.preferenceKtx)
-    implementation(libs.guava)
     implementation(libs.viewpager2)
 
     implementation(libs.processPhoenix)
