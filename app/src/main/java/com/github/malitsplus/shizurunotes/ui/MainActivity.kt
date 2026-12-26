@@ -20,6 +20,7 @@ import com.github.malitsplus.shizurunotes.common.UpdateManager
 import com.github.malitsplus.shizurunotes.databinding.ActivityMainBinding
 import com.github.malitsplus.shizurunotes.db.DBHelper
 import com.github.malitsplus.shizurunotes.ui.calendar.CalendarViewModel
+import com.github.malitsplus.shizurunotes.ui.shared.SelectionState
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelChara
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelClanBattle
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelEquipment
@@ -27,6 +28,7 @@ import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelHatsune
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelQuest
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.github.malitsplus.shizurunotes.utils.FileUtils
+import com.github.malitsplus.shizurunotes.utils.LogUtils
 import com.google.android.material.snackbar.Snackbar
 import kotlin.concurrent.thread
 import androidx.core.content.edit
@@ -40,39 +42,93 @@ class MainActivity : AppCompatActivity(),
     private lateinit var sharedQuest: SharedViewModelQuest
     private lateinit var binding: ActivityMainBinding
 
+    private companion object {
+        const val SELECTION = "selection"
+        const val RESTORED = "restored"
+    }
+
     override fun attachBaseContext(base: Context?) {
         super.attachBaseContext(App.localeManager.setLocale(base))
     }
 
+    /***
+     * After the system killed the process, screens can only be restored once the data and the selections in the ViewModels are restored.
+     * Not null while waiting: only the progress bar is shown, then the activity is recreated with this state.
+     */
+    private var pendingState: Bundle? = null
+    private lateinit var selectionState: SelectionState
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
-        setupViews()
+        selectionState = ViewModelProvider(this)[SelectionState::class.java]
+        val processRestarted = savedInstanceState != null && !selectionState.ready
+        if (processRestarted && checkDbFile()) pendingState = savedInstanceState
+        super.onCreate(if (processRestarted) null else savedInstanceState)
+
+        if (pendingState == null) {
+            setupContent()
+        } else {
+            setContentView(R.layout.activity_restoring)
+        }
 
         val defaultCrashHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler(CrashManager(this, defaultCrashHandler))
 
         UpdateManager.with(this).setIActivityCallBack(this)
 
-        when (intent?.action) {
-            Intent.ACTION_SEND -> {
-                if ("text/plain" == intent.type) {
-                    processIntentExtra(intent)
-                }
-            }
-
-            else -> {
-                //
-            }
-        }
-
         setDefaultFontSizePreference()
         initSharedViewModels()
         if (checkDbFile()) {
             loadData()
+            // Updates were not checked while waiting for the restore
+            if (savedInstanceState?.getBoolean(RESTORED) == true && pendingState == null) checkUpdate()
         } else {
             checkUpdate()
             sharedChara.charaList.value = mutableListOf()
+        }
+    }
+
+    private fun setupContent() {
+        selectionState.ready = true
+        binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
+        setupViews()
+
+        if (intent?.action == Intent.ACTION_SEND && "text/plain" == intent.type) {
+            processIntentExtra(intent)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pendingState?.let {
+            outState.clear()
+            outState.putAll(it)
+            outState.putBoolean(RESTORED, true)
+        } ?: outState.putBundle(SELECTION, selectionState.save(ViewModelProvider(this)))
+    }
+
+    private fun restoreSelection() {
+        val restore = selectionState.restore(
+            ViewModelProvider(this), pendingState?.getBundle(SELECTION) ?: Bundle.EMPTY
+        )
+        thread(start = true) {
+            val succeeded = try {
+                restore()
+            } catch (ex: Exception) {
+                LogUtils.file(LogUtils.E, "restoreSelection", ex.message, ex.stackTrace)
+                false
+            }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                if (succeeded) {
+                    selectionState.ready = true
+                    recreate()
+                } else {
+                    // The previous screen can't be restored, start from the first tab
+                    pendingState = null
+                    setupContent()
+                    checkUpdate()
+                }
+            }
         }
     }
 
@@ -101,12 +157,16 @@ class MainActivity : AppCompatActivity(),
         }
         sharedChara = ViewModelProvider(this)[SharedViewModelChara::class.java].apply {
             callBack = this@MainActivity
+            if (pendingState != null) {
+                charaList.observe(this@MainActivity) { restoreSelection() }
+            }
         }
         sharedClanBattle = ViewModelProvider(this)[SharedViewModelClanBattle::class.java]
         sharedQuest = ViewModelProvider(this)[SharedViewModelQuest::class.java]
     }
 
     override fun charaLoadFinished(succeeded: Boolean) {
+        if (!selectionState.ready) return
         if (!succeeded) {
             showSnackBar(R.string.chara_load_failed)
         }

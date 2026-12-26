@@ -15,7 +15,7 @@ class ClanBattleViewPagerAdapter(
     init {
         phaseList.forEach {
             tabFragmentCreator[it.phase - 1] = {
-                ClanBattleDetailsFragment(
+                ClanBattleDetailsFragment.newInstance(
                     it
                 )
             }
