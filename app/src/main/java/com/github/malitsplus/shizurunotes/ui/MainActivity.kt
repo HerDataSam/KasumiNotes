@@ -10,6 +10,7 @@ import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.App
@@ -168,6 +169,13 @@ class MainActivity : AppCompatActivity(),
         val hostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = hostFragment.navController
         binding.bottomNavView.setupWithNavController(navController)
+        binding.bottomNavView.setOnItemSelectedListener { item ->
+            // The default handling restores the screen opened from My Page, which makes My Page unreachable
+            if (item.itemId == R.id.nav_today)
+                navController.popBackStack(R.id.nav_today, inclusive = false, saveState = true)
+            else
+                NavigationUI.onNavDestinationSelected(item, navController)
+        }
         setBottomNavigationVisibility(bottomNavigationVisibility)
     }
 
