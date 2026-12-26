@@ -118,7 +118,7 @@
                             android:layout_marginTop="8dp"
                             android:layout_marginBottom="8dp"
                             app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintStart_toEndOf="@+id/positionIconCharaDetail"
+                            app:layout_constraintStart_toEndOf="@+id/talent_icon"
                             app:layout_constraintTop_toTopOf="parent"
                             bind:imageUrl="@{detailsVM.mutableChara.iconUrl}"
                             bind:errorHolder="@{R.drawable.mic_chara_icon_error}"
@@ -146,25 +146,41 @@
                             app:layout_constraintTop_toBottomOf="@+id/detailsCharaNameKataText" />
 
                         <ImageView
-                            android:id="@+id/positionIconCharaDetail"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_marginStart="16dp"
-                            app:layout_constraintBottom_toTopOf="@+id/talent_icon"
+                            android:id="@+id/talent_icon"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="12dp"
+                            android:contentDescription="@{String.valueOf(detailsVM.mutableChara.talent)}"
+                            android:visibility="@{detailsVM.mutableChara.talent == 0 ? View.INVISIBLE : View.VISIBLE}"
+                            app:layout_constraintBottom_toTopOf="@+id/role_icon"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="@+id/detailsCharaIcon"
-                            bind:src="@{detailsVM.mutableChara.positionIcon}" />
+                            app:layout_constraintTop_toTopOf="@id/detailsCharaIcon"
+                            app:layout_constraintVertical_chainStyle="packed"
+                            bind:src="@{detailsVM.mutableChara.talentIcon}" />
 
                         <ImageView
-                            android:id="@+id/talent_icon"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_marginStart="16dp"
-                            android:contentDescription="@{String.valueOf(detailsVM.mutableChara.talent)}"
-                            app:layout_constraintBottom_toBottomOf="@+id/detailsCharaIcon"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/positionIconCharaDetail"
-                            bind:src="@{detailsVM.mutableChara.talentIcon}" />
+                            android:id="@+id/role_icon"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginTop="4dp"
+                            android:contentDescription="@{detailsVM.mutableChara.roleName}"
+                            android:visibility="@{detailsVM.mutableChara.roleIcon == 0 ? View.GONE : View.VISIBLE}"
+                            app:layout_constraintBottom_toBottomOf="@id/detailsCharaIcon"
+                            app:layout_constraintEnd_toEndOf="@id/talent_icon"
+                            app:layout_constraintStart_toStartOf="@id/talent_icon"
+                            app:layout_constraintTop_toBottomOf="@id/talent_icon"
+                            bind:src="@{detailsVM.mutableChara.roleIcon}" />
+
+                        <TextView
+                            android:id="@+id/detailsCharaRoleText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:text="@{detailsVM.mutableChara.roleName}"
+                            android:textSize="12sp"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toStartOf="@+id/imageView3CharaDetail"
+                            app:layout_constraintTop_toTopOf="parent" />
 
                         <ImageView
                             android:id="@+id/imageView3CharaDetail"
@@ -461,7 +477,7 @@
                                 app:layout_constraintTop_toBottomOf="@id/character_equipments"
                                 app:layout_constraintStart_toStartOf="parent"/>
 
-                            <!--include
+                            <include
                                 layout="@layout/item_chara_unique_equipment_detail"
                                 android:id="@+id/character_unique_equipment_2"
                                 android:layout_width="match_parent"
@@ -469,9 +485,26 @@
                                 android:visibility="@{detailsVM.mutableChara.isUniqueEquipment2Available ? View.VISIBLE : View.GONE}"
                                 app:equipment="@{detailsVM.mutableChara.uniqueEquipment2}"
                                 app:display="@{detailsVM.mutableChara.displaySetting.uniqueEquipment2}"
-                                app:clickListener="@{clickListener}"
-                                app:layout_constraintTop_toBottomOf="@id/character_equipments"
-                                app:layout_constraintStart_toStartOf="parent"/-->
+                                app:startsAtZero="@{true}"
+                                app:layout_constraintTop_toBottomOf="@id/character_unique_equipment"
+                                app:layout_constraintStart_toStartOf="parent"/>
+
+                            <include
+                                layout="@layout/item_chara_ex_equipment"
+                                android:id="@+id/character_ex_equipment"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:chara="@{detailsVM.mutableChara}"
+                                app:layout_constraintTop_toBottomOf="@id/character_unique_equipment_2"
+                                app:layout_constraintStart_toStartOf="parent"/>
+
+                            <androidx.recyclerview.widget.RecyclerView
+                                android:id="@+id/ex_skill_recycler"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:nestedScrollingEnabled="false"
+                                app:layout_constraintTop_toBottomOf="@id/character_ex_equipment"
+                                app:layout_constraintStart_toStartOf="parent"/>
 
                             <View
                                 android:id="@+id/divider3CollapsedDetailView"
@@ -480,7 +513,7 @@
                                 android:layout_marginStart="0dp"
                                 android:layout_marginEnd="0dp"
                                 android:background="?android:attr/listDivider"
-                                app:layout_constraintTop_toBottomOf="@+id/character_unique_equipment"
+                                app:layout_constraintTop_toBottomOf="@+id/ex_skill_recycler"
                                 app:layout_constraintEnd_toEndOf="parent"
                                 app:layout_constraintStart_toStartOf="parent" />
 
@@ -575,6 +608,26 @@
                                 app:layout_constraintEnd_toEndOf="parent"
                                 app:layout_constraintTop_toTopOf="parent" />
 
+                            <androidx.constraintlayout.widget.Barrier
+                                android:id="@+id/statusLabelsBarrier"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:barrierDirection="bottom"
+                                app:constraint_referenced_ids="exSkillLabel,rankBonusLabel,conversionLabel" />
+
+                            <TextView
+                                android:id="@+id/exEquipmentLabel"
+                                style="@style/textTag2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:paddingHorizontal="4dp"
+                                android:text="@string/ex_equipment_applied"
+                                android:visibility="@{detailsVM.mutableChara.isExApplied ? View.VISIBLE : View.GONE}"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/statusLabelsBarrier" />
+
                         </androidx.constraintlayout.widget.ConstraintLayout>
 
                         <View
@@ -598,8 +651,33 @@
                             app:layout_constraintTop_toBottomOf="@id/divider3LabelView"
                             app:layout_constraintStart_toStartOf="parent"
                             app:property="@{detailsVM.mutableChara.charaProperty}"
+                            app:bonus="@{detailsVM.mutableChara.exBonus}"
                             app:combatPower="@{detailsVM.mutableChara.combatPower}"
                             app:loveLevel="@{detailsVM.mutableChara.displaySetting.loveLevel}"/>
+
+                        <LinearLayout
+                            android:id="@+id/roleMasterySection"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="8dp"
+                            android:visibility="@{detailsVM.mutableChara.roleMastery.empty ? View.GONE : View.VISIBLE}"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/charaStatsCharaDetails">
+
+                            <com.google.android.material.switchmaterial.SwitchMaterial
+                                android:id="@+id/roleMasterySwitch"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/role_mastery_apply" />
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:visibility="@{roleMasterySwitch.checked ? View.VISIBLE : View.GONE}"
+                                app:chipTexts="@{detailsVM.mutableChara.roleMasteryTexts}" />
+
+                        </LinearLayout>
 
                         <View
                             android:id="@+id/divider6CharaDetail"
@@ -611,7 +689,7 @@
                             android:background="?android:attr/listDivider"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/charaStatsCharaDetails" />
+                            app:layout_constraintTop_toBottomOf="@id/roleMasterySection" />
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/attackPatternRecycler"

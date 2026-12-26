@@ -8,7 +8,6 @@ import com.github.malitsplus.shizurunotes.common.Statics
 import com.github.malitsplus.shizurunotes.data.action.PassiveAction
 import com.github.malitsplus.shizurunotes.db.DBHelper
 import com.github.malitsplus.shizurunotes.user.UserSettings
-import com.github.malitsplus.shizurunotes.utils.CalcUtils.Companion.calcCombatPower
 import java.lang.Integer.max
 import java.lang.Integer.min
 import java.text.SimpleDateFormat
@@ -36,6 +35,10 @@ class Chara : Cloneable {
     var moveSpeed: Int = 0
     var guildId: Int = 0
     var talent: Int = 1
+    var role: Int = 0
+    var roleName: String = ""
+    @DrawableRes
+    var roleIcon: Int = 0
     var normalAtkCastTime: Double = 0.0
     @DrawableRes
     var positionIcon: Int = 0
@@ -97,6 +100,49 @@ class Chara : Cloneable {
     var uniqueEquipment: Equipment = Equipment.getNull
     var uniqueEquipment2: Equipment = Equipment.getNull
     lateinit var rarity6Status: List<Rarity6Status>
+
+    // EX equipment available for each EX slot, empty without data
+    var exCandidates: List<List<ExEquipment>> = emptyList()
+    val exLoadout: List<ExEquipment?>
+        get() = ExLoadout.resolve(displaySetting.exEquipment, exCandidates)
+    private val activeExEquipments: List<Pair<Int, ExEquipment>>
+        get() = exLoadout.mapIndexedNotNull { slot, item ->
+            if (slot / ExLoadout.SLOTS == displaySetting.exActiveSet && item != null) slot to item else null
+        }
+    private val activeExProperties: List<Property>
+        get() = activeExEquipments.map { (slot, item) -> item.getProperty(getExEnhance(slot)) }
+
+    // With a different talent the stats still apply, but the passive skill doesn't trigger
+    fun isExPassiveActive(item: ExEquipment?): Boolean = item == null || item.talentId == 0 || item.talentId == talent
+    val hasInactiveExPassive: Boolean
+        get() = exLoadout.any { !isExPassiveActive(it) }
+    var exBonus = Property()
+        private set
+    val isExApplied: Boolean
+        get() = activeExEquipments.isNotEmpty()
+
+    fun setExEquipment(slot: Int, exEquipmentId: Int) {
+        // Keep ids that don't exist in the current database
+        val ids = displaySetting.exEquipment ?: exLoadout.map { it?.exEquipmentId ?: 0 }
+        displaySetting.exEquipment = List(ExLoadout.SLOTS * 2) { if (it == slot) exEquipmentId else ids.getOrElse(it) { 0 } }
+        displaySetting.exEnhance = List(ExLoadout.SLOTS * 2) { if (it == slot) emptyList() else getExEnhance(it) }
+    }
+
+    fun getExEnhance(slot: Int): List<Int> = displaySetting.exEnhance?.getOrNull(slot).orEmpty()
+
+    fun setExEnhance(slot: Int, enhance: List<Int>) {
+        // Save the equipment id too, otherwise the default equipment could change after a database update
+        setExEquipment(slot, exLoadout.getOrNull(slot)?.exEquipmentId ?: return)
+        displaySetting.exEnhance = displaySetting.exEnhance?.mapIndexed { i, old -> if (i == slot) enhance else old }
+    }
+
+    // Role mastery at maximum enhancement: role_param_type -> value
+    var roleMastery: Map<Int, Int> = emptyMap()
+    val roleMasteryTexts: List<String>
+        get() = RoleMastery.texts(roleMastery, screenProperty, atkType == 2)
+
+    // Same stats as on the character screen of the game, without passive skills
+    private var screenProperty = Property()
 
     var attackPatternList = mutableListOf<AttackPattern>()
     var skills = mutableListOf<Skill>()
@@ -219,50 +265,37 @@ class Chara : Cloneable {
         iconUrl = String.format(Locale.US, Statics.ICON_URL, prefabId + prefabSetting)
         imageUrl = String.format(Locale.US, Statics.FULL_IMAGE_URL, prefabId + max(30, prefabSetting))
 
-        charaProperty = Property()
-            .plusEqual(rarityProperty[rarity])
-            .plusEqual(rarityGrowthProperty(rarity, level, rank))
-            .plusEqual(storyProperty(displaySetting.loveLevel))
-            .plusEqual(otherStoryProperty())
-            .plusEqual(promotionStatus[rank])
-            .plusEqual(equipmentProperty(equipmentEnhanceList, rank))
-            .plusEqual(if (UserSettings.get().getExpressPassiveAbility()) passiveSkillProperty(rarity, level) else null)
-            .plusEqual(uniqueEquipmentProperty(uniqueEquipmentLevel))
-            .plusEqual(uniqueEquipment2Property(uniqueEquipment2Level))
-            .plusEqual(promotionBonus[rank])
+        charaProperty = propertyWithoutEquipments(rarity, level, rank, uniqueEquipmentLevel, uniqueEquipment2Level)
+            .plus(equipmentProperty(equipmentEnhanceList, rank)).rounded
+        // Based on the sum of all other bonuses, but without passive skills
+        exBonus = ExLoadout.bonus(charaProperty, activeExProperties)
+        charaProperty.plusEqual(exBonus)
+        screenProperty = Property().plusEqual(charaProperty)
+        if (UserSettings.get().getExpressPassiveAbility()) charaProperty.plusEqual(passiveSkillProperty(rarity, level))
 
-        guessProperty = Property()
-            .plusEqual(rarityProperty[displaySetting.rarity])
-            .plusEqual(rarityGrowthProperty(displaySetting.rarity, displaySetting.level, displaySetting.rank))
-            .plusEqual(storyProperty(displaySetting.loveLevel))
-            .plusEqual(otherStoryProperty())
-            .plusEqual(promotionStatus[displaySetting.rank])
-            .plusEqual(
-                if (UserSettings.get().getExpressPassiveAbility()) passiveSkillProperty(
-                    displaySetting.rarity,
-                    displaySetting.level
-                ) else null
-            )
-            .plusEqual(uniqueEquipmentProperty(displaySetting.uniqueEquipment))
-            .plusEqual(uniqueEquipment2Property(displaySetting.uniqueEquipment2))
-            .plusEqual(promotionBonus[rank])
+        // Without equipment, EX equipment bonuses and passive skills, which combatGuess adds
+        guessProperty = propertyWithoutEquipments(
+            displaySetting.rarity, displaySetting.level, displaySetting.rank,
+            displaySetting.uniqueEquipment, displaySetting.uniqueEquipment2
+        )
 
         displayPromotionBonus = promotionBonus[rank] != null
     }
 
     fun combatGuess(equipmentEnhanceList: List<Int> = displaySetting.equipment): Int {
-        val newProperty = guessProperty.plus(equipmentProperty(equipmentEnhanceList, displaySetting.rank))
-        val combat = calcCombatPower(
-            newProperty, displaySetting.rarity, displaySetting.level,
-            passiveSkillProperty(displaySetting.rarity, displaySetting.level),
-            displaySetting.uniqueEquipment, displaySetting.uniqueEquipment2
-        )
-        return combat
+        val newProperty = guessProperty.plus(equipmentProperty(equipmentEnhanceList, displaySetting.rank)).rounded
+        newProperty.plusEqual(ExLoadout.bonus(newProperty, activeExProperties))
+        return combatPower(newProperty)
     }
 
-    private fun rarityGrowthProperty(rarity: Int, level: Int, rank: Int): Property {
-        val property = rarityPropertyGrowth[rarity] ?: Property()
-        return property.multiply(level.toDouble() + rank)
+    private fun propertyWithoutEquipments(
+        rarity: Int, level: Int, rank: Int, uniqueEquipmentLevel: Int, uniqueEquipment2Level: Int
+    ): Property {
+        return StatFormula.base(rarityProperty[rarity], rarityPropertyGrowth[rarity], promotionStatus[rank], promotionBonus[rank], level, rank)
+            .plusEqual(storyProperty(displaySetting.loveLevel))
+            .plusEqual(otherStoryProperty())
+            .plusEqual(uniqueEquipmentProperty(uniqueEquipmentLevel))
+            .plusEqual(uniqueEquipment2Property(uniqueEquipment2Level))
     }
 
     private fun otherStoryProperty(): Property {
@@ -289,11 +322,12 @@ class Chara : Cloneable {
     }
 
     private fun uniqueEquipmentProperty(uniqueEquipmentLevel: Int): Property {
-        // level 1: base property, level 2 ~: base + enhancement
-        return uniqueEquipment.getEnhancedProperty(uniqueEquipmentLevel - 1)
+        if (uniqueEquipmentLevel <= 0) return Property()
+        return uniqueEquipment.getEnhancedProperty(uniqueEquipmentLevel)
     }
 
     private fun uniqueEquipment2Property(uniqueEquipment2Level: Int): Property {
+        if (uniqueEquipment2Level < 0) return Property()
         return uniqueEquipment2.getEnhancedProperty(uniqueEquipment2Level)
     }
 
@@ -329,13 +363,15 @@ class Chara : Cloneable {
 
     /* Implementation is followed by the in-game function CalcOverall */
     val combatPower: Int
-        get() {
-            return calcCombatPower(
-                charaProperty, displaySetting.rarity, displaySetting.level,
-                passiveSkillProperty(displaySetting.rarity, displaySetting.level),
-                displaySetting.uniqueEquipment, displaySetting.uniqueEquipment2
-            )
-        }
+        get() = combatPower(screenProperty)
+
+    private fun combatPower(property: Property): Int {
+        return StatFormula.combatPower(
+            property, DBHelper.get().getUnitCoefficient() ?: UnitCoefficient(), displaySetting.rarity, displaySetting.level,
+            displaySetting.uniqueEquipment > 0, isUniqueEquipment2Available && displaySetting.uniqueEquipment2 >= 0,
+            activeExEquipments.sumOf { (_, item) -> item.passiveSkillPower }
+        )
+    }
 
     fun getEquipmentList(equipmentNumber: Int): MutableList<Int> {
         val equipLists = mutableListOf(5, 5, 5, 5, 5, 5)
@@ -395,7 +431,10 @@ class Chara : Cloneable {
                 displaySetting.uniqueEquipment2,
                 displaySetting.loveLevel,
                 displaySetting.skillLevel,
-                isBookmarkLocked
+                isBookmarkLocked,
+                displaySetting.exEquipment,
+                displaySetting.exActiveSet,
+                displaySetting.exEnhance
             )
             saveTargetChara()
         } else {
@@ -422,6 +461,9 @@ class Chara : Cloneable {
                 displaySetting.loveLevel,
                 displaySetting.skillLevel,
                 isBookmarkLocked,
+                displaySetting.exEquipment,
+                displaySetting.exActiveSet,
+                displaySetting.exEnhance,
                 UserSettings.TARGET
             )
         }

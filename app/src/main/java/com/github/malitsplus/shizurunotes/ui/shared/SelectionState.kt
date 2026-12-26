@@ -39,7 +39,6 @@ class SelectionState : ViewModel() {
             CHARA to chara.selectedChara?.unitId,
             MINION to chara.selectedMinion?.map { it.unitId }?.toIntArray(),
             RARITY_6 to chara.selectedRarity6Status?.item?.itemId,
-            SINGLE_CHARA to chara.showSingleChara,
             MY_CHARA to chara.useMyChara,
             BACK_FLAG to chara.backFlag,
             COMPARISON to intArrayOf(
@@ -108,7 +107,6 @@ class SelectionState : ViewModel() {
         chara.selectedRarity6Status = find(RARITY_6) { id ->
             candidates.firstNotNullOfOrNull { c -> c.rarity6Status.find { it.item.itemId == id } }
         }
-        chara.showSingleChara = state.getBoolean(SINGLE_CHARA)
         chara.useMyChara = state.getBoolean(MY_CHARA)
         chara.backFlag = state.getBoolean(BACK_FLAG)
         state.getIntArray(COMPARISON)?.let {
@@ -186,7 +184,6 @@ class SelectionState : ViewModel() {
         const val CHARA = "chara"
         const val MINION = "minion"
         const val RARITY_6 = "rarity6"
-        const val SINGLE_CHARA = "singleChara"
         const val MY_CHARA = "myChara"
         const val BACK_FLAG = "backFlag"
         const val COMPARISON = "comparison"

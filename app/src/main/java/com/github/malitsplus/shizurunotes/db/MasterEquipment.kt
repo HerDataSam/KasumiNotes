@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.db
 
+import com.github.malitsplus.shizurunotes.data.EnhanceRate
 import com.github.malitsplus.shizurunotes.data.Equipment
 import com.github.malitsplus.shizurunotes.data.EquipmentPiece
 import com.github.malitsplus.shizurunotes.data.Item
@@ -41,7 +42,7 @@ class MasterEquipment {
                 it.requireLevel,
                 it.maxEquipmentEnhanceLevel,
                 it.property,
-                listOf(enhanceProperty),
+                listOf(EnhanceRate(enhanceProperty)),
                 it.catalog,
                 it.rarity
             )

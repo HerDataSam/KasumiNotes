@@ -18,12 +18,8 @@ class EquipmentAllViewModel(
     val charaList = mutableListOf<Chara>()
         get() {
             field.clear()
-            if (sharedChara.showSingleChara) {
-                field.add(sharedChara.selectedChara!!)
-            } else {
-                sharedChara.charaList.value?.filter { it.isBookmarked }?.forEach {
-                    field.add(it)
-                }
+            sharedChara.charaList.value?.filter { it.isBookmarked }?.forEach {
+                field.add(it)
             }
             return field
         }

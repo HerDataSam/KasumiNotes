@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="chara"
+            type="com.github.malitsplus.shizurunotes.data.Chara" />
+        <variable
+            name="listener"
+            type="com.github.malitsplus.shizurunotes.ui.charadetails.OnExEquipmentListener" />
+        <import type="android.view.View" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp"
+        android:visibility="@{chara.exCandidates.empty ? View.GONE : View.VISIBLE}">
+
+        <TextView
+            style="@style/textTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:paddingHorizontal="4dp"
+            android:text="@string/ex_equipment_title" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:layout_width="96dp"
+                android:layout_height="wrap_content"
+                android:checked="@{chara.displaySetting.exActiveSet == 0}"
+                android:enabled="@{listener != null}"
+                android:onClick="@{() -> listener.onExSetClicked(0)}"
+                android:text="@string/ex_equipment_normal" />
+
+            <include
+                layout="@layout/view_ex_equipment"
+                app:equipment="@{chara.exLoadout[0]}"
+                app:listener="@{listener}"
+                app:slot="@{0}" />
+
+            <include
+                layout="@layout/view_ex_equipment"
+                app:equipment="@{chara.exLoadout[1]}"
+                app:listener="@{listener}"
+                app:slot="@{1}" />
+
+            <include
+                layout="@layout/view_ex_equipment"
+                app:equipment="@{chara.exLoadout[2]}"
+                app:listener="@{listener}"
+                app:slot="@{2}" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:layout_width="96dp"
+                android:layout_height="wrap_content"
+                android:checked="@{chara.displaySetting.exActiveSet == 1}"
+                android:enabled="@{listener != null}"
+                android:onClick="@{() -> listener.onExSetClicked(1)}"
+                android:text="@string/ex_equipment_clan_battle" />
+
+            <include
+                layout="@layout/view_ex_equipment"
+                app:equipment="@{chara.exLoadout[3]}"
+                app:listener="@{listener}"
+                app:slot="@{3}" />
+
+            <include
+                layout="@layout/view_ex_equipment"
+                app:equipment="@{chara.exLoadout[4]}"
+                app:listener="@{listener}"
+                app:slot="@{4}" />
+
+            <include
+                layout="@layout/view_ex_equipment"
+                app:equipment="@{chara.exLoadout[5]}"
+                app:listener="@{listener}"
+                app:slot="@{5}" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ex_equipment_passive_inactive_some"
+            android:textColor="?attr/colorError"
+            android:textSize="12sp"
+            android:visibility="@{chara.hasInactiveExPassive ? View.VISIBLE : View.GONE}" />
+
+    </LinearLayout>
+</layout>

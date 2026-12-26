@@ -9,6 +9,10 @@
         <variable
             name="display"
             type="Integer" />
+        <!-- Unique equipment 2 starts at enhance level 0 -->
+        <variable
+            name="startsAtZero"
+            type="boolean" />
         <variable
             name="clickListener"
             type="android.view.View.OnClickListener" />
@@ -30,7 +34,7 @@
             bind:errorHolder="@{R.drawable.mic_chara_icon_error}"
             bind:imageUrl="@{equipment.iconUrl}"
             bind:placeHolder="@{R.drawable.mic_chara_icon_place_holder}"
-            bind:itemStatus='@{display &lt;= 0 ? "gray" : "original"}'/>
+            bind:itemStatus='@{display &lt; (startsAtZero ? 0 : 1) ? "gray" : "original"}'/>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/unique_equipment_details_constraint"
@@ -55,6 +59,7 @@
                 android:layout_height="wrap_content"
                 android:layout_width="wrap_content"
                 android:inputType="number"
+                android:saveEnabled="false"
                 android:text="@{display.toString()}"
                 android:textAlignment="center"
                 android:padding="0dp"
@@ -75,6 +80,7 @@
             android:valueTo="@{Math.max(equipment.maxEnhanceLevel, 1)}"
             android:value="@{Math.max(0, Math.min(display, equipment.maxEnhanceLevel))}"
             android:stepSize="1"
+            android:saveEnabled="false"
             app:layout_constraintStart_toEndOf="@id/unique_equipment_details_constraint"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/unique_equipment_details"

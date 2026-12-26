@@ -63,10 +63,10 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/myDropdown"
-                    android:id="@+id/dropdown_position"
+                    android:id="@+id/dropdown_talent"
                     android:layout_width="match_parent"
                     android:layout_weight="6"
-                    android:hint="@string/ui_text_position">
+                    android:hint="@string/ui_chip_sort_talent">
 
                     <AutoCompleteTextView
                         android:id="@+id/dropdown_text2"

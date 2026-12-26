@@ -1,12 +1,18 @@
 package com.github.malitsplus.shizurunotes.ui.base
 
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.toColorInt
 import androidx.databinding.BindingAdapter
 import com.allen.library.SuperTextView
 import com.bumptech.glide.Glide
@@ -15,6 +21,7 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.ResourceManager
 import com.github.malitsplus.shizurunotes.data.Chara
+import com.github.malitsplus.shizurunotes.data.ExEquipment
 import com.github.malitsplus.shizurunotes.data.Quest
 import com.github.malitsplus.shizurunotes.data.Skill
 import com.github.malitsplus.shizurunotes.data.SrtPanel
@@ -183,6 +190,27 @@ fun setLongClickFunction(v: View, func: () -> Unit) {
     }
 }
 
+private val EX_RARITY_COLORS = listOf("#A9714B", "#9AA5B1", "#D4A62A", "#C15BB5", "#E0475B")
+
+/***
+ * Border and placeholder of EX equipment. Shows the category and rarity until the icon is loaded or when it is missing
+ */
+@BindingAdapter("exEquipment")
+fun setExEquipment(v: TextView, equipment: ExEquipment?) {
+    val density = v.resources.displayMetrics.density
+    val categoryColor = equipment?.categoryColor?.takeIf { it.matches(Regex("#[0-9A-Fa-f]{6}")) }?.toColorInt() ?: Color.GRAY
+    v.background = GradientDrawable().apply {
+        cornerRadius = 6 * density
+        setColor(ColorUtils.setAlphaComponent(categoryColor, if (equipment == null) 0x18 else 0x50))
+        if (equipment == null)
+            setStroke(density.toInt(), Color.GRAY, 4 * density, 3 * density)
+        else
+            setStroke((2 * density).toInt(), EX_RARITY_COLORS[equipment.rarity.coerceIn(1, 5) - 1].toColorInt())
+    }
+    v.text = equipment?.let { "${it.categoryName}\n★${it.rarity}" } ?: "+"
+    v.contentDescription = equipment?.let { "${it.name} ★${it.rarity}" } ?: I18N.getString(R.string.ex_equipment_none)
+}
+
 /*@BindingAdapter("starStatus")
 fun setStarStatus(v:ImageView, style: String) {
     when (style) {
@@ -190,3 +218,9 @@ fun setStarStatus(v:ImageView, style: String) {
         "blank" -> setBlank(v)
     }
 }*/
+
+@BindingAdapter("chipTexts")
+fun setChipTexts(group: ChipGroup, texts: List<String>?) {
+    group.removeAllViews()
+    texts?.forEach { group.addView(Chip(group.context).apply { text = it; isClickable = false }) }
+}

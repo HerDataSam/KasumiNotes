@@ -98,13 +98,6 @@
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right"/>
         <action
-            android:id="@+id/action_nav_chara_profile_to_nav_equipment_all"
-            app:destination="@id/nav_equipment_all"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"/>
-        <action
             android:id="@+id/action_nav_chara_profile_to_nav_rarity_6_status"
             app:destination="@id/nav_rarity_6_status"
             app:enterAnim="@anim/slide_in_right"

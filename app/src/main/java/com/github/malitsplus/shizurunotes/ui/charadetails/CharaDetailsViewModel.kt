@@ -7,10 +7,12 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.Chara
 import com.github.malitsplus.shizurunotes.data.Equipment
+import com.github.malitsplus.shizurunotes.data.Skill
 import com.github.malitsplus.shizurunotes.ui.base.CharaLoveLevelVT
 import com.github.malitsplus.shizurunotes.ui.base.OnItemActionListener
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelChara
+import kotlin.concurrent.thread
 import kotlin.math.min
 
 class CharaDetailsViewModel(
@@ -18,6 +20,7 @@ class CharaDetailsViewModel(
 ) : ViewModel() {
 
     val mutableChara = MutableLiveData<Chara>()
+    val exSkills = MutableLiveData<List<Skill>>()
     val thisChara = sharedViewModelChara.selectedChara!!
     private val equipmentIds = listOf(
         R.id.rank_equipment_details_0, R.id.rank_equipment_details_1, R.id.rank_equipment_details_2,
@@ -109,6 +112,62 @@ class CharaDetailsViewModel(
         }
         mutableChara.value = chara!!
         sharedViewModelChara.mSetSelectedChara(chara)
+    }
+
+    /***
+     * @param level -1 = not equipped, 0–5 = enhance level
+     */
+    fun changeUniqueEquipment2(level: Int) {
+        val chara = mutableChara.value?.shallowCopy() ?: return
+        val newLevel = level.coerceIn(-1, chara.getMaxUniqueEquipmentLevel(2))
+        if (level == newLevel && level == chara.displaySetting.uniqueEquipment2) return
+        chara.setCharaProperty(uniqueEquipment2Level = newLevel)
+        saveChanged(chara)
+    }
+
+    fun toggleUniqueEquipment2() {
+        mutableChara.value?.let {
+            changeUniqueEquipment2(if (it.displaySetting.uniqueEquipment2 < 0) it.getMaxUniqueEquipmentLevel(2) else -1)
+        }
+    }
+
+    fun changeExEquipment(slot: Int, exEquipmentId: Int) {
+        val chara = mutableChara.value?.shallowCopy() ?: return
+        chara.setExEquipment(slot, exEquipmentId)
+        chara.setCharaProperty()
+        saveChanged(chara)
+        loadExSkills()
+    }
+
+    fun changeExEnhance(slot: Int, enhance: List<Int>) {
+        val chara = mutableChara.value?.shallowCopy() ?: return
+        chara.setExEnhance(slot, enhance)
+        chara.setCharaProperty()
+        saveChanged(chara)
+    }
+
+    fun changeExActiveSet(set: Int) {
+        val chara = mutableChara.value?.shallowCopy() ?: return
+        chara.displaySetting.exActiveSet = set
+        chara.setCharaProperty()
+        saveChanged(chara)
+    }
+
+    private fun saveChanged(chara: Chara) {
+        chara.saveBookmarkedChara()
+        mutableChara.value = chara
+        sharedViewModelChara.mSetSelectedChara(chara)
+    }
+
+    // Skills read the database
+    private fun loadExSkills() {
+        val chara = mutableChara.value ?: return
+        val equipments = chara.exLoadout.filterNotNull()
+        thread {
+            val skills = equipments.filter { chara.isExPassiveActive(it) }.flatMap { it.passiveSkills }
+            if (mutableChara.value?.exLoadout?.filterNotNull() == equipments)
+                exSkills.postValue(skills)
+        }
     }
 
     fun changeLoveLevel(target: Int, up: Boolean) {
@@ -235,6 +294,7 @@ class CharaDetailsViewModel(
 
     fun reloadChara() {
         setChara(sharedViewModelChara.selectedChara)
+        loadExSkills()
     }
 
     init {

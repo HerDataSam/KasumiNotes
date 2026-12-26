@@ -13,6 +13,13 @@ class PropertySetting() {
     var loveLevel: Int = 0
     var skillLevel: MutableList<Int> = mutableListOf(0, 0, 0, 0)
 
+    // 6 EX equipment ids, 0 = empty. null = not changed by the user, use the default equipment
+    var exEquipment: List<Int>? = null
+    // Enhancement of each slot, see ExEquipment.getProperty. null or empty = maximum level for ★1–4, no sub stats for ★5
+    var exEnhance: List<List<Int>>? = null
+    // The set counted in the stats: 0 = normal, 1 = clan battle
+    var exActiveSet: Int = 0
+
     fun setBasic(
         rarity: Int, rank: Int, level: Int,
         equipment: MutableList<Int>, uniqueEquipment: Int, uniqueEquipment2: Int,
@@ -42,6 +49,9 @@ class PropertySetting() {
         uniqueEquipment2 = setting.uniqueEquipment2
         loveLevel = setting.loveLevel
         skillLevel = setting.skillLevel
+        exEquipment = setting.exEquipment
+        exEnhance = setting.exEnhance
+        exActiveSet = setting.exActiveSet
 
         return this
     }

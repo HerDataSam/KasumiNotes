@@ -40,7 +40,7 @@ class CharaListViewModel(
     val liveCharaList = MutableLiveData<List<Chara>>()
 
     var selectedAttackType: String = "0"
-    var selectedPosition: String = "0"
+    var selectedTalent: String = "0"
     var selectedSort: String = "0"
     var isAsc: Boolean = false
     var searchText: CharSequence = ""
@@ -51,12 +51,15 @@ class CharaListViewModel(
         2 to I18N.getString(R.string.ui_chip_atk_type_magical)
     )
 
-    private val positionMap = mapOf(
+    // Use the built-in names when an old database has no talent table
+    private val talentMap = mapOf(
         0 to I18N.getString(R.string.ui_chip_any),
-        1 to I18N.getString(R.string.ui_chip_position_forward),
-        2 to I18N.getString(R.string.ui_chip_position_middle),
-        3 to I18N.getString(R.string.ui_chip_position_rear)
-    )
+        1 to I18N.getString(R.string.talent_1),
+        2 to I18N.getString(R.string.talent_2),
+        3 to I18N.getString(R.string.talent_3),
+        4 to I18N.getString(R.string.talent_4),
+        5 to I18N.getString(R.string.talent_5)
+    ) + DBHelper.get().getTalents().associate { it.talentId to it.talentName }
 
     private val sortMap = mapOf(
         0 to I18N.getString(R.string.ui_chip_sort_new),
@@ -82,19 +85,19 @@ class CharaListViewModel(
 
     val dropDownValuesMap = mapOf<Int, Array<String>>(
         1 to attackTypeMap.values.toTypedArray(),
-        2 to positionMap.values.toTypedArray(),
+        2 to talentMap.values.toTypedArray(),
         3 to sortMap.values.toTypedArray()
     )
 
     private fun filter(
         attackType: String?,
-        position: String?,
+        talent: String?,
         sortValue: String?,
         asc: Boolean?,
         searchText: CharSequence?
     ) {
         selectedAttackType = attackType ?: selectedAttackType
-        selectedPosition = position ?: selectedPosition
+        selectedTalent = talent ?: selectedTalent
         sortValue?.apply {
             isAsc = if (this == selectedSort) !isAsc else false
             selectedSort = this
@@ -120,7 +123,7 @@ class CharaListViewModel(
                     ).plusDays(10)
                 ) || chara.isBookmarked
                         || (chara.maxCharaLevel == DBHelper.get().areaLevelMap[UserSettings.get().contentsMaxArea]))
-                && checkAttackType(chara, selectedAttackType) && checkPosition(chara, selectedPosition)
+                && checkAttackType(chara, selectedAttackType) && checkTalent(chara, selectedTalent)
             ) {
                 setSortValue(chara, selectedSort)
                 charaToShow.add(chara)
@@ -235,11 +238,11 @@ class CharaListViewModel(
     }
 
     fun filterDefault() {
-        filter(selectedAttackType, selectedPosition, selectedSort, isAsc, searchText)
+        filter(selectedAttackType, selectedTalent, selectedSort, isAsc, searchText)
     }
 
-    private fun checkPosition(chara: Chara, position: String): Boolean {
-        return position == "0" || position == chara.position
+    private fun checkTalent(chara: Chara, talent: String): Boolean {
+        return talent == "0" || talent.toInt() == chara.talent
     }
 
     private fun checkAttackType(chara: Chara, type: String): Boolean {
@@ -294,7 +297,7 @@ class CharaListViewModel(
             }
 
             2 -> AdapterView.OnItemClickListener { _, _, position, _ ->
-                filter(null, position.toString(), null, null, searchText)
+                filter(null, talentMap.keys.elementAt(position).toString(), null, null, searchText)
             }
 
             3 -> AdapterView.OnItemClickListener { _, _, position, _ ->

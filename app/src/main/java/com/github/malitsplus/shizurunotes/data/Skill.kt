@@ -61,6 +61,7 @@ class Skill(
         EX4_EVO("E4+"),
         EX5("E5"),
         EX5_EVO("E5+"),
+        EX_EQUIPMENT("EXE"),
         UNKNOWN("");
 
         fun description(): String {
@@ -166,6 +167,9 @@ class Skill(
 
                 EX5_EVO ->
                     I18N.getStringWithSpace(R.string.ex_skill_5_evo)
+
+                EX_EQUIPMENT ->
+                    I18N.getStringWithSpace(R.string.ex_equipment)
 
                 else ->
                     I18N.getStringWithSpace(R.string.unknown)

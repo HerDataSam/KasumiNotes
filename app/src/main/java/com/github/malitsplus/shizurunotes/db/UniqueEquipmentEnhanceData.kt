@@ -4,6 +4,9 @@ import com.github.malitsplus.shizurunotes.data.Property
 
 class UniqueEquipmentEnhanceData(
     @Column("equipment_id") val equipmentId: Int,
+    // Old databases have no level ranges
+    @Column("min_lv") val minLevel: Int = if (equipmentId % 10 == 2) 1 else 2,
+    @Column("max_lv") val maxLevel: Int = -1,
     val hp: Double = 0.0,
     val atk: Double = 0.0,
     @Column("magic_str") val magicStr: Double = 0.0,

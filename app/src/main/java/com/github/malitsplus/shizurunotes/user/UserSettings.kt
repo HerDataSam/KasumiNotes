@@ -480,7 +480,7 @@ class UserSettings private constructor(
         charaId: Int, rarity: Int, level: Int, rank: Int,
         equipment: MutableList<Int>, uniqueEquipment: Int, uniqueEquipment2: Int,
         loveLevel: Int, skillLevels: MutableList<Int>,
-        isBookmarkLocked: Boolean, suffix: String = ""
+        isBookmarkLocked: Boolean, exEquipment: List<Int>?, exActiveSet: Int, exEnhance: List<List<Int>>?, suffix: String = ""
     ) {
         val list = loadCharaData(suffix = suffix)
         list.find {
@@ -495,12 +495,15 @@ class UserSettings private constructor(
             this.loveLevel = loveLevel
             this.skillLevels = skillLevels
             this.isBookmarkLocked = isBookmarkLocked
+            this.exEquipment = exEquipment
+            this.exActiveSet = exActiveSet
+            this.exEnhance = exEnhance
         } ?: run {
             list.add(
                 UserData.MyCharaData(
                     charaId, rarity, level, rank,
                     equipment, uniqueEquipment, uniqueEquipment2,
-                    loveLevel, skillLevels, isBookmarkLocked
+                    loveLevel, skillLevels, isBookmarkLocked, exEquipment, exActiveSet, exEnhance
                 )
             )
         }

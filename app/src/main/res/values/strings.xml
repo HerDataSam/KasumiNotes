@@ -596,6 +596,30 @@
     <string name="menu_drop_normal">노말</string>
     <string name="menu_drop_hard">하드</string>
     <string name="text_unique_equipment">전용장비</string>
+    <string name="ex_equipment">EX 장비</string>
+    <string name="ex_equipment_title">EX 장비</string>
+    <string name="ex_equipment_applied">EX 장비 적용</string>
+    <string name="ex_equipment_bonus_total">EX 장비 보너스 합계</string>
+    <string name="ex_equipment_normal">일반</string>
+    <string name="ex_equipment_clan_battle">클랜전</string>
+    <string name="ex_equipment_level">EX 장비 강화 레벨</string>
+    <string name="ex_equipment_sub_status_add">+ 서브 스탯</string>
+    <string name="ex_equipment_sub_status_step">%1$s (%2$d단계)</string>
+    <string name="role_mastery_apply">롤 마스터리 적용 (최대 강화, 전투 기준)</string>
+    <string-array name="role_mastery_effects">
+        <item>크리티컬 데미지</item>
+        <item>주는 데미지</item>
+        <item>상태 이상 명중</item>
+        <item>상태 이상 저항</item>
+        <item>통상 공격 강화</item>
+        <item>버프 강화</item>
+        <item>디버프 강화</item>
+        <item>회복 강화</item>
+        <item>전투 시작 TP</item>
+    </string-array>
+    <string name="ex_equipment_none">장착 안 함</string>
+    <string name="ex_equipment_passive_inactive">속성이 달라 패시브 스킬은 발동하지 않음</string>
+    <string name="ex_equipment_passive_inactive_some">속성이 다른 EX 장비의 패시브 스킬은 발동하지 않습니다</string>
     <string name="text_rarity_6">6성 개화</string>
     <string name="text_equipment_all">필요 장비</string>
     <string name="text_item">아이템</string>

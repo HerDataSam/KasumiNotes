@@ -544,6 +544,18 @@ class DBHelper private constructor(
         else
             """"""
 
+        // Old databases may not have these tables
+        val hasTalent = tableExists("unit_talent")
+        val talentColumn = if (hasTalent) ",ut.talent_id" else ""
+        val talentTable = if (hasTalent) "LEFT JOIN unit_talent AS ut ON ud.unit_id = ut.unit_id" else ""
+        val hasRole = tableExists("unit_role_data") && tableExists("unit_role_type")
+        val roleColumn = if (hasRole) ",IFNULL(ur.unit_role_id, 0) 'role_id', IFNULL(urt.unit_role_name, '') 'role_name'" else ""
+        val roleTable = if (hasRole)
+            """LEFT JOIN unit_role_data AS ur ON ud.unit_id = ur.unit_id
+            LEFT JOIN unit_role_type AS urt ON ur.unit_role_id = urt.unit_role_id"""
+        else
+            ""
+
         val sqlString = """
             SELECT ud.unit_id
             ,ud.unit_name
@@ -568,13 +580,15 @@ class DBHelper private constructor(
             ,up.voice
             ,up.catch_copy
             ,up.self_text
-            ,ut.talent_id
+            $talentColumn
+            $roleColumn
             $uc_id
             ,IFNULL(au.unit_name, ud.unit_name) 'actual_name' 
             FROM unit_data AS ud 
             JOIN unit_profile AS up ON ud.unit_id = up.unit_id 
             LEFT JOIN actual_unit_background AS au ON substr(ud.unit_id,1,4) = substr(au.unit_id,1,4)
-            LEFT JOIN unit_talent AS ut ON ud.unit_id = ut.unit_id
+            $talentTable
+            $roleTable
             $uc_table
             WHERE ud.comment <> ''
             AND ud.unit_id < 400000 
@@ -612,20 +626,14 @@ class DBHelper private constructor(
      * 获取角色剧情数据
      */
     fun getCharaStoryStatus(charaId: Int): List<CharaStoryStatusData>? {
+        // chara_id_1–10, more in newer databases
+        val columns = readableDatabase.rawQuery("SELECT * FROM chara_story_status LIMIT 0", null)
+            .use { cursor -> cursor.columnNames.filter { it.startsWith("chara_id_") } }
         val sqlString = """
             SELECT a.*, d.love_level
             FROM chara_story_status AS a 
             INNER JOIN story_detail AS d ON d.story_id = a.story_id
-            WHERE chara_id_1 = $charaId 
-            OR chara_id_2 = $charaId 
-            OR chara_id_3 = $charaId 
-            OR chara_id_4 = $charaId 
-            OR chara_id_5 = $charaId 
-            OR chara_id_6 = $charaId 
-            OR chara_id_7 = $charaId 
-            OR chara_id_8 = $charaId 
-            OR chara_id_9 = $charaId 
-            OR chara_id_10 = $charaId 
+            WHERE $charaId IN (${columns.joinToString()})
         """
         return getKotlinListByRaw(sqlString, CharaStoryStatusData::class)
     }
@@ -812,6 +820,7 @@ class DBHelper private constructor(
             JOIN $uniqueEquipmentTableName AS u ON e.equipment_id=u.equip_id 
             LEFT JOIN unique_equipment_craft AS c ON e.equipment_id=c.equip_id
             WHERE u.unit_id=$unitId 
+            ORDER BY u.equip_slot
         """
         return getKotlinListByRaw(sqlString, UniqueEquipmentData::class)
     }
@@ -883,17 +892,75 @@ class DBHelper private constructor(
      */
     fun getExEquipmentAll(): List<ExEquipmentData> {
         if (!tableExists("ex_equipment_data")) return emptyList()
-        val sqlString = "SELECT * FROM ex_equipment_data ORDER BY ex_equipment_id"
+        val sqlString = if (tableExists("ex_equipment_category"))
+            """
+            SELECT e.*, IFNULL(c.category_name, '') 'category_name', IFNULL(c.outline, '') 'outline'
+            FROM ex_equipment_data AS e
+            LEFT JOIN ex_equipment_category AS c ON e.category = c.category
+            ORDER BY e.ex_equipment_id
+            """
+        else
+            "SELECT * FROM ex_equipment_data ORDER BY ex_equipment_id"
         return getKotlinListByRaw(sqlString, ExEquipmentData::class).orEmpty()
     }
 
     /***
      * Get the EX equipment categories a character can equip
      */
-    fun getUnitExEquipmentSlot(unitId: Int): UnitExEquipmentSlot? {
-        if (!tableExists("unit_ex_equipment_slot")) return null
-        val sqlString = "SELECT * FROM unit_ex_equipment_slot WHERE unit_id = $unitId"
-        return getKotlinListByRaw(sqlString, UnitExEquipmentSlot::class)?.firstOrNull()
+    fun getUnitExEquipmentSlots(): List<UnitExEquipmentSlot> {
+        if (!tableExists("unit_ex_equipment_slot")) return emptyList()
+        return getKotlinListByRaw("SELECT * FROM unit_ex_equipment_slot", UnitExEquipmentSlot::class).orEmpty()
+    }
+
+    /***
+     * Maximum enhance level of ★1–4. The table has one invalid row for ★5
+     */
+    fun getExEquipmentMaxLevels(): List<ExEquipmentMaxLevel> {
+        if (!tableExists("ex_equipment_enhance_data")) return emptyList()
+        return getKotlinListByRaw(
+            "SELECT rarity, COUNT(*) 'max_level' FROM ex_equipment_enhance_data WHERE rarity <= 4 GROUP BY rarity",
+            ExEquipmentMaxLevel::class
+        ).orEmpty()
+    }
+
+    /***
+     * Sub stats of ★5
+     */
+    fun getExEquipmentSubStatuses(): List<ExEquipmentSubStatusData> {
+        if (!tableExists("ex_equipment_sub_status") || !tableExists("ex_equipment_sub_status_group")) return emptyList()
+        return getKotlinListByRaw(
+            """
+            SELECT g.ex_equipment_id, s.*
+            FROM ex_equipment_sub_status_group AS g
+            JOIN ex_equipment_sub_status AS s ON g.group_id = s.group_id
+            ORDER BY g.ex_equipment_id, s.status
+            """,
+            ExEquipmentSubStatusData::class
+        ).orEmpty()
+    }
+
+    /***
+     * Enhance values of role mastery. unit_role_mastery_id has one invalid row
+     */
+    fun getRoleMasteries(): List<RoleMasteryData> {
+        if (!tableExists("unit_role_mastery_id") || !tableExists("unit_role_mastery_enhance_data")) return emptyList()
+        return getKotlinListByRaw(
+            """
+            SELECT m.unit_role_id, e.*
+            FROM unit_role_mastery_id AS m
+            JOIN unit_role_mastery_enhance_data AS e ON m.mastery_id = e.mastery_id
+            WHERE m.unit_role_id > 0 AND m.slot_id BETWEEN 1 AND 4
+            """,
+            RoleMasteryData::class
+        ).orEmpty()
+    }
+
+    /***
+     * Get the talent names
+     */
+    fun getTalents(): List<TalentData> {
+        if (!tableExists("talent")) return emptyList()
+        return getKotlinListByRaw("SELECT * FROM talent ORDER BY talent_id", TalentData::class).orEmpty()
     }
 
     /***

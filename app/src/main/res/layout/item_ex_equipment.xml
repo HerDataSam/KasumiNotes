@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="itemModel"
+            type="com.github.malitsplus.shizurunotes.data.ExEquipment" />
+        <variable
+            name="itemActionListener"
+            type="com.github.malitsplus.shizurunotes.ui.charadetails.OnExEquipmentPickListener" />
+        <import type="android.view.View" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@{itemActionListener.isPicked(itemModel) ? @color/colorCustom : @android:color/transparent}"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:onClick="@{() -> itemActionListener.onExEquipmentPicked(itemModel)}"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="4dp">
+
+        <include
+            layout="@layout/view_ex_equipment"
+            app:equipment="@{itemModel}" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@{itemModel == null ? @string/ex_equipment_none : itemModel.name}"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@{itemModel.statText}"
+                android:textSize="12sp"
+                android:visibility="@{itemModel == null ? View.GONE : View.VISIBLE}" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/ex_equipment_passive_inactive"
+                android:textColor="?attr/colorError"
+                android:textSize="12sp"
+                android:visibility="@{itemActionListener.isPassiveActive(itemModel) ? View.GONE : View.VISIBLE}" />
+
+        </LinearLayout>
+    </LinearLayout>
+</layout>

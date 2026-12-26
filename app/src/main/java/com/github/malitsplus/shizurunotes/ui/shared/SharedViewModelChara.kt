@@ -5,10 +5,13 @@ import androidx.lifecycle.ViewModel
 import com.github.malitsplus.shizurunotes.common.Statics
 import com.github.malitsplus.shizurunotes.data.Chara
 import com.github.malitsplus.shizurunotes.data.Equipment
+import com.github.malitsplus.shizurunotes.data.ExLoadout
 import com.github.malitsplus.shizurunotes.data.Minion
 import com.github.malitsplus.shizurunotes.data.Property
 import com.github.malitsplus.shizurunotes.data.Rarity6Status
+import com.github.malitsplus.shizurunotes.data.RoleMastery
 import com.github.malitsplus.shizurunotes.db.DBHelper.Companion.get
+import com.github.malitsplus.shizurunotes.db.MasterExEquipment
 import com.github.malitsplus.shizurunotes.db.MasterUniqueEquipment
 import com.github.malitsplus.shizurunotes.db.MasterUnlockRarity6
 import com.github.malitsplus.shizurunotes.user.UserData
@@ -34,7 +37,6 @@ class SharedViewModelChara : ViewModel() {
     var selectedChara: Chara? = null
     var selectedMinion: MutableList<Minion>? = null
     var selectedRarity6Status: Rarity6Status? = null
-    var showSingleChara: Boolean = false
     var useMyChara: Boolean = false
     var backFlag = false
 
@@ -67,7 +69,12 @@ class SharedViewModelChara : ViewModel() {
                 try {
                     loadUserSettings()
                     loadBasic(innerCharaList)
+                    val exEquipments = MasterExEquipment().getAll()
+                    val exCategories = MasterExEquipment().getSlotCategories()
+                    val roleMasteries = get().getRoleMasteries().groupBy { it.unitRoleId }.mapValues { RoleMastery.maxValues(it.value) }
                     innerCharaList.forEach {
+                        it.exCandidates = ExLoadout.candidates(exEquipments, exCategories[it.unitId].orEmpty(), it.talent)
+                        it.roleMastery = roleMasteries[it.role].orEmpty()
                         setCharaMaxData(it)
                         setCharaRarity(it)
                         setCharaPromotionStatus(it)
@@ -148,6 +155,9 @@ class SharedViewModelChara : ViewModel() {
             chara.displaySetting.uniqueEquipment2 = myChara.uniqueEquipment2
             chara.displaySetting.loveLevel = myChara.loveLevel
             chara.displaySetting.skillLevel = myChara.skillLevels
+            chara.displaySetting.exEquipment = myChara.exEquipment
+            chara.displaySetting.exActiveSet = myChara.exActiveSet
+            chara.displaySetting.exEnhance = myChara.exEnhance
             // TODO: setting
             //chara.displayLevel = myChara.level
             //chara.displayRank = myChara.rank
@@ -264,14 +274,8 @@ class SharedViewModelChara : ViewModel() {
                 chara.otherLoveLevel[entry.key] = possibleChara.loveLevel
             } else {
                 if (myCharaList.isNullOrEmpty()) {
-                    val rarity = charaList.value?.let { list ->
-                        list.find { it.charaId == entry.key }?.maxCharaRarity
-                    } ?: 5
-                    chara.otherLoveLevel[entry.key] = when (rarity) {
-                        6 -> 12
-                        in 1..2 -> 4
-                        else -> 8
-                    }
+                    // The character list isn't fully loaded yet, so it's unknown whether the other character has 6★. Rely on the story data
+                    chara.otherLoveLevel[entry.key] = entry.value.maxOf { it.loveLevel }
                 } else
                     chara.otherLoveLevel[entry.key] = 1
             }
@@ -406,7 +410,8 @@ class SharedViewModelChara : ViewModel() {
                 UserSettings.get().saveCharaData(
                     it.charaId, it.rarity, it.level, it.rank,
                     it.equipment, it.uniqueEquipment, it.uniqueEquipment2,
-                    targetLoveLevel, mutableListOf(it.level, it.level, it.level, it.level), it.isBookmarkLocked
+                    targetLoveLevel, mutableListOf(it.level, it.level, it.level, it.level), it.isBookmarkLocked,
+                    it.exEquipment, it.exActiveSet, it.exEnhance
                 )
                 upgraded = true
             }
@@ -425,7 +430,8 @@ class SharedViewModelChara : ViewModel() {
                 UserSettings.get().saveCharaData(
                     it.charaId, it.rarity, it.level, it.rank,
                     it.equipment, it.uniqueEquipment, it.uniqueEquipment2,
-                    targetLoveLevel, mutableListOf(it.level, it.level, it.level, it.level), it.isBookmarkLocked
+                    targetLoveLevel, mutableListOf(it.level, it.level, it.level, it.level), it.isBookmarkLocked,
+                    it.exEquipment, it.exActiveSet, it.exEnhance, UserSettings.TARGET
                 )
             }
             upgraded = true

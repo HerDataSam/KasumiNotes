@@ -86,10 +86,7 @@ class EquipmentAllFragment : Fragment(), OnEquipmentActionListener<Equipment>, V
         super.onViewCreated(view, savedInstanceState)
         with(binding) {
             equipmentAllToolbar.apply {
-                title = if (sharedChara.showSingleChara)
-                    I18N.getString(R.string.s_equipment_all, equipmentAllVM.charaList[0].unitName)
-                else
-                    I18N.getString(R.string.s_equipment_all, I18N.getString(R.string.text_all))
+                title = I18N.getString(R.string.s_equipment_all, I18N.getString(R.string.text_all))
                 setNavigationOnClickListener { view ->
                     view.findNavController().navigateUp()
                 }

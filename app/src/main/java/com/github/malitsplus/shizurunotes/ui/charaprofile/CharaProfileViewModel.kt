@@ -6,17 +6,15 @@ import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.Equipment
 import com.github.malitsplus.shizurunotes.data.Rarity6Status
 import com.github.malitsplus.shizurunotes.ui.base.CharaProfileVT
-import com.github.malitsplus.shizurunotes.ui.base.CharaRankEquipmentAllVT
-import com.github.malitsplus.shizurunotes.ui.base.CharaRankEquipmentVT
 import com.github.malitsplus.shizurunotes.ui.base.CharaRarity6StatusVT
 import com.github.malitsplus.shizurunotes.ui.base.CharaUniqueEquipmentVT
+import com.github.malitsplus.shizurunotes.ui.base.ExLoadoutVT
 import com.github.malitsplus.shizurunotes.ui.base.OnItemActionListener
 import com.github.malitsplus.shizurunotes.ui.base.PropertyVT
 import com.github.malitsplus.shizurunotes.ui.base.SpaceVT
 import com.github.malitsplus.shizurunotes.ui.base.TextTagAlphaVT
 import com.github.malitsplus.shizurunotes.ui.base.TextTagVT
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
-import com.github.malitsplus.shizurunotes.ui.shared.EquipmentAllKey
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelChara
 
 class CharaProfileViewModel(
@@ -49,20 +47,20 @@ class CharaProfileViewModel(
                 if (chara.uniqueEquipment2 != Equipment.getNull)
                     field.add(CharaUniqueEquipmentVT(chara.uniqueEquipment2))
 
+                // EX equipment
+                if (chara.exCandidates.isNotEmpty()) {
+                    field.add(ExLoadoutVT(chara))
+                    if (chara.isExApplied) {
+                        field.add(TextTagVT(I18N.getString(R.string.ex_equipment_bonus_total)))
+                        chara.exBonus.nonZeroPropertiesMap.forEach {
+                            field.add(PropertyVT(it))
+                        }
+                    }
+                }
+
                 // rarity 6 info
                 if (chara.rarity6Status.isNotEmpty())
                     field.add(CharaRarity6StatusVT(chara.rarity6Status))
-                // All equipments
-                field.add(
-                    CharaRankEquipmentAllVT(
-                        listOf(EquipmentAllKey.ToMax, EquipmentAllKey.ToContentsMax, EquipmentAllKey.ToTarget)
-                    )
-                )
-                // each rank equipment
-                chara.rankEquipments.entries.forEach {
-                    field.add(CharaRankEquipmentVT(it))
-                }
-                chara
             }
             return field
         }
@@ -71,5 +69,4 @@ class CharaProfileViewModel(
 interface OnEquipmentClickListener<T> : OnItemActionListener {
     fun onEquipmentClicked(item: T)
     fun onRarity6Clicked(item: Rarity6Status)
-    fun onEquipmentAllClicked(item: EquipmentAllKey)
 }

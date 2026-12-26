@@ -6,6 +6,7 @@ import com.github.malitsplus.shizurunotes.data.Chara
 import com.github.malitsplus.shizurunotes.data.CharaEquipmentLink
 import com.github.malitsplus.shizurunotes.data.Enemy
 import com.github.malitsplus.shizurunotes.data.Equipment
+import com.github.malitsplus.shizurunotes.data.ExEquipment
 import com.github.malitsplus.shizurunotes.data.EventSchedule
 import com.github.malitsplus.shizurunotes.data.GachaSchedule
 import com.github.malitsplus.shizurunotes.data.HatsuneStage
@@ -29,7 +30,6 @@ import com.github.malitsplus.shizurunotes.db.RewardGroup
 import com.github.malitsplus.shizurunotes.db.SpecialBattleMode
 import com.github.malitsplus.shizurunotes.ui.analyze.AnalyzeViewModel
 import com.github.malitsplus.shizurunotes.ui.menu.MenuEntry
-import com.github.malitsplus.shizurunotes.ui.shared.EquipmentAllKey
 
 data class SpaceVT(
     override val data: Int = 25,
@@ -67,17 +67,20 @@ data class CharaRarity6StatusVT(
     override val isUserInteractionEnabled: Boolean = true
 ) : ViewType<List<Rarity6Status>>
 
-data class CharaRankEquipmentAllVT(
-    override val data: List<EquipmentAllKey>,
-    override val layoutId: Int = R.layout.item_chara_equipment_all,
-    override val isUserInteractionEnabled: Boolean = true
-) : ViewType<List<EquipmentAllKey>>
+data class ExLoadoutVT(
+    override val data: Chara,
+    override val layoutId: Int = R.layout.item_ex_loadout,
+    override val isUserInteractionEnabled: Boolean = false
+) : ViewType<Chara>
 
-data class CharaRankEquipmentVT(
-    override val data: Map.Entry<Int, List<Equipment>>,
-    override val layoutId: Int = R.layout.item_chara_rank_equipment,
+/***
+ * @param data null = remove the equipment
+ */
+data class ExEquipmentVT(
+    override val data: ExEquipment?,
+    override val layoutId: Int = R.layout.item_ex_equipment,
     override val isUserInteractionEnabled: Boolean = true
-) : ViewType<Map.Entry<Int, List<Equipment>>>
+) : ViewType<ExEquipment?>
 
 data class EquipmentBasicVT(
     override val data: Equipment,

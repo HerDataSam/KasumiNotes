@@ -1,6 +1,7 @@
 package com.github.malitsplus.shizurunotes.db
 
 import com.github.malitsplus.shizurunotes.data.ExEquipment
+import com.github.malitsplus.shizurunotes.data.ExSubStatus
 import com.github.malitsplus.shizurunotes.data.Property
 
 class ExEquipmentData(
@@ -49,7 +50,9 @@ class ExEquipmentData(
     @Column("max_accuracy") val maxAccuracy: Double = 0.0,
     @Column("passive_skill_id_1") val passiveSkillId1: Int = 0,
     @Column("passive_skill_id_2") val passiveSkillId2: Int = 0,
-    @Column("passive_skill_power") val passiveSkillPower: Int = 0
+    @Column("passive_skill_power") val passiveSkillPower: Int = 0,
+    @Column("category_name") val categoryName: String = "",
+    val outline: String = ""
 ) {
     val defaultProperty: Property
         get() = Property(
@@ -67,8 +70,8 @@ class ExEquipmentData(
             maxHpRecoveryRate, maxEnergyRecoveryRate, maxEnergyReduceRate, maxAccuracy
         )
 
-    val exEquipment: ExEquipment
-        get() = ExEquipment(
+    fun getExEquipment(maxLevel: Int, subStatuses: List<ExSubStatus>): ExEquipment {
+        return ExEquipment(
             exEquipmentId,
             name,
             description.replace("\\n", " "),
@@ -78,8 +81,32 @@ class ExEquipmentData(
             clanBattleEquipFlag,
             defaultProperty,
             maxProperty,
-            listOf(passiveSkillId1, passiveSkillId2).filter { it != 0 }
+            listOf(passiveSkillId1, passiveSkillId2).filter { it != 0 },
+            categoryName,
+            outline,
+            maxLevel,
+            subStatuses,
+            passiveSkillPower
         )
+    }
+}
+
+class ExEquipmentMaxLevel(
+    val rarity: Int,
+    @Column("max_level") val maxLevel: Int
+)
+
+class ExEquipmentSubStatusData(
+    @Column("ex_equipment_id") val exEquipmentId: Int,
+    val status: Int,
+    @Column("value_1") val value1: Int = 0,
+    @Column("value_2") val value2: Int = 0,
+    @Column("value_3") val value3: Int = 0,
+    @Column("value_4") val value4: Int = 0,
+    @Column("value_5") val value5: Int = 0
+) {
+    val subStatus: ExSubStatus
+        get() = ExSubStatus(status, listOf(value1, value2, value3, value4, value5))
 }
 
 class UnitExEquipmentSlot(

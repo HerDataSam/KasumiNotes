@@ -40,7 +40,7 @@ import com.google.android.material.snackbar.Snackbar
 
 // TODO: 改成使用ViewType接口和适配器，避免NestedScrollView一次性渲染全部视图造成丢帧
 class CharaDetailsFragment : Fragment(), View.OnClickListener, OnEquipmentDetailClickListener,
-    OnLoveLevelClickListener<Pair<Int, Int>> {
+    OnLoveLevelClickListener<Pair<Int, Int>>, OnExEquipmentListener {
 
     private lateinit var detailsViewModel: CharaDetailsViewModel
     private lateinit var sharedChara: SharedViewModelChara
@@ -49,6 +49,7 @@ class CharaDetailsFragment : Fragment(), View.OnClickListener, OnEquipmentDetail
 
     private val loveLevelAdapter by lazy { ViewTypeAdapter<ViewType<*>>(onItemActionListener = this) }
     private val adapterSkill by lazy { SkillAdapter(sharedChara, SkillAdapter.FROM.CHARA_DETAILS) }
+    private val adapterExSkill by lazy { SkillAdapter(sharedChara, SkillAdapter.FROM.CHARA_DETAILS) }
     lateinit var chara: Chara
     lateinit var levelList: List<String>
 
@@ -235,6 +236,21 @@ class CharaDetailsFragment : Fragment(), View.OnClickListener, OnEquipmentDetail
                 }
             }
 
+            characterUniqueEquipment2.apply {
+                clickListener = View.OnClickListener { detailsViewModel.toggleUniqueEquipment2() }
+                uniqueEquipmentDetailsLevel.addOnChangeListener { _, value, fromUser ->
+                    if (fromUser) detailsViewModel.changeUniqueEquipment2(value.toInt())
+                }
+                uniqueEquipmentDetailsDisplay.doAfterTextChanged {
+                    it.toString().toIntOrNull()?.let(detailsViewModel::changeUniqueEquipment2)
+                }
+            }
+
+            // EX equipments
+            characterExEquipment.listener = this@CharaDetailsFragment
+            exSkillRecycler.layoutManager = LinearLayoutManager(context)
+            exSkillRecycler.adapter = adapterExSkill
+
             // collapsing status view
             // make invisible at the first time
             //val wrapContent = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -334,6 +350,13 @@ class CharaDetailsFragment : Fragment(), View.OnClickListener, OnEquipmentDetail
 
         updateLabel()
 
+        detailsViewModel.exSkills.observe(viewLifecycleOwner) { skills ->
+            detailsViewModel.getChara()?.let { chara ->
+                skills.forEach { it.setActionDescriptions(chara.displaySetting.level, chara.charaProperty) }
+            }
+            adapterExSkill.update(skills)
+        }
+
         //观察chara变化 감시 chara 변화
         // (1.0.0去掉rank下拉框后已经可以删掉了，留着备用）
         detailsViewModel.mutableChara.observe(
@@ -422,10 +445,22 @@ class CharaDetailsFragment : Fragment(), View.OnClickListener, OnEquipmentDetail
     override fun onItemClicked(position: Int) {
     }
 
+    override fun onExSlotClicked(slot: Int) {
+        if (childFragmentManager.findFragmentByTag(EX_PICKER) == null)
+            ExEquipmentPickerBottomSheet.newInstance(slot).show(childFragmentManager, EX_PICKER)
+    }
+
+    override fun onExSetClicked(set: Int) {
+        detailsViewModel.changeExActiveSet(set)
+    }
+
     override fun onLoveLevelClickedListener(unitId: Int, up: Boolean) {
         detailsViewModel.changeLoveLevel(unitId, up)
         loveLevelAdapter.setList(detailsViewModel.loveLevelViewList)
         loveLevelAdapter.notifyDataSetChanged()
     }
 
+    private companion object {
+        const val EX_PICKER = "exPicker"
+    }
 }

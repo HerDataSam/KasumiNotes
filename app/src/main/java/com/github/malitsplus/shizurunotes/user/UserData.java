@@ -37,8 +37,13 @@ public final class UserData {
         public int loveLevel;
         public List<Integer> skillLevels;
         public boolean isBookmarkLocked;
+        // null = never changed by the user (or saved by an older version): use the default loadout
+        public List<Integer> exEquipment;
+        public int exActiveSet;
+        // see ExEquipment.getProperty, null = default enhancement
+        public List<List<Integer>> exEnhance;
 
-        MyCharaData(int charaId, int rarity, int level, int rank, List<Integer> equipment, int uniqueEquipment, int uniqueEquipment2, int loveLevel, List<Integer> skillLevels, boolean isBookmarkLocked) {
+        MyCharaData(int charaId, int rarity, int level, int rank, List<Integer> equipment, int uniqueEquipment, int uniqueEquipment2, int loveLevel, List<Integer> skillLevels, boolean isBookmarkLocked, List<Integer> exEquipment, int exActiveSet, List<List<Integer>> exEnhance) {
             this.charaId = charaId;
             this.rarity = rarity;
             this.level = level;
@@ -49,6 +54,9 @@ public final class UserData {
             this.loveLevel = loveLevel;
             this.skillLevels = skillLevels;
             this.isBookmarkLocked = isBookmarkLocked;
+            this.exEquipment = exEquipment;
+            this.exActiveSet = exActiveSet;
+            this.exEnhance = exEnhance;
         }
     }
 

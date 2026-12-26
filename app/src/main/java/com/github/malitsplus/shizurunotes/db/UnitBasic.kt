@@ -19,6 +19,8 @@ class UnitBasic(
     @Column("normal_atk_cast_time") val normalAtkCastTime: Double = 0.0,
     @Column("guild_id") val guildId: Int = 0,
     @Column("talent_id") val talentId: Int = 0,
+    @Column("role_id") val roleId: Int = 0,
+    @Column("role_name") val roleName: String = "",
     val comment: String = "",
     @Column("start_time") val startTime: String = "",
     val age: String = "",
@@ -45,6 +47,19 @@ class UnitBasic(
             R.drawable.unit_talent_004,
             R.drawable.unit_talent_005
         )
+
+        // The index is unit_role_id
+        private val ROLE_ICONS = intArrayOf(
+            0,
+            R.drawable.unit_role_001,
+            R.drawable.unit_role_002,
+            R.drawable.unit_role_003,
+            R.drawable.unit_role_004,
+            R.drawable.unit_role_005,
+            R.drawable.unit_role_006,
+            R.drawable.unit_role_007,
+            R.drawable.unit_role_008
+        )
     }
 
     fun setCharaBasic(chara: Chara) {
@@ -56,6 +71,9 @@ class UnitBasic(
         chara.searchAreaWidth = searchAreaWidth
         chara.atkType = atkType
         chara.talent = talentId
+        chara.role = roleId
+        chara.roleName = roleName
+        chara.roleIcon = ROLE_ICONS.getOrElse(roleId) { 0 }
 
         chara.moveSpeed = moveSpeed
         chara.normalAtkCastTime = normalAtkCastTime

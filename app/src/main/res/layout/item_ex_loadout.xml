@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="itemModel"
+            type="com.github.malitsplus.shizurunotes.data.Chara" />
+    </data>
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        app:cardCornerRadius="5dp"
+        app:contentPaddingLeft="8dp">
+
+        <include
+            layout="@layout/item_chara_ex_equipment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:chara="@{itemModel}" />
+
+    </com.google.android.material.card.MaterialCardView>
+</layout>

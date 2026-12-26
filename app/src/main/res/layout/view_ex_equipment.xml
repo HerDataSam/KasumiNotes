@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="equipment"
+            type="com.github.malitsplus.shizurunotes.data.ExEquipment" />
+        <variable
+            name="slot"
+            type="int" />
+        <variable
+            name="listener"
+            type="com.github.malitsplus.shizurunotes.ui.charadetails.OnExEquipmentListener" />
+        <import type="android.view.View" />
+    </data>
+
+    <FrameLayout
+        style="@style/unitIcon"
+        android:layout_margin="4dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="@{listener != null}"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:onClick="@{() -> listener.onExSlotClicked(slot)}"
+            android:textSize="10sp"
+            app:exEquipment="@{equipment}" />
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="2dp"
+            android:importantForAccessibility="no"
+            android:visibility="@{equipment == null ? View.GONE : View.VISIBLE}"
+            app:imageUrl="@{equipment.iconUrl}" />
+
+    </FrameLayout>
+</layout>

@@ -1,6 +1,7 @@
 package com.github.malitsplus.shizurunotes.db
 
 import com.github.malitsplus.shizurunotes.data.Chara
+import com.github.malitsplus.shizurunotes.data.EnhanceRate
 import com.github.malitsplus.shizurunotes.data.Equipment
 import com.github.malitsplus.shizurunotes.data.Property
 
@@ -54,10 +55,7 @@ class UniqueEquipmentData(
 ) {
     fun getCharaUniqueEquipment(chara: Chara): Equipment {
         val enhanceData = DBHelper.get().getUniqueEquipmentEnhance(chara.unitId, equipSlot)
-        val uniqueEquipEnhanceProperties = ArrayList<Property>()
-        enhanceData?.forEach { rawData ->
-            uniqueEquipEnhanceProperties.add(rawData.property)
-        }
+        val enhanceRates = enhanceData.orEmpty().map { EnhanceRate(it.property, it.minLevel, it.maxLevel) }
         return Equipment(
             equipmentId,
             equipmentName,
@@ -69,7 +67,7 @@ class UniqueEquipmentData(
             requireLevel,
             chara.getMaxUniqueEquipmentLevel(equipSlot),
             property,
-            uniqueEquipEnhanceProperties,
+            enhanceRates,
             "",
             0
         )

@@ -14,6 +14,7 @@
         <variable
             name="itemActionListener"
             type="com.github.malitsplus.shizurunotes.ui.charalist.OnCharaActionListener" />
+        <import type="android.view.View" />
         <import type="com.github.malitsplus.shizurunotes.R" />
     </data>
 
@@ -30,7 +31,7 @@
             style="@style/unitIcon"
             android:layout_marginStart="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/positionIcon"
+            app:layout_constraintStart_toEndOf="@+id/talent_icon"
             app:layout_constraintTop_toTopOf="parent"
             bind:imageUrl="@{itemModel.iconUrl}"
             bind:errorHolder="@{R.drawable.mic_chara_icon_error}"
@@ -70,26 +71,30 @@
             app:layout_constraintTop_toBottomOf="@+id/charaNameKataText" />
 
         <ImageView
-            android:id="@+id/positionIcon"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_marginStart="16dp"
-            android:contentDescription="@{itemModel.positionString, default=positionString}"
-            app:layout_constraintBottom_toTopOf="@+id/talent_icon"
+            android:id="@+id/talent_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="12dp"
+            android:contentDescription="@{String.valueOf(itemModel.talent)}"
+            android:visibility="@{itemModel.talent == 0 ? View.INVISIBLE : View.VISIBLE}"
+            app:layout_constraintBottom_toTopOf="@+id/role_icon"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@id/charaIcon"
-            bind:src="@{itemModel.positionIcon}" />
+            app:layout_constraintVertical_chainStyle="packed"
+            bind:src="@{itemModel.talentIcon}" />
 
         <ImageView
-            android:id="@+id/talent_icon"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_marginStart="16dp"
-            android:contentDescription="@{String.valueOf(itemModel.talent)}"
+            android:id="@+id/role_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="4dp"
+            android:contentDescription="@{itemModel.roleName}"
+            android:visibility="@{itemModel.roleIcon == 0 ? View.GONE : View.VISIBLE}"
             app:layout_constraintBottom_toBottomOf="@id/charaIcon"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/positionIcon"
-            bind:src="@{itemModel.talentIcon}" />
+            app:layout_constraintEnd_toEndOf="@id/talent_icon"
+            app:layout_constraintStart_toStartOf="@id/talent_icon"
+            app:layout_constraintTop_toBottomOf="@id/talent_icon"
+            bind:src="@{itemModel.roleIcon}" />
 
         <TextView
             android:id="@+id/willBeUpdated"

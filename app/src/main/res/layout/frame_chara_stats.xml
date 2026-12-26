@@ -7,6 +7,11 @@
         <variable
             name="property"
             type="com.github.malitsplus.shizurunotes.data.Property" />
+        <!-- The EX equipment part of property -->
+        <variable
+            name="bonus"
+            type="com.github.malitsplus.shizurunotes.data.Property" />
+        <import type="com.github.malitsplus.shizurunotes.data.ExLoadout" />
         <variable
             name="combatPower"
             type="Integer" />
@@ -74,7 +79,7 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_physical_atk"
-                    bind:sRightText="@{String.valueOf(property.getAtk())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getAtk(), bonus.getAtk())}" />
 
                 <com.allen.library.SuperTextView
                     android:id="@+id/txtMagAtkComparisonDetails"
@@ -82,7 +87,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_magical_atk"
-                    bind:sRightText="@{String.valueOf(property.getMagicStr())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getMagicStr(), bonus.getMagicStr())}" />
 
             </LinearLayout>
 
@@ -105,7 +110,7 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_physical_crt"
-                    bind:sRightText="@{String.valueOf(property.getPhysicalCritical())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getPhysicalCritical(), bonus.getPhysicalCritical())}" />
 
                 <com.allen.library.SuperTextView
                     android:id="@+id/txtMagCrtComparisonDetails"
@@ -113,7 +118,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_magical_crt"
-                    bind:sRightText="@{String.valueOf(property.getMagicCritical())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getMagicCritical(), bonus.getMagicCritical())}" />
 
             </LinearLayout>
 
@@ -136,7 +141,7 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_physical_def"
-                    bind:sRightText="@{String.valueOf(property.getDef())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getDef(), bonus.getDef())}" />
 
                 <com.allen.library.SuperTextView
                     android:id="@+id/txtMagDefComparisonDetails"
@@ -144,7 +149,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_magical_def"
-                    bind:sRightText="@{String.valueOf(property.getMagicDef())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getMagicDef(), bonus.getMagicDef())}" />
 
             </LinearLayout>
 
@@ -166,7 +171,7 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_hp"
-                    bind:sRightText="@{String.valueOf(property.getHp())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getHp(), bonus.getHp())}" />
 
                 <com.allen.library.SuperTextView
                     android:id="@+id/txtLifeStealComparisonDetails"
@@ -174,7 +179,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_life_steal"
-                    bind:sRightText="@{String.valueOf(property.getLifeSteal())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getLifeSteal(), bonus.getLifeSteal())}" />
 
             </LinearLayout>
 
@@ -196,7 +201,7 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_energy_recovery"
-                    bind:sRightText="@{String.valueOf(property.getEnergyRecoveryRate())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getEnergyRecoveryRate(), bonus.getEnergyRecoveryRate())}" />
 
                 <com.allen.library.SuperTextView
                     android:id="@+id/txtEngRdcComparisonDetails"
@@ -204,7 +209,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_energy_reduce"
-                    bind:sRightText="@{String.valueOf(property.energyReduceRate)}" />
+                    bind:sRightText="@{ExLoadout.statText(property.energyReduceRate, bonus.energyReduceRate)}" />
 
             </LinearLayout>
 
@@ -226,7 +231,7 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_accuracy"
-                    bind:sRightText="@{String.valueOf(property.getAccuracy())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getAccuracy(), bonus.getAccuracy())}" />
 
                 <com.allen.library.SuperTextView
                     android:id="@+id/txtDdgComparisonDetails"
@@ -234,7 +239,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_dodge"
-                    bind:sRightText="@{String.valueOf(property.getDodge())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getDodge(), bonus.getDodge())}" />
 
             </LinearLayout>
 
@@ -256,7 +261,7 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_wave_hp_recovery"
-                    bind:sRightText="@{String.valueOf(property.getWaveHpRecovery())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getWaveHpRecovery(), bonus.getWaveHpRecovery())}" />
 
                 <com.allen.library.SuperTextView
                     android:id="@+id/txtWavEngComparisonDetails"
@@ -264,7 +269,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_wave_energy_recovery"
-                    bind:sRightText="@{String.valueOf(property.getWaveEnergyRecovery())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getWaveEnergyRecovery(), bonus.getWaveEnergyRecovery())}" />
 
             </LinearLayout>
 
@@ -286,7 +291,7 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_physical_penetrate"
-                    bind:sRightText="@{String.valueOf(property.getPhysicalPenetrate())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getPhysicalPenetrate(), bonus.getPhysicalPenetrate())}" />
 
                 <com.allen.library.SuperTextView
                     android:id="@+id/txtMagPntComparisonDetails"
@@ -294,7 +299,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_magical_penetrate"
-                    bind:sRightText="@{String.valueOf(property.getMagicPenetrate())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getMagicPenetrate(), bonus.getMagicPenetrate())}" />
 
             </LinearLayout>
 
@@ -318,7 +323,7 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     app:sLeftTextString="@string/text_hp_recovery"
-                    bind:sRightText="@{String.valueOf(property.getHpRecoveryRate())}" />
+                    bind:sRightText="@{ExLoadout.statText(property.getHpRecoveryRate(), bonus.getHpRecoveryRate())}" />
 
                 <com.allen.library.SuperTextView
                     android:id="@+id/txtPlaceHolderComparisonDetails"

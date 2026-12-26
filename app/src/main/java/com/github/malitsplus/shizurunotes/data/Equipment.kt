@@ -17,7 +17,7 @@ class Equipment(
     val requireLevel: Int,
     val maxEnhanceLevel: Int,
     val equipmentProperty: Property,
-    var equipmentEnhanceRates: List<Property>,
+    var equipmentEnhanceRates: List<EnhanceRate>,
     val catalog: String,
     val rarity: Int
 ) : Item {
@@ -36,21 +36,11 @@ class Equipment(
         return getEnhancedProperty(maxEnhanceLevel)
     }
 
+    /*** @param level the enhance level shown on screen. Unique equipment 1 starts at level 1, unique equipment 2 at level 0 */
     fun getEnhancedProperty(level: Int): Property {
-        if (equipmentEnhanceRates.isEmpty()) {
-            return Property()
-        }
-        return if (equipmentId in uniqueEquipmentIdRange) {
-            if (level <= 260 || equipmentEnhanceRates.size == 1) {
-                equipmentProperty.plus(equipmentEnhanceRates[0].multiply(min(maxEnhanceLevel, level).toDouble())).ceiled
-            } else {
-                equipmentProperty
-                    .plus(equipmentEnhanceRates[0].multiply(259.toDouble())).ceiled
-                    .plus(equipmentEnhanceRates[1].multiply((level - 260).toDouble())).ceiled
-            }
-        } else {
-            equipmentProperty.plus(equipmentEnhanceRates[0].multiply(min(maxEnhanceLevel, level).toDouble())).ceiled
-        }
+        // The level cap of unique equipment can be changed in the settings, the caller enforces it
+        val enhanceLevel = if (equipmentId in uniqueEquipmentIdRange) level else min(maxEnhanceLevel, level)
+        return StatFormula.equipment(equipmentProperty, equipmentEnhanceRates, enhanceLevel)
     }
 
     fun getLeafCraftMap(): Map<Item, Int> {
@@ -115,7 +105,7 @@ class Equipment(
             0,
             0,
             Property(),
-            listOf(Property(), Property()),
+            emptyList(),
             "",
             0
         )
