@@ -139,7 +139,7 @@ class TimelineTest {
         fun target(type: EventType) = event(type, 0, 1).navTarget
         assertEquals(R.id.nav_secret_dungeon, target(EventType.SecretDungeon))
         assertEquals(R.id.nav_information, target(EventType.TDF))
-        assertEquals(R.id.nav_information, target(EventType.Seven))
+        assertEquals(R.id.nav_hatsune_stage, target(EventType.Seven))
         assertEquals(R.id.nav_tower_area, target(EventType.Tower))
         assertEquals(R.id.nav_hatsune_stage, target(EventType.Hatsune))
         assertEquals(R.id.nav_gacha_list, gacha(110029).navTarget)

@@ -9,15 +9,15 @@ import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelQuest
 class QuestAreaViewModel(
     val sharedQuest: SharedViewModelQuest
 ) : ViewModel() {
-    val viewList = mutableListOf<ViewType<*>>()
-        get() {
-            field.clear()
-            sharedQuest.questAreaList.value?.sortedWith(compareBy({ it.startTime }, { it.areaNum }))?.asReversed()
-                ?.forEach {
-                    field.add(QuestAreaVT(it))
-                }
-            return field
+    fun getViewList(isExploration: Boolean): MutableList<ViewType<*>> {
+        val areas = sharedQuest.questAreaList.value.orEmpty().filter { it.isExploration == isExploration }
+        val sorted = if (isExploration) {
+            areas.sortedByDescending { it.areaId }
+        } else {
+            areas.sortedWith(compareBy({ it.startTime }, { it.areaNum })).asReversed()
         }
+        return sorted.map { QuestAreaVT(it) }.toMutableList()
+    }
 }
 
 interface OnQuestAreaClickListener<T> : OnItemActionListener {

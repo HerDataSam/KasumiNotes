@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.QuestArea
 import com.github.malitsplus.shizurunotes.databinding.FragmentQuestAreaBinding
 import com.github.malitsplus.shizurunotes.ui.MainActivity
@@ -20,7 +21,11 @@ import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelEquipment
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelQuest
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelQuestFactory
 
-class QuestAreaFragment : Fragment(), OnQuestAreaClickListener<QuestArea> {
+open class QuestAreaFragment : Fragment(), OnQuestAreaClickListener<QuestArea> {
+    protected open val titleId = R.string.title_quest
+    protected open val isExploration = false
+    protected open val dropQuestAction = R.id.action_nav_quest_area_to_nav_drop_quest
+
     private lateinit var binding: FragmentQuestAreaBinding
     private lateinit var sharedQuest: SharedViewModelQuest
     private lateinit var sharedEquipment: SharedViewModelEquipment
@@ -67,8 +72,9 @@ class QuestAreaFragment : Fragment(), OnQuestAreaClickListener<QuestArea> {
             } else {
                 View.GONE
             }
-            questAreaAdapter.setUpdatedList(questAreaVM.viewList)
+            questAreaAdapter.setUpdatedList(questAreaVM.getViewList(isExploration))
         })
+        binding.questAreaToolbar.setTitle(titleId)
         binding.questAreaToolbar.setNavigationOnClickListener {
             it.findNavController().navigateUp()
         }
@@ -81,7 +87,7 @@ class QuestAreaFragment : Fragment(), OnQuestAreaClickListener<QuestArea> {
     override fun onQuestAreaClicked(item: QuestArea) {
         sharedQuest.selectedQuestArea = item
         sharedEquipment.selectedDrops.value?.clear()
-        findNavController().navigate(QuestAreaFragmentDirections.actionNavQuestAreaToNavDropQuest())
+        findNavController().navigate(dropQuestAction)
     }
 
     override fun onItemClicked(position: Int) {

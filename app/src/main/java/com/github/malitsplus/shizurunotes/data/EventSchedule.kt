@@ -66,7 +66,7 @@ open class EventSchedule(
         get() = when (type) {
             EventType.SecretDungeon -> R.id.nav_secret_dungeon
             // TODO P4: no matching screen yet
-            EventType.TDF, EventType.Shiori, EventType.Seven -> R.id.nav_information
+            EventType.TDF -> R.id.nav_information
             else -> group.navTarget
         }
 

@@ -18,6 +18,9 @@ class Quest(
     @Column("reward_image_4") val rewardImage4: Int = 0,
     @Column("reward_image_5") val rewardImage5: Int = 0
 ) {
+    val isExploration: Boolean
+        get() = areaId >= EXPLORATION_AREA_ID
+
     val waveGroupList: List<WaveGroup> by lazy {
         val list = mutableListOf<WaveGroup>()
         val waveGroupIds = listOf(waveGroupId1, waveGroupId2, waveGroupId3).filter { it != 0 }
@@ -30,7 +33,7 @@ class Quest(
     val rewardImages: List<Int> by lazy {
         val list = mutableListOf<Int>()
         listOf(rewardImage1, rewardImage2, rewardImage3, rewardImage4, rewardImage5).forEach { img ->
-            if (img > 100000 || (img in 30000..39999)) {
+            if (img > 100000 || (img in 30000..39999) || (isExploration && img != 0)) {
                 list.add(img)
             }
         }
@@ -86,7 +89,7 @@ class Quest(
             waveGroupList.forEach { wave ->
                 wave.dropRewardList?.forEach { drop ->
                     drop.rewardList.forEach { reward ->
-                        if (reward.rewardType == 4 && !rewardImages.contains(reward.rewardId))
+                        if ((reward.rewardType == 4 || isExploration) && !rewardImages.contains(reward.rewardId))
                             this.add(reward)
                     }
                 }
@@ -113,6 +116,11 @@ class Quest(
         }
     }
 
+    companion object {
+        /** Shrine 18001, temple 19001, exploration 21001 and 21002 */
+        const val EXPLORATION_AREA_ID = 18000
+    }
+
     enum class QuestType {
         Normal,
         Hard,
@@ -124,7 +132,7 @@ class Quest(
                 Normal -> I18N.getStringWithSpace(R.string.text_quest_normal)
                 Hard -> I18N.getStringWithSpace(R.string.text_quest_hard)
                 VeryHard -> I18N.getStringWithSpace(R.string.text_quest_very_hard)
-                else -> I18N.getStringWithSpace(R.string.unknown)
+                Others -> I18N.getStringWithSpace(R.string.title_exploration)
             }
         }
 

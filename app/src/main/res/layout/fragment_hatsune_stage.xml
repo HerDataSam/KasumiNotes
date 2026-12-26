@@ -26,8 +26,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
                 app:layout_scrollFlags="scroll|enterAlways"
+                app:menu="@menu/fragment_hatsune_stage_toolbar"
                 app:navigationIcon="@drawable/ic_detail_back"
                 app:title="@string/title_hatsune_stage" />
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/hatsune_stage_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                app:tabIndicatorHeight="1dp"
+                app:tabTextAppearance="@android:style/TextAppearance.Widget.TabWidget" />
 
         </com.google.android.material.appbar.AppBarLayout>
 

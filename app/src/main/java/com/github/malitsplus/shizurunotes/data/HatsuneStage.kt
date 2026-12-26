@@ -1,8 +1,11 @@
 package com.github.malitsplus.shizurunotes.data
 
+import androidx.annotation.StringRes
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.Statics
+import com.github.malitsplus.shizurunotes.common.TextImage
+import com.github.malitsplus.shizurunotes.user.UserSettings
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -11,7 +14,10 @@ class HatsuneStage(
     val teaserTime: LocalDateTime,
     val startTime: LocalDateTime,
     val endTime: LocalDateTime,
-    val title: String
+    val title: String,
+    val type: EventType = EventType.Hatsune,
+    private val bannerUnitId: Int = 0,
+    private val originalEventId: Int = 0
 ) {
     val battleWaveGroupMap = mutableMapOf<String, WaveGroup>()
 
@@ -38,7 +44,26 @@ class HatsuneStage(
         get() {
             return I18N.getString(R.string.hatsune_end_time, endTime.format(pattern))
         }
-    val imageUrl = Statics.EVENT_BANNER_URL.format(eventId)
+    // Reruns and newer side stories have no banner of their own, so use the original event's
+    private val bannerUrl = Statics.EVENT_BANNER_URL.format(if (originalEventId != 0) originalEventId else eventId)
+
+    // In the order to try. A Seven event ends with the character icon because its banner may not exist
+    fun imageUrls(server: String): List<String> =
+        TextImage.urls(bannerUrl, server) +
+                if (type == EventType.Seven) listOf(Statics.ICON_URL.format(bannerUnitId + 30)) else emptyList()
+
+    val imageUrls: List<String>
+        get() = imageUrls(UserSettings.get().getUserServer())
+
+    // Only Hatsune reruns have an original_event_id
+    @get:StringRes
+    val badge: Int
+        get() = if (type == EventType.Hatsune && originalEventId != 0) R.string.event_badge_rerun else 0
+    val badgeText: String
+        get() = if (badge == 0) "" else I18N.getString(badge)
+
+    val isAlwaysOpen: Boolean
+        get() = endTime.year >= EventSchedule.ALWAYS_OPEN_YEAR
 
     val revisedTitle = title.replace("\\n", " ")
 }

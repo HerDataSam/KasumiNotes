@@ -23,7 +23,7 @@ enum class ScheduleGroup(
     Event(R.string.schedule_group_event, R.color.Tangerine, R.id.nav_hatsune_stage),
     TowerTdf(R.string.schedule_group_tower_tdf, R.color.Grape, R.id.nav_tower_area),
     Mana(R.string.schedule_group_mana, R.color.ModerateGreen, R.id.nav_information),
-    ShrineTemple(R.string.schedule_group_shrine_temple, R.color.CottonCandy, R.id.nav_information),
+    ShrineTemple(R.string.schedule_group_shrine_temple, R.color.CottonCandy, R.id.nav_exploration),
     DomeAbyssSecret(R.string.schedule_group_dome_abyss_secret, R.color.Reef, R.id.nav_information),
     Others(R.string.schedule_group_others, R.color.Sage, R.id.nav_information);
 

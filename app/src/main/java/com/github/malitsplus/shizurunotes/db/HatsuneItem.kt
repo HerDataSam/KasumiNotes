@@ -6,8 +6,8 @@ import com.github.malitsplus.shizurunotes.data.ItemType
 
 class HatsuneItem(
     @Column("event_id") val eventId: Int,
-    @Column("boss_ticket_id") val bossTicketId: Int,
-    @Column("gacha_ticket_id") val gachaTicketId: Int,
+    @Column("boss_ticket_id") val bossTicketId: Int = 0,
+    @Column("gacha_ticket_id") val gachaTicketId: Int = 0,
     @Column("unit_material_id_1") val unitMaterialId1: Int = 0,
     @Column("unit_material_id_2") val unitMaterialId2: Int = 0,
     @Column("unit_material_id_3") val unitMaterialId3: Int = 0,

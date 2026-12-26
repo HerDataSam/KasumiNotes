@@ -231,7 +231,14 @@
         android:id="@+id/nav_information"
         android:name="com.github.malitsplus.shizurunotes.ui.information.InformationFragment"
         android:label="fragment_information"
-        tools:layout="@layout/fragment_information">
+        tools:layout="@layout/fragment_menu_grid">
+        <action
+            android:id="@+id/action_nav_information_to_nav_exploration"
+            app:destination="@id/nav_exploration"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
         <action
             android:id="@+id/action_nav_information_to_nav_quest_area"
             app:destination="@id/nav_quest_area"
@@ -697,6 +704,19 @@
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right"/>
+    </fragment>
+    <fragment
+        android:id="@+id/nav_exploration"
+        android:name="com.github.malitsplus.shizurunotes.ui.quest.ExplorationFragment"
+        android:label="fragment_exploration"
+        tools:layout="@layout/fragment_quest_area" >
+        <action
+            android:id="@+id/action_nav_exploration_to_nav_drop_quest"
+            app:destination="@id/nav_drop_quest"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
     <fragment
         android:id="@+id/nav_hatsune_stage"

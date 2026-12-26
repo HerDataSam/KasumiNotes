@@ -41,6 +41,7 @@ class DropQuestFragment : Fragment() {
         binding = FragmentDropQuestBinding.inflate(
             inflater, container, false
         ).apply {
+            sharedQuest.selectedQuestArea?.let { questToolbar.title = it.areaName }
             questToolbar.setNavigationOnClickListener { view ->
                 view.findNavController().navigateUp()
             }

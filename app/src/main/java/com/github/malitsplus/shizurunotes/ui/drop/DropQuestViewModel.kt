@@ -17,11 +17,9 @@ class DropQuestViewModel(
 ) : ViewModel() {
     val searchedQuestList = MutableLiveData<MutableList<Any>>(mutableListOf())
 
-    @Suppress("UNCHECKED_CAST")
     fun search() {
         if (itemList.isNullOrEmpty()) {
-            questTypeFilter(sharedQuest.questList.value)
-            searchedQuestList.value = questTypeFilter(sharedQuest.questList.value) as MutableList<Any>?
+            searchedQuestList.value = questTypeFilter(sharedQuest.questList.value).orNoData()
         } else {
             thread(start = true) {
                 val resultList = mutableListOf<Any>()
@@ -34,7 +32,7 @@ class DropQuestViewModel(
 
                 sharedQuest.questList.value!!.forEach { quest -> //questTypeFilter()
                     itemList.forEach { item ->
-                        if (UserSettings.get().contentsMaxArea >= quest.areaId.rem(100) &&
+                        if (!quest.isExploration && UserSettings.get().contentsMaxArea >= quest.areaId.rem(100) &&
                             quest.contains(item.itemId)
                         ) {
                             rawList.add(quest)
@@ -72,8 +70,7 @@ class DropQuestViewModel(
                 when (val num = itemList.size) {
                     1 -> {
                         rawList.sortByDescending { it.getOdds(itemList) }
-                        questTypeFilter(rawList)
-                        searchedQuestList.postValue(questTypeFilter(rawList) as MutableList<Any>)
+                        searchedQuestList.postValue(questTypeFilter(rawList).orNoData())
                     }
 
                     else -> {
@@ -99,11 +96,15 @@ class DropQuestViewModel(
                             resultList.add(I18N.getString(R.string.text_condition_or))
                             resultList.addAll(orList.sortedByDescending { it.getOdds(itemList) })
                         }
-                        searchedQuestList.postValue(resultList)
+                        searchedQuestList.postValue(resultList.orNoData())
                     }
                 }
             }
         }
+    }
+
+    private fun List<Any>.orNoData(): MutableList<Any> {
+        return ifEmpty { listOf(I18N.getString(R.string.text_no_data_in_db)) }.toMutableList()
     }
 
     private fun questTypeFilter(list: List<Quest>?): List<Quest> {

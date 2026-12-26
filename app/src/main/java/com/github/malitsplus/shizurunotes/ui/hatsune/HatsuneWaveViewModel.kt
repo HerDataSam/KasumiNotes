@@ -17,7 +17,9 @@ class HatsuneWaveViewModel(
         get() {
             field.clear()
             sharedHatsune.selectedHatsune.value?.let { stage ->
-                field.add(HintTextVT("하드 드롭"))
+                if (stage.hatsuneItem.isNotEmpty()) {
+                    field.add(HintTextVT("하드 드롭"))
+                }
                 stage.hatsuneItem.forEach { item ->
                     field.add(ItemIconVT(item))
                 }

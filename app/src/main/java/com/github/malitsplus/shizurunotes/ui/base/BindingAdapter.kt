@@ -5,6 +5,7 @@ import com.google.android.material.chip.ChipGroup
 import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.Button
@@ -16,10 +17,17 @@ import androidx.core.graphics.toColorInt
 import androidx.databinding.BindingAdapter
 import com.allen.library.SuperTextView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.RequestBuilder
+import com.bumptech.glide.load.DataSource
+import com.bumptech.glide.load.HttpException
+import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
+import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.Target
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.ResourceManager
+import com.github.malitsplus.shizurunotes.common.TextImage
 import com.github.malitsplus.shizurunotes.data.Chara
 import com.github.malitsplus.shizurunotes.data.ExEquipment
 import com.github.malitsplus.shizurunotes.data.Quest
@@ -58,6 +66,35 @@ fun loadImage(view: ImageView, imageUrl: String?, placeHolder: Int?, errorHolder
                 .transition(DrawableTransitionOptions.withCrossFade())
                 .into(view)
     }
+}
+
+/*** Loads the first image that exists */
+@BindingAdapter("imageUrls")
+fun loadFirstImage(view: ImageView, urls: List<String>?) {
+    val glide = Glide.with(view.context)
+    TextImage.withoutMissing(urls.orEmpty())
+        .foldRight(null as RequestBuilder<Drawable>?) { url, next ->
+            glide.load(url)
+                .listener(MissingImageListener(url))
+                .error(next)
+                .transition(DrawableTransitionOptions.withCrossFade())
+        }
+        ?.into(view)
+        ?: glide.clear(view)
+}
+
+// Remembers only 404, so that a lost connection does not hide an image until the next start
+private class MissingImageListener(private val url: String) : RequestListener<Drawable> {
+    override fun onLoadFailed(
+        e: GlideException?, model: Any?, target: Target<Drawable>, isFirstResource: Boolean
+    ): Boolean {
+        if (e?.rootCauses?.any { it is HttpException && it.statusCode == 404 } == true) TextImage.markMissing(url)
+        return false
+    }
+
+    override fun onResourceReady(
+        resource: Drawable, model: Any, target: Target<Drawable>?, dataSource: DataSource, isFirstResource: Boolean
+    ) = false
 }
 
 @BindingAdapter("src")

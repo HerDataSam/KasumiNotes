@@ -42,7 +42,7 @@ class HatsuneWaveFragment : Fragment(), OnWaveClickListener {
         binding = FragmentHatsuneWaveBinding.inflate(inflater, container, false)
         binding.apply {
             hatsuneWaveToolbar.apply {
-                title = sharedHatsune.selectedHatsune.value!!.title
+                title = sharedHatsune.selectedHatsune.value!!.revisedTitle
             }
         }
         return binding.root

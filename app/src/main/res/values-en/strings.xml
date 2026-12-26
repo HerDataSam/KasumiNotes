@@ -694,7 +694,7 @@
     <string name="campaign_talent_quest">"Talent Quest "</string>
     <string name="campaign_abyss">"Abyss "</string>
     <string name="campaign_labyrinth">"Labyrinth "</string>
-    <string name="campaign_seven">"Seven Event "</string>
+    <string name="campaign_seven">"Story Event "</string>
     <string name="challenge_num_s">Extra Attempts (%s)</string>
     <string name="free_recovery">Free Attempt Recovery</string>
     <string name="passport_num_s">Extra Passports (%s)</string>

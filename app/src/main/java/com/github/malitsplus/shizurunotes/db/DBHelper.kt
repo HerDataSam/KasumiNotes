@@ -1754,16 +1754,53 @@ class DBHelper private constructor(
      * Quest Area
      */
     fun getQuestAreas(): List<QuestArea>? {
-        val sqlString = "SELECT * FROM quest_area_data WHERE area_id < 14000"
+        val sqlString = "SELECT * FROM quest_area_data WHERE area_id < 14000 OR area_id BETWEEN ${Quest.EXPLORATION_AREA_ID} AND 21999"
         return getKotlinListByRaw(sqlString, QuestArea::class)
+    }
+
+    /***
+     * Get the bosses of Shiori events. Waves and enemies are in wave_group_data and enemy_parameter, like Hatsune
+     */
+    fun getShioriBosses(eventId: Int): List<HatsuneBoss> {
+        if (!tableExists("shiori_boss")) return emptyList()
+        return getKotlinListByRaw(
+            "SELECT * FROM shiori_boss WHERE event_id = $eventId ORDER BY boss_id", HatsuneBoss::class
+        ).orEmpty()
+    }
+
+    fun getShioriItem(eventId: Int): List<HatsuneItem> {
+        if (!tableExists("shiori_item")) return emptyList()
+        return getKotlinListByRaw("SELECT * FROM shiori_item WHERE event_id = $eventId", HatsuneItem::class).orEmpty()
+    }
+
+    /***
+     * Get the bosses of Seven events, one entry per mode for SPECIAL
+     */
+    fun getSevenBosses(eventId: Int): List<SevenBoss> {
+        if (!tableExists("seven_boss_data") || !tableExists("seven_special_battle_detail")) return emptyList()
+        val sqlString = """
+            SELECT a.quest_id, a.quest_name, IFNULL(b.mode, 0) AS mode,
+                IFNULL(b.wave_group_id, a.wave_group_id) AS wave_group_id
+            FROM seven_boss_data AS a LEFT JOIN seven_special_battle_detail AS b ON a.quest_id = b.quest_id
+            WHERE a.event_id = $eventId
+            ORDER BY a.quest_id, b.mode
+        """
+        return getKotlinListByRaw(sqlString, SevenBoss::class).orEmpty()
     }
 
     /***
      * 获取所有Quest
      */
     fun getQuests(): List<Quest>? {
-        val sqlString = "SELECT * FROM quest_data WHERE quest_id < 14000000 ORDER BY daily_limit ASC, quest_id DESC"
-        return getKotlinListByRaw(sqlString, Quest::class)
+        val sqlString = """
+            SELECT * FROM quest_data
+            WHERE area_id < 14000 OR area_id >= ${Quest.EXPLORATION_AREA_ID}
+            ORDER BY daily_limit ASC, quest_id DESC
+        """
+        val quests = getKotlinListByRaw(sqlString, Quest::class) ?: return null
+        if (!tableExists("training_quest_data")) return quests
+        val trainingSql = "SELECT * FROM training_quest_data ORDER BY quest_id DESC"
+        return quests + getKotlinListByRaw(trainingSql, Quest::class).orEmpty()
     }
 
     /***
@@ -1862,23 +1899,29 @@ class DBHelper private constructor(
     /***
      * Get the shiori schedule, without always-open events
      */
-    fun getShioriSchedule(): List<HatsuneSchedule> {
+    fun getShioriSchedule(includeAlwaysOpen: Boolean = false): List<HatsuneSchedule> {
         if (!tableExists("shiori_event_list")) return emptyList()
         val sqlString = """
-            SELECT a.event_id, a.start_time AS teaser_time, a.start_time, a.end_time, b.title
+            SELECT a.event_id, a.original_event_id, a.start_time AS teaser_time, a.start_time, a.end_time, b.title
             FROM shiori_event_list AS a JOIN event_story_data AS b ON a.event_id = b.value
-            WHERE CAST(substr(a.end_time, 1, 4) AS INTEGER) < ${EventSchedule.ALWAYS_OPEN_YEAR}
+            ${if (includeAlwaysOpen) "" else "WHERE CAST(substr(a.end_time, 1, 4) AS INTEGER) < ${EventSchedule.ALWAYS_OPEN_YEAR}"}
         """
         return getKotlinListByRaw(sqlString, HatsuneSchedule::class).orEmpty()
     }
 
     /***
-     * Get the seven schedule
+     * Get the seven schedule. Some banner units are story-only copies without an icon,
+     * so the playable unit with the same name is used
      */
     fun getSevenSchedule(): List<HatsuneSchedule> {
         if (!tableExists("seven_schedule") || !tableExists("seven_event_setting")) return emptyList()
         val sqlString = """
-            SELECT a.*, b.title, b.banner_unit_id
+            SELECT a.*, b.title, COALESCE((
+                SELECT MAX(r.unit_id) FROM unit_data AS u
+                JOIN unit_data AS p ON p.unit_name = u.unit_name
+                JOIN unit_rarity AS r ON r.unit_id = p.unit_id
+                WHERE u.unit_id = b.banner_unit_id
+            ), b.banner_unit_id) AS banner_unit_id
             FROM seven_schedule AS a JOIN seven_event_setting AS b ON a.event_id = b.event_id
         """
         return getKotlinListByRaw(sqlString, HatsuneSchedule::class).orEmpty()

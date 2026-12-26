@@ -1,75 +1,29 @@
 package com.github.malitsplus.shizurunotes.ui.information
 
-import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.databinding.DataBindingUtil
-import androidx.fragment.app.Fragment
-import androidx.navigation.findNavController
 import com.github.malitsplus.shizurunotes.R
-import com.github.malitsplus.shizurunotes.databinding.FragmentInformationBinding
+import com.github.malitsplus.shizurunotes.ui.menu.MenuEntry
+import com.github.malitsplus.shizurunotes.ui.menu.MenuGridFragment
 
-class InformationFragment : Fragment() {
+class InformationFragment : MenuGridFragment() {
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        val binding = DataBindingUtil.inflate<FragmentInformationBinding>(
-            inflater, R.layout.fragment_information, container, false
-        ).apply {
-            clickListener = View.OnClickListener {
-                when (it.id) {
-                    R.id.constraint_quest ->
-                        it.findNavController().navigate(
-                            InformationFragmentDirections.actionNavInformationToNavQuestArea()
-                        )
+    override val titleId = R.string.title_information
 
-                    R.id.constraint_dungeon ->
-                        it.findNavController().navigate(
-                            InformationFragmentDirections.actionNavInformationToNavDungeon()
-                        )
-
-                    R.id.constraint_secret_dungeon ->
-                        it.findNavController().navigate(
-                            InformationFragmentDirections.actionNavInformationToNavSecretDungeon()
-                        )
-
-                    R.id.constraint_hatsune ->
-                        it.findNavController().navigate(
-                            InformationFragmentDirections.actionNavInformationToNavHatsuneStage()
-                        )
-
-                    R.id.constraint_tower ->
-                        it.findNavController().navigate(
-                            InformationFragmentDirections.actionNavInformationToNavTowerArea()
-                        )
-
-                    R.id.constraint_clan_battle ->
-                        it.findNavController().navigate(
-                            InformationFragmentDirections.actionNavInformationToNavClanBattle()
-                        )
-
-                    R.id.constraint_srt_panel ->
-                        it.findNavController().navigate(
-                            InformationFragmentDirections.actionNavInformationToNavSrtList()
-                        )
-
-                    R.id.constraint_special_event ->
-                        it.findNavController().navigate(
-                            InformationFragmentDirections.actionNavInformationToNavSpecialEvent()
-                        )
-
-                    R.id.constraint_skill_search ->
-                        it.findNavController().navigate(
-                            InformationFragmentDirections.actionNavInformationToNavSkillSearchList()
-                        )
-                }
-            }
-        }
-
-        return binding.root
-    }
-
+    override val sections = listOf(
+        R.string.section_story_quest to listOf(
+            MenuEntry(R.string.title_quest, R.drawable.mic_map, R.id.action_nav_information_to_nav_quest_area),
+            MenuEntry(R.string.title_hatsune, R.drawable.mic_gift, R.id.action_nav_information_to_nav_hatsune_stage),
+            MenuEntry(R.string.title_exploration, R.drawable.mic_star_filled, R.id.action_nav_information_to_nav_exploration),
+            MenuEntry(R.string.title_dungeon, R.drawable.mic_dungeon, R.id.action_nav_information_to_nav_dungeon),
+            MenuEntry(R.string.secret_dungeon, R.drawable.mic_sekai, R.id.action_nav_information_to_nav_secret_dungeon)
+        ),
+        R.string.section_battle to listOf(
+            MenuEntry(R.string.title_clan_battle, R.drawable.mic_defend, R.id.action_nav_information_to_nav_clan_battle),
+            MenuEntry(R.string.title_tower, R.drawable.mic_tower, R.id.action_nav_information_to_nav_tower_area),
+            MenuEntry(R.string.title_special_event, R.drawable.mic_battle, R.id.action_nav_information_to_nav_special_event)
+        ),
+        R.string.section_dictionary to listOf(
+            MenuEntry(R.string.title_srt_panel, R.drawable.mic_panels, R.id.action_nav_information_to_nav_srt_list),
+            MenuEntry(R.string.title_skill_search, R.drawable.mic_analyze, R.id.action_nav_information_to_nav_skill_search_list)
+        )
+    )
 }
