@@ -38,6 +38,9 @@ Japanese and Chinese strings are provided by original developer.
 * [PrincessGuide](https://github.com/superk589/PrincessGuide) 
 * [redive_master_db_diff](https://github.com/esterTion/redive_master_db_diff)
 
+## Credits
+* Image assets and game data research: with help from Antigravity
+
 ## Contact
 Original developer: Twitter Vibbit[@L8102259](https://twitter.com/L8102259).  
 Twitter HerDataSam[@ne_ko_charm](https://twitter.com/ne_ko_charm).
