@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:bind="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="itemModel"
+            type="com.github.malitsplus.shizurunotes.ui.menu.MenuEntry" />
+        <variable
+            name="itemPosition"
+            type="Integer" />
+        <variable
+            name="itemActionListener"
+            type="com.github.malitsplus.shizurunotes.ui.menu.OnMenuEntryClickListener" />
+        <import type="android.view.View" />
+    </data>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:alpha="@{itemModel.enabled ? 1f : 0.4f}"
+        android:enabled="@{itemModel.enabled}"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:onClick="@{() -> itemActionListener.onMenuEntryClicked(itemModel)}">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="16dp">
+
+            <ImageView
+                android:layout_width="75dp"
+                android:layout_height="75dp"
+                android:importantForAccessibility="no"
+                bind:src="@{itemModel.icon}" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_horizontal"
+                android:text="@{context.getString(itemModel.title)}"
+                android:textSize="16sp" />
+
+        </LinearLayout>
+
+        <TextView
+            style="@style/textTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_margin="8dp"
+            android:text="@{@string/space_modifier(itemModel.badge)}"
+            android:textSize="12sp"
+            android:visibility="@{itemModel.badge == null ? View.GONE : View.VISIBLE}" />
+
+    </FrameLayout>
+</layout>

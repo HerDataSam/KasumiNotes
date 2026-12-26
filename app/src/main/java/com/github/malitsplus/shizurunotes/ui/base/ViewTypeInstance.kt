@@ -23,7 +23,12 @@ import com.github.malitsplus.shizurunotes.data.SrtPanel
 import com.github.malitsplus.shizurunotes.data.TowerArea
 import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.data.extension.Extension
+import com.github.malitsplus.shizurunotes.db.BattleEffect
+import com.github.malitsplus.shizurunotes.db.PresetTeam
+import com.github.malitsplus.shizurunotes.db.RewardGroup
+import com.github.malitsplus.shizurunotes.db.SpecialBattleMode
 import com.github.malitsplus.shizurunotes.ui.analyze.AnalyzeViewModel
+import com.github.malitsplus.shizurunotes.ui.menu.MenuEntry
 import com.github.malitsplus.shizurunotes.ui.shared.EquipmentAllKey
 
 data class SpaceVT(
@@ -349,3 +354,39 @@ data class SecretDungeonFloorVT(
     override val layoutId: Int = R.layout.item_secret_dungeon_floor,
     override val isUserInteractionEnabled: Boolean = true
 ) : ViewType<SecretDungeon>
+
+data class MenuEntryVT(
+    override val data: MenuEntry,
+    override val layoutId: Int = R.layout.item_menu_entry,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<MenuEntry>
+
+data class RewardGroupVT(
+    override val data: RewardGroup,
+    override val layoutId: Int = R.layout.item_reward_group,
+    override val isUserInteractionEnabled: Boolean = false
+) : ViewType<RewardGroup>
+
+data class BattleEffectVT(
+    override val data: BattleEffect,
+    override val layoutId: Int = R.layout.item_battle_effect,
+    override val isUserInteractionEnabled: Boolean = false
+) : ViewType<BattleEffect>
+
+data class PresetTeamVT(
+    override val data: PresetTeam,
+    override val layoutId: Int = R.layout.item_preset_team,
+    override val isUserInteractionEnabled: Boolean = false
+) : ViewType<PresetTeam>
+
+data class SpecialBattleModeVT(
+    override val data: SpecialBattleMode,
+    override val layoutId: Int = R.layout.item_special_battle_mode,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<SpecialBattleMode>
+
+data class ScheduleRowVT(
+    override val data: EventSchedule,
+    override val layoutId: Int = R.layout.item_schedule_row,
+    override val isUserInteractionEnabled: Boolean = true
+) : ViewType<EventSchedule>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:bind="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="reward"
+            type="com.github.malitsplus.shizurunotes.data.RewardData" />
+        <import type="android.view.View" />
+        <import type="com.github.malitsplus.shizurunotes.R" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="@{reward == null ? View.GONE : View.VISIBLE}">
+
+        <ImageView
+            style="@style/unitIcon"
+            android:importantForAccessibility="no"
+            bind:errorHolder="@{R.drawable.mic_chara_icon_error}"
+            bind:imageUrl="@{reward.rewardIcon}"
+            bind:placeHolder="@{R.drawable.mic_chara_icon_place_holder}" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@{@string/reward_num_d(reward.rewardNum)}"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+</layout>

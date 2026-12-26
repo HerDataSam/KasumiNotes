@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:bind="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="unit"
+            type="com.github.malitsplus.shizurunotes.db.PresetUnit" />
+        <import type="android.view.View" />
+        <import type="com.github.malitsplus.shizurunotes.R" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="@{unit == null ? View.INVISIBLE : View.VISIBLE}">
+
+        <ImageView
+            style="@style/unitIcon"
+            android:importantForAccessibility="no"
+            bind:errorHolder="@{R.drawable.mic_chara_icon_error}"
+            bind:imageUrl="@{unit.iconUrl}"
+            bind:placeHolder="@{R.drawable.mic_chara_icon_place_holder}" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:text="@{unit.summary}"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+</layout>

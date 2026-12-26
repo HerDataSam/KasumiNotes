@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:bind="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="iconUrl"
+            type="String" />
+        <import type="android.view.View" />
+        <import type="com.github.malitsplus.shizurunotes.R" />
+    </data>
+
+    <ImageView
+        style="@style/unitIcon"
+        android:layout_marginEnd="8dp"
+        android:importantForAccessibility="no"
+        android:visibility="@{iconUrl.empty ? View.GONE : View.VISIBLE}"
+        bind:errorHolder="@{R.drawable.mic_chara_icon_error}"
+        bind:imageUrl="@{iconUrl}"
+        bind:placeHolder="@{R.drawable.mic_chara_icon_place_holder}" />
+</layout>

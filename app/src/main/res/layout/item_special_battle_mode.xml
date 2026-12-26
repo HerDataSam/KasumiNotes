@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:bind="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="itemModel"
+            type="com.github.malitsplus.shizurunotes.db.SpecialBattleMode" />
+        <variable
+            name="itemPosition"
+            type="Integer" />
+        <variable
+            name="itemActionListener"
+            type="com.github.malitsplus.shizurunotes.ui.hatsune.OnWaveClickListener" />
+        <import type="android.view.View" />
+    </data>
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginVertical="8dp"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:onClick="@{() -> itemModel.waveGroup != null ? itemActionListener.onWaveClick(itemModel.waveGroup) : void}"
+        app:cardCornerRadius="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{@string/battle_mode_d(itemModel.mode)}" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@{@string/hp_trigger_d(itemModel.triggerHp)}"
+                    android:visibility="@{itemModel.triggerHp > 0 ? View.VISIBLE : View.GONE}" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <include
+                    layout="@layout/view_enemy_icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    bind:iconUrl="@{itemModel.getEnemyIconUrl(0)}" />
+
+                <include
+                    layout="@layout/view_enemy_icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    bind:iconUrl="@{itemModel.getEnemyIconUrl(1)}" />
+
+                <include
+                    layout="@layout/view_enemy_icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    bind:iconUrl="@{itemModel.getEnemyIconUrl(2)}" />
+
+                <include
+                    layout="@layout/view_enemy_icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    bind:iconUrl="@{itemModel.getEnemyIconUrl(3)}" />
+
+                <include
+                    layout="@layout/view_enemy_icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    bind:iconUrl="@{itemModel.getEnemyIconUrl(4)}" />
+
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+</layout>
