@@ -29,10 +29,11 @@ import androidx.navigation.navOptions
 import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.RecyclerView
+import com.github.malitsplus.shizurunotes.ui.today.openScreen
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.App
 import com.github.malitsplus.shizurunotes.common.CrashManager
-import com.github.malitsplus.shizurunotes.common.NotificationManager
+import com.github.malitsplus.shizurunotes.common.ScheduleNotifications
 import com.github.malitsplus.shizurunotes.common.UpdateManager
 import com.github.malitsplus.shizurunotes.databinding.ActivityMainBinding
 import com.github.malitsplus.shizurunotes.db.DBHelper
@@ -60,12 +61,14 @@ class MainActivity : AppCompatActivity(),
     private lateinit var sharedQuest: SharedViewModelQuest
     private lateinit var binding: ActivityMainBinding
 
-    private companion object {
-        const val SELECTION = "selection"
-        const val RESTORED = "restored"
+    companion object {
+        const val EXTRA_NAV_TARGET = "navTarget"
+        const val EXTRA_FOCUS_ID = "focusId"
+        private const val SELECTION = "selection"
+        private const val RESTORED = "restored"
 
         /** 20% */
-        const val SPLASH_PICTURE_ONE_IN = 5
+        private const val SPLASH_PICTURE_ONE_IN = 5
     }
 
     override fun attachBaseContext(base: Context?) {
@@ -84,7 +87,10 @@ class MainActivity : AppCompatActivity(),
         val processRestarted = savedInstanceState != null && !selectionState.ready
         if (processRestarted && checkDbFile()) pendingState = savedInstanceState
         super.onCreate(if (processRestarted) null else savedInstanceState)
-        if (savedInstanceState == null) chooseNextSplash()
+        if (savedInstanceState == null) {
+            chooseNextSplash()
+            if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) selectionState.notification = intent
+        }
 
         if (pendingState == null) {
             setupContent()
@@ -123,6 +129,24 @@ class MainActivity : AppCompatActivity(),
 
         if (intent?.action == Intent.ACTION_SEND && "text/plain" == intent.type) {
             processIntentExtra(intent)
+        }
+        openNotification()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        selectionState.notification = intent
+        // Otherwise opened once the screens are restored
+        if (pendingState == null) openNotification()
+    }
+
+    /** Opens the screen of the clicked notification */
+    private fun openNotification() {
+        val target = selectionState.notification?.getIntExtra(EXTRA_NAV_TARGET, 0) ?: 0
+        val focusId = selectionState.notification?.getIntExtra(EXTRA_FOCUS_ID, 0) ?: 0
+        selectionState.notification = null
+        binding.root.post {
+            if (!isDestroyed && findNavController(R.id.nav_host_fragment).graph.findNode(target) != null) openScreen(target, focusId)
         }
     }
 
@@ -174,7 +198,7 @@ class MainActivity : AppCompatActivity(),
 
     private fun loadData() {
         sharedEquipment.loadData()
-        NotificationManager.get().loadData()
+        ScheduleNotifications.update(this)
     }
 
     private fun checkUpdate() {

@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
+import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.db.DBExtensionRepository
 import com.github.malitsplus.shizurunotes.db.DBHelper
 import com.github.malitsplus.shizurunotes.db.ExtensionDB
@@ -40,21 +41,13 @@ class App : Application() {
         // Create the NotificationChannel, but only on API 26+ because
         // the NotificationChannel class is new and not in the support library
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channelDefault = NotificationChannel(
-                NOTIFICATION_CHANNEL_DEFAULT,
-                "important",
-                NotificationManager.IMPORTANCE_DEFAULT
-            ).apply {
-                description = "important notification"
-            }
-            val channelLow =
-                NotificationChannel(NOTIFICATION_CHANNEL_LOW, "regular", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "regular notification"
-                }
-            // Register the channel with the system
-            val notificationManager: NotificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channelDefault)
-            notificationManager.createNotificationChannel(channelLow)
+            val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(
+                NotificationChannel(NOTIFICATION_CHANNEL_SCHEDULE, getString(R.string.title_notification_setting), NotificationManager.IMPORTANCE_DEFAULT)
+            )
+            // Channels of older versions, which never showed anything
+            notificationManager.deleteNotificationChannel("default")
+            notificationManager.deleteNotificationChannel("low")
         }
     }
 
@@ -65,7 +58,6 @@ class App : Application() {
         DBHelper.with(this)
         ResourceManager.with(this)
         I18N.application = this
-        com.github.malitsplus.shizurunotes.common.NotificationManager.with(this)
         // Must be initialized here (not in a Fragment) so it survives process death:
         // after the system kills the app, it may restore directly into any screen.
         dbExtension = ExtensionDB.getDB(this)

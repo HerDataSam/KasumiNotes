@@ -11,6 +11,7 @@ import androidx.core.content.edit
 import androidx.core.view.doOnLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.findNavController
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
 import com.afollestad.materialdialogs.MaterialDialog
@@ -156,9 +157,11 @@ class TodayFragment : Fragment() {
 /** Opens the screen of the schedule, which highlights it */
 fun Fragment.openSchedule(schedule: EventSchedule) = navigateTo(schedule.navTarget, schedule.listId)
 
-private fun Fragment.navigateTo(navTarget: Int, focusId: Int = 0) {
-    if (navTarget == R.id.nav_information) return (requireActivity() as MainActivity).openTab(navTarget)
-    findNavController().navigate(navTarget, bundleOf(FOCUS_ID to focusId), navOptions {
+private fun Fragment.navigateTo(navTarget: Int, focusId: Int = 0) = (requireActivity() as MainActivity).openScreen(navTarget, focusId)
+
+fun MainActivity.openScreen(navTarget: Int, focusId: Int) {
+    if (navTarget == R.id.nav_information) return openTab(navTarget)
+    findNavController(R.id.nav_host_fragment).navigate(navTarget, bundleOf(FOCUS_ID to focusId), navOptions {
         launchSingleTop = true
         anim {
             enter = R.anim.slide_in_right

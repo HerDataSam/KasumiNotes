@@ -13,7 +13,6 @@ import com.github.malitsplus.shizurunotes.BuildConfig
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.App
 import com.github.malitsplus.shizurunotes.common.I18N
-import com.github.malitsplus.shizurunotes.common.NotificationManager
 import com.github.malitsplus.shizurunotes.common.UpdateManager
 import com.github.malitsplus.shizurunotes.db.DBHelper
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelChara
@@ -141,7 +140,6 @@ class SettingFragment : PreferenceFragmentCompat() {
                 }
             serverPreference.onPreferenceChangeListener =
                 Preference.OnPreferenceChangeListener { _, _ ->
-                    NotificationManager.get().cancelAllAlarm()
                     thread(start = true) {
                         Thread.sleep(100)
                         ProcessPhoenix.triggerRebirth(activity)

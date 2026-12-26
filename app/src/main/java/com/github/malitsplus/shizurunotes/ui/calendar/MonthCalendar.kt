@@ -26,6 +26,10 @@ enum class CalendarFilter(@StringRes val label: Int) {
     CLAN_BATTLE(R.string.schedule_group_clan_battle),
     BATTLE(R.string.calendar_battle);
 
+    /** Setting of the notifications, off by default */
+    val notificationKey: String
+        get() = "scheduleNotification_$name"
+
     companion object {
         fun of(schedule: EventSchedule): CalendarFilter = if (schedule is CampaignSchedule) CAMPAIGN else when (schedule.group) {
             ScheduleGroup.Event -> EVENT

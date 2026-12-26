@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.shared
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.core.os.bundleOf
 import androidx.lifecycle.ViewModel
@@ -22,6 +23,9 @@ class SelectionState : ViewModel() {
 
     /*** false = the ViewModel is new and has no selection */
     var ready = false
+
+    /** The clicked notification until its screen is opened */
+    var notification: Intent? = null
 
     /** A tab that isn't visible: its selections as ids and what puts them back */
     private class Tab(val state: Bundle, val restore: () -> Unit)
