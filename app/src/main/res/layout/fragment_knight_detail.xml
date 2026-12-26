@@ -18,6 +18,10 @@
                 android:orientation="vertical"
                 android:padding="8dp">
 
+                <include
+                    android:id="@+id/knight_detail_rank"
+                    layout="@layout/item_knight_rank" />
+
                 <LinearLayout
                     android:id="@+id/knight_detail_talents"
                     android:layout_width="match_parent"

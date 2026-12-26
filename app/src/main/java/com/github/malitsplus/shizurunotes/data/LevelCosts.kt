@@ -11,6 +11,9 @@ class LevelCosts(private val totals: Map<Int, Long>) {
     val min = totals.keys.minOrNull() ?: 0
     val max = totals.keys.maxOrNull() ?: 0
 
+    /** From the lowest level */
+    fun total(level: Int): Long = totals[level] ?: 0
+
     /** From level to the highest level. At the highest level nothing is left to pay, so it is the total from the start */
     fun remaining(level: Int, max: Int = this.max): Long {
         val end = totals[max] ?: return 0

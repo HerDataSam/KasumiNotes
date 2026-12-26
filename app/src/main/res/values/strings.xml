@@ -1376,7 +1376,9 @@
     <string name="content_talent_skill">속성 스킬</string>
     <string name="content_total_effect">총 효과</string>
     <string name="knight_detail">강화 상세</string>
-    <string name="knight_rank_effect">효과 수치 예정</string>
+    <string name="knight_rank_next_s">다음 RANK까지 %s</string>
+    <string name="knight_rank_note">데이터에 있는 재료만 계산합니다. 롤 마스터리 등은 빠져 있어 게임보다 낮게 나올 수 있습니다.</string>
+    <string name="knight_rank_points_s">%1$s / %2$s</string>
     <string name="knight_saved_and_max">내 진행 / 최대</string>
     <string name="knight_talent_attack">속성 공격력</string>
     <string name="node_done">강화 완료</string>
@@ -1429,7 +1431,7 @@
     <string name="caravan_ticket_text">추첨권을 얻습니다.</string>
     <string name="caravan_treasure_pool">나올 수 있는 보물</string>
     <string name="caravan_unknown">식탁</string>
-    <string name="caravan_unknown_text">효과를 아직 확인하지 못한 칸입니다.</string>
+    <string name="caravan_unknown_text">요리를 여러 개 먹을 수 있는 칸 (추정)</string>
     <string name="content_board">지도</string>
     <string name="content_bonus">보너스</string>
     <string name="content_buddy">동료</string>

@@ -5,6 +5,7 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.Statics
 import com.github.malitsplus.shizurunotes.data.KnightLevel
+import com.github.malitsplus.shizurunotes.data.KnightRank
 import com.github.malitsplus.shizurunotes.data.LevelCosts
 import com.github.malitsplus.shizurunotes.data.MapNode
 import com.github.malitsplus.shizurunotes.data.MasteryRole
@@ -30,16 +31,18 @@ class MasterKnight {
         val levels = query("SELECT * FROM experience_talent_level ORDER BY talent_level")
         val costs = LevelCosts(levels.associate { it.int("talent_level") to it.long("total_point") })
         val values = levels.associate { it.int("talent_level") to it.long("total_enhance_value") }
-        val talents = if (levels.isEmpty()) emptyList() else query(
+        return if (levels.isEmpty()) emptyList() else query(
             "SELECT m.talent_id, m.item_id, i.item_name FROM talent_level_material m LEFT JOIN item_data i ON i.item_id = m.item_id GROUP BY m.talent_id"
         ).map {
             val talentId = it.int("talent_id")
             KnightLevel("knightTalent$talentId", UnitBasic.talentName(talentId), talentId, costs, values, it.int("item_id"), it.line("item_name"))
         }
-        val ranks = query("SELECT * FROM experience_knight_rank").associate { it.int("knight_rank") to it.long("total_exp") }
-        return if (ranks.isEmpty()) talents
-        else talents + KnightLevel("knightRank", I18N.getString(R.string.content_knight_rank), 0, LevelCosts(ranks))
     }
+
+    fun getRank() = KnightRank(
+        query("SELECT * FROM knight_rank_material_setting WHERE reward_type = 2").associate { it.int("item_id") to it.long("point") },
+        query("SELECT * FROM experience_knight_rank ORDER BY knight_rank").map { it.long("total_exp") }
+    )
 
     /************************* Skill trees **************************/
 

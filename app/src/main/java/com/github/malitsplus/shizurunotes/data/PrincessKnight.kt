@@ -3,10 +3,9 @@ package com.github.malitsplus.shizurunotes.data
 import java.util.Locale
 
 /***
- * Level of one talent or the knight rank
+ * Level of one talent
  * @param key preference that remembers the selected level
- * @param talentId 0 = knight rank
- * @param values level to the attack bonus, empty = no bonus
+ * @param values level to the attack bonus
  * @param itemId material of talent levels, one is worth one point
  */
 class KnightLevel(
@@ -18,6 +17,24 @@ class KnightLevel(
     val itemId: Int = 0,
     val itemName: String = ""
 )
+
+/***
+ * The rank follows from the materials that were used
+ * @param points item id to the points for each one, other items give no points
+ * @param totals points needed for each rank, starting with rank 1
+ */
+class KnightRank(private val points: Map<Int, Long>, private val totals: List<Long>) {
+    val isEmpty get() = totals.isEmpty()
+
+    fun points(itemId: Int, count: Long) = count * (points[itemId] ?: 0)
+
+    fun points(steps: List<SkillStep>) = steps.sumOf { points(it.itemId, it.itemCount) }
+
+    fun rank(points: Long) = totals.indexOfLast { it <= points } + 1
+
+    /** Points needed for a rank, null = it doesn't exist */
+    fun total(rank: Int): Long? = totals.getOrNull(rank - 1)
+}
 
 /***
  * @param requires nodes that must be enhanced before
@@ -79,6 +96,8 @@ class SkillTree(
 
     fun total(levels: Map<Int, Int>): List<SkillEffect> =
         PrincessKnight.total(nodes.flatMap { node -> node.steps.getOrNull((levels[node.id] ?: 0) - 1)?.effects.orEmpty() })
+
+    fun reachedSteps(levels: Map<Int, Int>): List<SkillStep> = nodes.flatMap { it.steps.take(levels[it.id] ?: 0) }
 
     fun remainingSteps(levels: Map<Int, Int>): List<SkillStep> = nodes.flatMap { it.steps.drop(levels[it.id] ?: 0) }
 

@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes
 
+import com.github.malitsplus.shizurunotes.data.KnightRank
 import com.github.malitsplus.shizurunotes.data.NodeState
 import com.github.malitsplus.shizurunotes.data.PrincessKnight
 import com.github.malitsplus.shizurunotes.data.SkillEffect
@@ -48,6 +49,15 @@ class SkillTreeTest {
         assertEquals(mapOf(1 to 500 + 600), PrincessKnight.forTalent(total, 2))
         assertEquals(emptyMap<Int, Int>(), PrincessKnight.forTalent(total, 3))
         assertEquals(2 + 5 + 1, tree.remainingSteps(mapOf(1 to 5, 2 to 3)).size)
+    }
+
+    @Test
+    fun knightRank() {
+        val rank = KnightRank(mapOf(7 to 5L), listOf(0, 100, 250))
+        assertEquals("other items give no points", 50, rank.points(7, 10) + rank.points(8, 10))
+        assertEquals(8 * 50L, rank.points(tree.reachedSteps(mapOf(1 to 5, 2 to 3))))
+        assertEquals(listOf(1, 1, 2, 3, 3), listOf(0L, 99, 100, 250, 9999).map { rank.rank(it) })
+        assertEquals(null, rank.total(4))
     }
 
     @Test

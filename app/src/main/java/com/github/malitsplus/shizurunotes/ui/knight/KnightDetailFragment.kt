@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.SkillTree
 import com.github.malitsplus.shizurunotes.databinding.FragmentKnightDetailBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemKnightRankBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemProgressRowBinding
 import com.github.malitsplus.shizurunotes.db.UnitBasic
 import com.github.malitsplus.shizurunotes.ui.base.StatRow
@@ -53,6 +54,7 @@ class KnightDetailFragment : Fragment() {
                 talentId = it
                 show()
             }
+            knightDetailRank.bind(knightVM)
             knightDetailProgress.removeAllViews()
             val attack = level?.let {
                 val selected = knightVM.level(it)
@@ -88,6 +90,32 @@ class KnightDetailFragment : Fragment() {
 
     private companion object {
         const val TALENT = "talent"
+    }
+}
+
+/** Rank from the saved progress. Role mastery is not in the points of the database */
+fun ItemKnightRankBinding.bind(knightVM: KnightViewModel) {
+    val rank = knightVM.rank
+    root.isVisible = !rank.isEmpty
+    if (rank.isEmpty) return
+    val context = root.context
+    val sources = knightVM.rankSources()
+    val points = sources.sumOf { it.second }
+    val current = rank.rank(points)
+    val start = rank.total(current) ?: 0
+    val next = rank.total(current + 1)
+    knightRankValue.text = context.getString(R.string.content_page_d1_d2, current, rank.rank(sources.sumOf { it.third }))
+    knightRankBar.max = ((next ?: points) - start).toInt()
+    knightRankBar.progress = (points - start).toInt()
+    knightRankNext.isVisible = next != null
+    knightRankNext.text = context.getString(R.string.knight_rank_next_s, number((next ?: points) - points))
+    knightRankSources.removeAllViews()
+    sources.forEach { (title, saved, max) ->
+        with(ItemProgressRowBinding.inflate(LayoutInflater.from(context), knightRankSources, true)) {
+            progressTitle.setText(title)
+            progressValue.text = context.getString(R.string.knight_rank_points_s, number(saved), number(max))
+            progressBar.isVisible = false
+        }
     }
 }
 

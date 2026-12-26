@@ -14,6 +14,7 @@ import com.github.malitsplus.shizurunotes.data.KnightLevel
 import com.github.malitsplus.shizurunotes.data.LevelCosts
 import com.github.malitsplus.shizurunotes.databinding.FragmentKnightLevelBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemKnightLevelBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemKnightRankBinding
 import com.github.malitsplus.shizurunotes.db.UnitBasic
 import com.github.malitsplus.shizurunotes.ui.base.loadImage
 
@@ -23,6 +24,7 @@ import com.github.malitsplus.shizurunotes.ui.base.loadImage
 class KnightLevelFragment : Fragment() {
 
     private lateinit var binding: FragmentKnightLevelBinding
+    private var rankBinding: ItemKnightRankBinding? = null
     private val knightVM by lazy { ViewModelProvider(requireParentFragment())[KnightViewModel::class.java] }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -38,6 +40,9 @@ class KnightLevelFragment : Fragment() {
             }
         }
         knightVM.levels.observe(viewLifecycleOwner) { showLevels() }
+        // The trees come later than the levels and can change in the other tabs
+        knightVM.isLoaded.observe(viewLifecycleOwner) { rankBinding?.bind(knightVM) }
+        knightVM.progressChange.observe(viewLifecycleOwner) { rankBinding?.bind(knightVM) }
         return binding.root
     }
 
@@ -60,13 +65,13 @@ class KnightLevelFragment : Fragment() {
             knightLevelList.removeAllViews()
         }
         levels.forEach { addLevel(it, isEditing) }
+        rankBinding = ItemKnightRankBinding.inflate(layoutInflater, binding.knightLevelList, true).apply { bind(knightVM) }
     }
 
     private fun addLevel(level: KnightLevel, isEditing: Boolean) {
         with(ItemKnightLevelBinding.inflate(layoutInflater, binding.knightLevelList, true)) {
             knightLevelTitle.text = level.title
-            knightLevelIcon.isVisible = level.talentId != 0
-            if (level.talentId != 0) knightLevelIcon.setImageResource(UnitBasic.TALENT_ICONS[level.talentId])
+            knightLevelIcon.setImageResource(UnitBasic.TALENT_ICONS[level.talentId])
             knightLevelPicker.isVisible = isEditing
             knightLevelCostRow.isVisible = isEditing
             knightLevelBar.isVisible = !isEditing
@@ -80,6 +85,7 @@ class KnightLevelFragment : Fragment() {
             )
             knightLevelPicker.setLevels(level.costs.min, level.costs.max, selected) {
                 knightVM.editedLevels?.put(level.key, it)
+                rankBinding?.bind(knightVM)
                 update(level, it)
             }
         }
@@ -88,9 +94,7 @@ class KnightLevelFragment : Fragment() {
     private fun ItemKnightLevelBinding.update(level: KnightLevel, selected: Int) {
         val costs = level.costs
         knightLevelNumber.text = getString(R.string.content_page_d1_d2, selected, costs.max)
-        // The effect of the knight rank is not known yet
-        knightLevelValue.text = if (level.values.isEmpty()) getString(R.string.knight_rank_effect)
-        else getString(R.string.content_talent_attack_d, level.values[selected] ?: 0)
+        knightLevelValue.text = getString(R.string.content_talent_attack_d, level.values[selected] ?: 0)
         knightLevelBar.progress = selected
         knightLevelCost.text = getString(
             R.string.level_cost_item, LevelCosts.start(selected, costs.min, costs.max), costs.max,

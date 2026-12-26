@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.KnightLevel
+import com.github.malitsplus.shizurunotes.data.KnightRank
 import com.github.malitsplus.shizurunotes.data.MasteryRole
 import com.github.malitsplus.shizurunotes.data.PrincessKnight
 import com.github.malitsplus.shizurunotes.data.SkillEffect
@@ -30,6 +31,8 @@ class KnightViewModel : ViewModel() {
     val talentSkills = MutableLiveData<SkillTree>()
     val masterSkills = MutableLiveData<SkillTree>()
     val roles = MutableLiveData<List<MasteryRole>>()
+    var rank = KnightRank(emptyMap(), emptyList())
+        private set
     val isLoaded = MutableLiveData<Boolean>()
 
     /** Called after each change of the saved progress */
@@ -45,11 +48,29 @@ class KnightViewModel : ViewModel() {
         thread {
             val master = MasterKnight()
             effectNames = MasterKnight.effectNames()
+            rank = master.getRank()
             levels.postValue(master.getLevels())
             roles.postValue(master.getRoles())
             masterSkills.postValue(master.getMasterSkills())
             talentSkills.postValue(master.getTalentSkills())
             isLoaded.postValue(true)
+        }
+    }
+
+    /** Title, saved and maximum points for the knight rank. Includes levels that are not saved yet */
+    fun rankSources(): List<Triple<Int, Long, Long>> {
+        val levels = levels.value.orEmpty()
+        val talents = Triple(
+            R.string.content_talent_level,
+            levels.sumOf { rank.points(it.itemId, it.costs.total(editedLevels?.get(it.key) ?: level(it))) },
+            levels.sumOf { rank.points(it.itemId, it.costs.total(it.costs.max)) }
+        )
+        return listOf(talents) + listOf(false, true).mapNotNull { isMaster ->
+            val tree = tree(isMaster).value ?: return@mapNotNull null
+            Triple(
+                if (isMaster) R.string.content_master_skill else R.string.content_talent_skill,
+                rank.points(tree.reachedSteps(progress(isMaster))), rank.points(tree.reachedSteps(tree.maxLevels))
+            )
         }
     }
 
