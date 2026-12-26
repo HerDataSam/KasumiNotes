@@ -60,7 +60,7 @@ class ExEquipment(
         get() = getStatText()
 
     fun getStatText(enhance: List<Int> = emptyList()): String {
-        return getProperty(enhance).nonZeroPropertiesMap.entries.joinToString { (key, value) -> ExLoadout.valueText(key, value) }
+        return getProperty(enhance).nonZeroPropertiesMap.entries.sortedBy { it.key }.joinToString { (key, value) -> ExLoadout.valueText(key, value) }
     }
 
     // Skill reads the database, so only access it when needed and from a coroutine

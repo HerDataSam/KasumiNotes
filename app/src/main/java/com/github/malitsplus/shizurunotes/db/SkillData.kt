@@ -52,6 +52,12 @@ class SkillData(
     val description: String = "",
     @Column("icon_type") val iconType: Int = 0
 ) {
+    val actions
+        get() = listOf(
+            action1, action2, action3, action4, action5, action6, action7, action8, action9, action10,
+            action11, action12, action13, action14, action15, action16, action17, action18, action19, action20
+        )
+
     fun setSkillData(skill: Skill) {
         skill.setSkillData(
             name,
@@ -61,10 +67,6 @@ class SkillData(
             bossUbCoolTime,
             description,
             iconType
-        )
-        val actions = listOf(
-            action1, action2, action3, action4, action5, action6, action7, action8, action9, action10,
-            action11, action12, action13, action14, action15, action16, action17, action18, action19, action20
         )
         val depends = listOf(
             dependAction1, dependAction2, dependAction3, dependAction4, dependAction5, dependAction6, dependAction7, dependAction8, dependAction9, dependAction10,

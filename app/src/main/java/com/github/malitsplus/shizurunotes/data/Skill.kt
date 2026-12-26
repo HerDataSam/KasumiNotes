@@ -10,6 +10,8 @@ import com.github.malitsplus.shizurunotes.data.action.ActionParameter
 import com.github.malitsplus.shizurunotes.data.action.ActionRaw
 import com.github.malitsplus.shizurunotes.data.action.SummonAction
 import com.github.malitsplus.shizurunotes.db.DBHelper
+import com.github.malitsplus.shizurunotes.db.SkillAction
+import com.github.malitsplus.shizurunotes.db.SkillData
 import com.github.malitsplus.shizurunotes.ui.base.BackgroundSpan
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import java.math.BigDecimal
@@ -21,7 +23,9 @@ import java.math.RoundingMode
 class Skill(
     val skillId: Int,
     val skillClass: SkillClass,
-    val enemySkillLevel: Int = 0
+    val enemySkillLevel: Int = 0,
+    skillData: SkillData? = DBHelper.get().getSkillData(skillId),
+    actionData: (Int) -> SkillAction? = { DBHelper.get().getSkillAction(it) }
 ) {
     //java类用构造器
     constructor(skillId: Int, skillClass: SkillClass) : this(skillId, skillClass, 0)
@@ -217,10 +221,10 @@ class Skill(
      * ！！！此类必须在协程中进行实例化！！！
      */
     init {
-        DBHelper.get().getSkillData(this.skillId)?.setSkillData(this)
+        skillData?.setSkillData(this)
         actions.forEach { action ->
             //向actionList中填入具体值
-            DBHelper.get().getSkillAction(action.actionId)?.setActionData(action)
+            actionData(action.actionId)?.setActionData(action)
         }
         actions.forEach { action ->
             //先检查dependAction

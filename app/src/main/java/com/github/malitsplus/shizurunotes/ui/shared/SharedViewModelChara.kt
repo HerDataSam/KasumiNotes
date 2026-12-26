@@ -10,10 +10,15 @@ import com.github.malitsplus.shizurunotes.data.Minion
 import com.github.malitsplus.shizurunotes.data.Property
 import com.github.malitsplus.shizurunotes.data.Rarity6Status
 import com.github.malitsplus.shizurunotes.data.RoleMastery
+import com.github.malitsplus.shizurunotes.data.Skill
 import com.github.malitsplus.shizurunotes.db.DBHelper.Companion.get
 import com.github.malitsplus.shizurunotes.db.MasterExEquipment
 import com.github.malitsplus.shizurunotes.db.MasterUniqueEquipment
 import com.github.malitsplus.shizurunotes.db.MasterUnlockRarity6
+import com.github.malitsplus.shizurunotes.db.PromotionStatus
+import com.github.malitsplus.shizurunotes.db.UnitAttackPattern
+import com.github.malitsplus.shizurunotes.db.UnitPromotion
+import com.github.malitsplus.shizurunotes.db.UnitRarity
 import com.github.malitsplus.shizurunotes.user.UserData
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.github.malitsplus.shizurunotes.utils.LogUtils
@@ -72,22 +77,29 @@ class SharedViewModelChara : ViewModel() {
                     val exEquipments = MasterExEquipment().getAll()
                     val exCategories = MasterExEquipment().getSlotCategories()
                     val roleMasteries = get().getRoleMasteries().groupBy { it.unitRoleId }.mapValues { RoleMastery.maxValues(it.value) }
+                    loadMaxData()
+                    // Querying each character is slow, so read the whole table once and group it
+                    val rarities = get().getUnitRarityList().orEmpty().groupBy { it.unitId }
+                    val promotionStatuses = get().getCharaPromotionStatus().orEmpty().groupBy { it.unitId }
+                    val promotionBonuses = get().getCharaPromotionBonus().orEmpty().groupBy { it.unitId }
+                    val promotions = get().getCharaPromotion().orEmpty().groupBy { it.unitId }
+                    val attackPatterns = get().getUnitAttackPattern().orEmpty().groupBy { it.unitId }
                     innerCharaList.forEach {
                         it.exCandidates = ExLoadout.candidates(exEquipments, exCategories[it.unitId].orEmpty(), it.talent)
                         it.roleMastery = roleMasteries[it.role].orEmpty()
                         setCharaMaxData(it)
-                        setCharaRarity(it)
-                        setCharaPromotionStatus(it)
-                        setCharaEquipments(it, equipmentMap)
+                        setCharaRarity(it, rarities[it.unitId].orEmpty())
+                        setCharaPromotionStatus(it, promotionStatuses[it.unitId].orEmpty(), promotionBonuses[it.unitId].orEmpty())
+                        setCharaEquipments(it, promotions[it.unitId].orEmpty(), equipmentMap)
                         setUniqueEquipment(it)
                         setRarity6Status(it)
                         setCharaStoryStatus(it)
                         setCharaDisplay(it)
-                        setUnitSkillData(it)
-                        setUnitAttackPattern(it)
                         setUnitNickname(it)
                         //it.setCharaPropertyMax()
                     }
+                    setUnitSkillData(innerCharaList)
+                    innerCharaList.forEach { setUnitAttackPattern(it, attackPatterns[it.unitId].orEmpty()) }
                     succeeded = true
                 } catch (ex: Exception) {
                     succeeded = false
@@ -120,28 +132,23 @@ class SharedViewModelChara : ViewModel() {
         }
     }
 
-    private fun setCharaMaxData(chara: Chara) {
-        this.maxCharaLevel = get().maxCharaLevel - 1
-        chara.maxCharaLevel = this.maxCharaLevel
-        this.maxCharaContentsLevel = UserSettings.get().contentsMaxLevel
-        chara.maxCharaContentsLevel = this.maxCharaContentsLevel
-
-        this.maxCharaRank = get().maxCharaRank
-        chara.maxCharaRank = this.maxCharaRank
-        this.maxCharaContentsRank = UserSettings.get().contentsMaxRank
-        chara.maxCharaContentsRank = this.maxCharaContentsRank
-
-        chara.maxCharaRarity = get().maxUnitRarity(chara.unitId)
-        if (this.maxCharaRarity < chara.maxCharaRarity)
-            this.maxCharaRarity = chara.maxCharaRarity
-
-        this.maxCharaContentsEquipment = UserSettings.get().contentsMaxEquipment
-        chara.maxCharaContentsEquipment = this.maxCharaContentsEquipment
-
-        this.maxUniqueEquipmentLevel = get().maxUniqueEquipmentLevel
-        chara.maxUniqueEquipmentLevel = this.maxUniqueEquipmentLevel
-
+    private fun loadMaxData() {
+        maxCharaLevel = get().maxCharaLevel - 1
+        maxCharaContentsLevel = UserSettings.get().contentsMaxLevel
+        maxCharaRank = get().maxCharaRank
+        maxCharaContentsRank = UserSettings.get().contentsMaxRank
+        maxCharaContentsEquipment = UserSettings.get().contentsMaxEquipment
+        maxUniqueEquipmentLevel = get().maxUniqueEquipmentLevel
         maxEnemyLevel = get().maxEnemyLevel
+    }
+
+    private fun setCharaMaxData(chara: Chara) {
+        chara.maxCharaLevel = maxCharaLevel
+        chara.maxCharaContentsLevel = maxCharaContentsLevel
+        chara.maxCharaRank = maxCharaRank
+        chara.maxCharaContentsRank = maxCharaContentsRank
+        chara.maxCharaContentsEquipment = maxCharaContentsEquipment
+        chara.maxUniqueEquipmentLevel = maxUniqueEquipmentLevel
     }
 
     // personalization function
@@ -204,8 +211,11 @@ class SharedViewModelChara : ViewModel() {
         chara.setCharaProperty()
     }
 
-    private fun setCharaRarity(chara: Chara) {
-        get().getUnitRarityList(chara.unitId)?.forEach {
+    private fun setCharaRarity(chara: Chara, rarities: List<UnitRarity>) {
+        chara.maxCharaRarity = rarities.maxOfOrNull { it.rarity } ?: 5
+        if (maxCharaRarity < chara.maxCharaRarity)
+            maxCharaRarity = chara.maxCharaRarity
+        rarities.forEach {
             if (it.rarity == 6) {
                 chara.maxCharaRarity = 6
                 chara.displaySetting.rarity = 6
@@ -282,9 +292,9 @@ class SharedViewModelChara : ViewModel() {
         }
     }
 
-    private fun setCharaPromotionStatus(chara: Chara) {
+    private fun setCharaPromotionStatus(chara: Chara, statuses: List<PromotionStatus>, bonuses: List<PromotionStatus>) {
         val promotionStatus = mutableMapOf<Int, Property>()
-        get().getCharaPromotionStatus(chara.unitId)?.forEach {
+        statuses.forEach {
             promotionStatus[it.promotionLevel] = it.promotionStatus
         }
         chara.promotionStatus = promotionStatus
@@ -292,17 +302,17 @@ class SharedViewModelChara : ViewModel() {
         val promotionBonus = mutableMapOf<Int, Property>()
         val maxPromotionLevel = promotionStatus.keys.maxByOrNull { it } ?: 1
         if (maxPromotionLevel >= 20) {
-            get().getCharaPromotionBonus(chara.unitId)?.forEach {
+            bonuses.forEach {
                 promotionBonus[it.promotionLevel] = it.promotionStatus
             }
         }
         chara.promotionBonus = promotionBonus
     }
 
-    private fun setCharaEquipments(chara: Chara, equipmentMap: Map<Int, Equipment>) {
+    private fun setCharaEquipments(chara: Chara, promotions: List<UnitPromotion>, equipmentMap: Map<Int, Equipment>) {
         val rankEquipments = mutableMapOf<Int, List<Equipment>>()
         val displayEquipments = mutableMapOf<Int, MutableList<Int>>()
-        get().getCharaPromotion(chara.unitId)?.forEach { slots ->
+        promotions.forEach { slots ->
             val equipmentList = mutableListOf<Equipment>()
             val equipmentLevel = mutableListOf<Int>()
             slots.charaSlots.forEach { id ->
@@ -336,15 +346,21 @@ class SharedViewModelChara : ViewModel() {
         chara.rarity6Status = MasterUnlockRarity6().getCharaUnlockRarity6(chara)
     }
 
-    private fun setUnitSkillData(chara: Chara) {
-        get().getUnitSkillData(chara.unitId)?.setCharaSkillList(chara)
-        if (chara.isConvertible) {
-            get().getUnitSkillData(chara.unitConversionId!!)?.setCharaSkillList(chara)
+    private fun setUnitSkillData(charas: List<Chara>) {
+        val unitSkills = get().getUnitSkillData().orEmpty().associateBy { it.unitId }
+        val charaSkills = charas.map { chara ->
+            chara to listOfNotNull(chara.unitId, chara.unitConversionId.takeIf { chara.isConvertible })
+                .flatMap { unitSkills[it]?.getSkills(chara).orEmpty() }
+        }
+        val skillData = get().getSkillData(charaSkills.flatMap { it.second }.map { it.first }.toSet()).orEmpty().associateBy { it.skillId }
+        val actionData = get().getSkillActions(skillData.values.flatMap { it.actions }.toSet()).orEmpty().associateBy { it.actionId }
+        charaSkills.forEach { (chara, skills) ->
+            skills.mapTo(chara.skills) { (id, skillClass) -> Skill(id, skillClass, 0, skillData[id]) { actionData[it] } }
         }
     }
 
-    private fun setUnitAttackPattern(chara: Chara) {
-        get().getUnitAttackPattern(chara.unitId)?.forEach {
+    private fun setUnitAttackPattern(chara: Chara, patterns: List<UnitAttackPattern>) {
+        patterns.forEach {
             chara.attackPatternList.add(
                 it.attackPattern.setItems(
                     chara.skills,
@@ -378,6 +394,8 @@ class SharedViewModelChara : ViewModel() {
     }
 
     fun loadCharaMaxData() {
+        if (charaList.value.isNullOrEmpty()) return
+        loadMaxData()
         charaList.value?.forEach {
             setCharaMaxData(it)
             setCharaDisplay(it)

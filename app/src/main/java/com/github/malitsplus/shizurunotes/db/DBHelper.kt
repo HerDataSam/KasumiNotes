@@ -28,15 +28,19 @@ import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.github.malitsplus.shizurunotes.utils.FileUtils
 import com.github.malitsplus.shizurunotes.utils.LogUtils
 import com.github.malitsplus.shizurunotes.utils.Utils
+import java.lang.reflect.Constructor
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.Random
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
 import kotlin.reflect.KClass
+import kotlin.reflect.KFunction
 import kotlin.reflect.KParameter
 import kotlin.reflect.full.primaryConstructor
 import kotlin.reflect.jvm.isAccessible
+import kotlin.reflect.jvm.javaConstructor
 
 class DBHelper private constructor(
     val application: Application
@@ -241,62 +245,65 @@ class DBHelper private constructor(
 //        return if (data?.isNotEmpty() == true) data[0] else null
 //    }
 
+    // Reflection is slow, so resolve the constructor only once per class
+    private class ColumnParam(val param: KParameter) {
+        val name = param.annotations.filterIsInstance<Column>().firstOrNull()?.name ?: param.name
+        val isOptional = param.isOptional
+        val isNullable = param.type.isMarkedNullable
+        val read: ((Cursor, Int) -> Any?)? = when (param.type.classifier) {
+            Byte::class -> { cursor, i -> cursor.getShort(i).toByte() }
+            Short::class -> { cursor, i -> cursor.getShort(i) }
+            Int::class -> { cursor, i -> cursor.getInt(i) }
+            Long::class -> { cursor, i -> cursor.getLong(i) }
+            String::class -> { cursor, i -> cursor.getString(i) }
+            ByteArray::class -> { cursor, i -> cursor.getBlob(i) }
+            Boolean::class -> { cursor, i -> cursor.getInt(i) == 1 }
+            Float::class -> { cursor, i -> cursor.getFloat(i) }
+            Double::class -> { cursor, i -> cursor.getDouble(i) }
+            else -> null
+        }
+    }
+
+    private data class Mapping(val constructor: KFunction<Any>, val javaConstructor: Constructor<out Any>, val columns: List<ColumnParam>)
+
+    private val USE_DEFAULT = Any()
+    private val mappings = ConcurrentHashMap<KClass<*>, Mapping>()
+
     fun <T : Any> cursorToKotlinList(
         cursor: Cursor,
         kClass: KClass<T>
     ): List<T>? = buildList {
-        val constructor = kClass.primaryConstructor?.apply { isAccessible = true }
-            ?: (return null.also { LogUtils.e("constructor is null") })
+        val (constructor, javaConstructor, columns) = mappings.getOrPut(kClass) {
+            val constructor = kClass.primaryConstructor?.apply { isAccessible = true }
+                ?: (return null.also { LogUtils.e("constructor is null") })
+            Mapping(constructor, constructor.javaConstructor!!, constructor.parameters.map { ColumnParam(it) })
+        }
 
         try {
+            val indexes = columns.map { cursor.getColumnIndex(it.name) }
             while (cursor.moveToNext()) {
                 if (cursor.isBeforeFirst) continue
 
-                val args = mutableMapOf<KParameter, Any?>()
+                val args = arrayOfNulls<Any>(columns.size)
+                var useDefaults = false
                 var validRow = true
 
-                for (param in constructor.parameters) {
-                    val columnName = param.annotations
-                        .filterIsInstance<Column>().firstOrNull()?.name ?: param.name
-                    val columnIdx = cursor.getColumnIndex(columnName)
-
-                    if (columnIdx == -1 || cursor.isNull(columnIdx)) {
-                        if (param.isOptional) {
-                            continue
-                        } else if (param.type.isMarkedNullable) {
-                            args[param] = null
-                            continue
-                        } else {
-                            validRow = false
-                            break
-                        }
-                    }
-
-                    when (param.type.classifier) {
-                        Byte::class -> args[param] = cursor.getShort(columnIdx).toByte()
-                        Short::class -> args[param] = cursor.getShort(columnIdx)
-                        Int::class -> args[param] = cursor.getInt(columnIdx)
-                        Long::class -> args[param] = cursor.getLong(columnIdx)
-                        String::class -> args[param] = cursor.getString(columnIdx)
-                        ByteArray::class -> args[param] = cursor.getBlob(columnIdx)
-                        Boolean::class -> args[param] = cursor.getInt(columnIdx) == 1
-                        Float::class -> args[param] = cursor.getFloat(columnIdx)
-                        Double::class -> args[param] = cursor.getDouble(columnIdx)
-                        else -> {
-                            if (param.isOptional) {
-                                continue
-                            } else if (param.type.isMarkedNullable) {
-                                args[param] = null
-                            } else {
-                                validRow = false
-                                break
-                            }
-                        }
+                for ((i, column) in columns.withIndex()) {
+                    if (column.read != null && indexes[i] != -1 && !cursor.isNull(indexes[i])) {
+                        args[i] = column.read.invoke(cursor, indexes[i])
+                    } else if (column.isOptional) {
+                        args[i] = USE_DEFAULT
+                        useDefaults = true
+                    } else if (!column.isNullable) {
+                        validRow = false
+                        break
                     }
                 }
 
                 if (validRow) {
-                    add(constructor.callBy(args))
+                    @Suppress("UNCHECKED_CAST")
+                    add((if (useDefaults) constructor.callBy(columns.map { it.param }.zip(args).filter { it.second !== USE_DEFAULT }.toMap())
+                    else javaConstructor.newInstance(*args)) as T)
                 }
             }
         } catch (e: Exception) {
@@ -609,14 +616,17 @@ class DBHelper private constructor(
         return getKotlinListByRaw(sqlString, UnitRarity::class)?.firstOrNull()
     }
 
+    // Without unitId, read all characters at once instead of querying them one by one
+    private fun whereUnit(unitId: Int?): String = unitId?.let { "WHERE unit_id=$it" } ?: ""
+
     /***
      * 获取角色星级数据
      */
-    fun getUnitRarityList(unitId: Int): List<UnitRarity>? {
+    fun getUnitRarityList(unitId: Int? = null): List<UnitRarity>? {
         val sqlString = """
             SELECT * 
             FROM unit_rarity 
-            WHERE unit_id=$unitId 
+            ${whereUnit(unitId)} 
             ORDER BY rarity DESC 
         """
         return getKotlinListByRaw(sqlString, UnitRarity::class)
@@ -643,21 +653,21 @@ class DBHelper private constructor(
      * @param unitId 角色id
      * @return
      */
-    fun getCharaPromotionStatus(unitId: Int): List<PromotionStatus>? {
+    fun getCharaPromotionStatus(unitId: Int? = null): List<PromotionStatus>? {
         val sqlString = """
             SELECT * 
             FROM unit_promotion_status 
-            WHERE unit_id=$unitId 
+            ${whereUnit(unitId)} 
             ORDER BY promotion_level DESC 
         """
         return getKotlinListByRaw(sqlString, PromotionStatus::class)
     }
 
-    fun getCharaPromotionBonus(unitId: Int): List<PromotionStatus>? {
+    fun getCharaPromotionBonus(unitId: Int? = null): List<PromotionStatus>? {
         val sqlString = """
             SELECT * 
             FROM promotion_bonus 
-            WHERE unit_id=$unitId 
+            ${whereUnit(unitId)} 
             ORDER BY promotion_level DESC 
         """
         return getKotlinListByRaw(sqlString, PromotionStatus::class)
@@ -668,11 +678,11 @@ class DBHelper private constructor(
      * @param unitId 角色id
      * @return
      */
-    fun getCharaPromotion(unitId: Int): List<UnitPromotion>? {
+    fun getCharaPromotion(unitId: Int? = null): List<UnitPromotion>? {
         val sqlString = """
             SELECT * 
             FROM unit_promotion 
-            WHERE unit_id=$unitId
+            ${whereUnit(unitId)}
             ORDER BY promotion_level DESC 
         """
         return getKotlinListByRaw(sqlString, UnitPromotion::class)
@@ -982,13 +992,12 @@ class DBHelper private constructor(
      * @param unitId
      * @return
      */
-    fun getUnitSkillData(unitId: Int): UnitSkillData? {
+    fun getUnitSkillData(): List<UnitSkillData>? {
         val sqlString = """
             SELECT * 
             FROM unit_skill_data 
-            WHERE unit_id=$unitId 
         """
-        return getKotlinListByRaw(sqlString, UnitSkillData::class)?.firstOrNull()
+        return getKotlinListByRaw(sqlString, UnitSkillData::class)
     }
 
     /***
@@ -1005,6 +1014,10 @@ class DBHelper private constructor(
         return getKotlinListByRaw(sqlString, SkillData::class)?.firstOrNull()
     }
 
+    fun getSkillData(skillIds: Collection<Int>): List<SkillData>? {
+        return getKotlinListByRaw("SELECT * FROM skill_data WHERE skill_id IN (${skillIds.joinToString()})", SkillData::class)
+    }
+
     /***
      * 获取技能动作数据
      * @param actionId
@@ -1017,6 +1030,10 @@ class DBHelper private constructor(
             WHERE action_id=$actionId 
         """
         return getKotlinListByRaw(sqlString, SkillAction::class)?.firstOrNull()
+    }
+
+    fun getSkillActions(actionIds: Collection<Int>): List<SkillAction>? {
+        return getKotlinListByRaw("SELECT * FROM skill_action WHERE action_id IN (${actionIds.joinToString()})", SkillAction::class)
     }
 
     fun getSkillActionClasses(): List<SkillAction>? {
@@ -1034,11 +1051,11 @@ class DBHelper private constructor(
      * @param unitId
      * @return
      */
-    fun getUnitAttackPattern(unitId: Int): List<UnitAttackPattern>? {
+    fun getUnitAttackPattern(unitId: Int? = null): List<UnitAttackPattern>? {
         val sqlString = """
             SELECT * 
             FROM unit_attack_pattern 
-            WHERE unit_id=$unitId 
+            ${whereUnit(unitId)} 
             ORDER BY pattern_id 
         """
         return getKotlinListByRaw(sqlString, UnitAttackPattern::class)
@@ -2093,11 +2110,6 @@ class DBHelper private constructor(
                 0
             }
         }
-
-    fun maxUnitRarity(unitId: Int): Int {
-        val result = getOne("SELECT max(rarity) FROM unit_rarity WHERE unit_id=$unitId")
-        return result?.toInt() ?: 5
-    }
 
     private fun area2Level(area: Int): Int {
         // ref: 8 - 7/5(80) | 9 - 8/3(85) | 10 - 8/5(90) | 11 - 9/3(95) | 12 - 9/5(100) | 13 - 10/3(102)...
