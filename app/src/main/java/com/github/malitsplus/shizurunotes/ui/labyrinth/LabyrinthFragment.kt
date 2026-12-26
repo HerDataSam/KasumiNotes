@@ -1,6 +1,5 @@
 package com.github.malitsplus.shizurunotes.ui.labyrinth
 
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,7 +17,6 @@ import com.github.malitsplus.shizurunotes.data.RelicSeries
 import com.github.malitsplus.shizurunotes.data.SkillTree
 import com.github.malitsplus.shizurunotes.databinding.FragmentKnightBinding
 import com.github.malitsplus.shizurunotes.db.MasterLabyrinth
-import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.ui.content.ContentFragment
 import com.google.android.material.tabs.TabLayoutMediator
@@ -61,16 +59,6 @@ class LabyrinthViewModel : ViewModel() {
  * 여명계 라비린스
  */
 class LabyrinthFragment : Fragment() {
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        (activity as MainActivity).hideBottomNavigation()
-    }
-
-    override fun onDetach() {
-        (activity as MainActivity).showBottomNavigation()
-        super.onDetach()
-    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val binding = FragmentKnightBinding.inflate(inflater, container, false)

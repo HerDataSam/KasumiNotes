@@ -1,6 +1,5 @@
 package com.github.malitsplus.shizurunotes.ui.calendar
 
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -16,7 +15,6 @@ import com.github.malitsplus.shizurunotes.data.EventSchedule
 import com.github.malitsplus.shizurunotes.data.Format
 import com.github.malitsplus.shizurunotes.databinding.FragmentCalendarBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemCalendarScheduleBinding
-import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.github.malitsplus.shizurunotes.ui.base.loadImage
 import com.github.malitsplus.shizurunotes.ui.today.openSchedule
 import com.github.malitsplus.shizurunotes.ui.today.timeText
@@ -64,16 +62,6 @@ class CalendarFragment : Fragment() {
             }
         }
         show()
-    }
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        (activity as MainActivity).hideBottomNavigation()
-    }
-
-    override fun onDetach() {
-        (activity as MainActivity).showBottomNavigation()
-        super.onDetach()
     }
 
     private fun moveMonth(months: Int) {

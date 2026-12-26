@@ -1,6 +1,5 @@
 package com.github.malitsplus.shizurunotes.ui.srt
 
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,7 +14,6 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.SrtPanel
 import com.github.malitsplus.shizurunotes.databinding.FragmentSrtListBinding
-import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelSrt
@@ -45,16 +43,6 @@ class SrtListFragment : Fragment(), OnSrtClickListener<SrtPanel> {
         binding.srtListToolbar.menu.findItem(R.id.menu_srt_list_show_reading).isChecked =
             UserSettings.get().getShowSrtReading()
         binding.srtListToolbar.menu.findItem(R.id.menu_srt_list_sort_abc).isChecked = sortABC
-    }
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        (activity as MainActivity).hideBottomNavigation()
-    }
-
-    override fun onDetach() {
-        (activity as MainActivity).showBottomNavigation()
-        super.onDetach()
     }
 
     override fun onCreateView(

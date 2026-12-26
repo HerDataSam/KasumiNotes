@@ -1,19 +1,34 @@
 package com.github.malitsplus.shizurunotes.ui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ScrollView
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.descendants
+import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.NavController
+import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.navOptions
 import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
+import androidx.recyclerview.widget.RecyclerView
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.App
 import com.github.malitsplus.shizurunotes.common.CrashManager
@@ -32,10 +47,9 @@ import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.github.malitsplus.shizurunotes.utils.FileUtils
 import com.github.malitsplus.shizurunotes.utils.LogUtils
 import com.google.android.material.snackbar.Snackbar
-import kotlin.random.Random
+import java.util.concurrent.FutureTask
 import kotlin.concurrent.thread
-import androidx.core.content.edit
-import androidx.core.view.isVisible
+import kotlin.random.Random
 
 class MainActivity : AppCompatActivity(),
     UpdateManager.IActivityCallBack,
@@ -122,16 +136,21 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun restoreSelection() {
-        val restore = selectionState.restore(
-            ViewModelProvider(this), pendingState?.getBundle(SELECTION) ?: Bundle.EMPTY
-        )
+        val provider = ViewModelProvider(this)
+        val saved = pendingState?.getBundle(SELECTION) ?: Bundle.EMPTY
         thread(start = true) {
-            val succeeded = try {
+            fun succeeds(restore: () -> Boolean): Boolean = try {
                 restore()
             } catch (ex: Exception) {
                 LogUtils.file(LogUtils.E, "restoreSelection", ex.message, ex.stackTrace)
                 false
             }
+            // The selections share the ViewModels, so one tab after the other and the visible one last
+            selectionState.savedTabs(saved).forEach { (tab, state) ->
+                val isRestored = succeeds(selectionState.restore(provider, state))
+                FutureTask { selectionState.addTab(provider, tab, state, isRestored) }.also { runOnUiThread(it) }.get()
+            }
+            val succeeded = succeeds(selectionState.restore(provider, saved))
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
                 if (succeeded) {
@@ -239,33 +258,61 @@ class MainActivity : AppCompatActivity(),
         val hostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = hostFragment.navController
         binding.bottomNavView.setupWithNavController(navController)
-        binding.bottomNavView.setOnItemSelectedListener { item ->
-            // The default handling restores the screen opened from My Page, which makes My Page unreachable
-            if (item.itemId == R.id.nav_today)
-                navController.popBackStack(R.id.nav_today, inclusive = false, saveState = true)
-            else
-                NavigationUI.onNavDestinationSelected(item, navController)
+        binding.bottomNavView.setOnItemSelectedListener { openTab(navController, it) }
+        binding.bottomNavView.setOnItemReselectedListener {
+            if (!navController.popBackStack(it.itemId, false)) scrollToTop(hostFragment)
         }
-        updateBottomNavigation()
+        selectionState.takeLostTabs().forEach { navController.clearBackStack(it) }
+        // The only place that hides it. The other full screens are activities or windows of their own
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            // Android 15 and newer always draw behind the system bars. Older versions keep the space free and report none here
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            root.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            binding.bottomNavView.isVisible = !insets.isVisible(WindowInsetsCompat.Type.ime())
+            WindowInsetsCompat.CONSUMED
+        }
     }
 
-    // Screens that hide it. The next screen is attached before the previous one is detached
-    private var bottomNavigationHiders = 0
-
-    private fun updateBottomNavigation() {
-        // When the activity is restored, fragments call onAttach before binding is initialised
-        if (::binding.isInitialized) binding.bottomNavView.isVisible = bottomNavigationHiders == 0
+    /** Each tab keeps its screens and their selections */
+    private fun openTab(navController: NavController, item: MenuItem): Boolean {
+        val from = binding.bottomNavView.selectedItemId
+        if (from == R.id.nav_today) selectionState.todayScreen = screenAboveToday(navController)
+        selectionState.switchTab(ViewModelProvider(this), from, item.itemId)
+        if (item.itemId != R.id.nav_today) {
+            // Its result is false when a deeper screen of the tab is restored, but the tab is open
+            NavigationUI.onNavDestinationSelected(item, navController)
+            return true
+        }
+        // My Page is below the other tabs and can't be saved with its own id, so its next screen is restored
+        navController.popBackStack(R.id.nav_today, inclusive = false, saveState = true)
+        if (selectionState.todayScreen != 0) {
+            navController.navigate(selectionState.todayScreen, null, navOptions {
+                launchSingleTop = true
+                restoreState = true
+            })
+        }
+        return true
     }
 
-    /** Called once after each [hideBottomNavigation] */
-    fun showBottomNavigation() {
-        bottomNavigationHiders--
-        updateBottomNavigation()
+    @SuppressLint("RestrictedApi")
+    private fun screenAboveToday(navController: NavController): Int =
+        navController.currentBackStack.value.dropWhile { it.destination.id != R.id.nav_today }.getOrNull(1)?.destination?.id ?: 0
+
+    /** Opens the first screen of a tab from another screen */
+    fun openTab(id: Int) {
+        binding.bottomNavView.selectedItemId = id
+        findNavController(R.id.nav_host_fragment).popBackStack(id, false)
     }
 
-    fun hideBottomNavigation() {
-        bottomNavigationHiders++
-        updateBottomNavigation()
+    private fun scrollToTop(hostFragment: NavHostFragment) {
+        val view = hostFragment.childFragmentManager.primaryNavigationFragment?.view as? ViewGroup ?: return
+        view.descendants.filter { it.canScrollVertically(-1) && it.getGlobalVisibleRect(Rect()) }.forEach {
+            when (it) {
+                is RecyclerView -> it.smoothScrollToPosition(0)
+                is NestedScrollView -> it.smoothScrollTo(0, 0)
+                is ScrollView -> it.smoothScrollTo(0, 0)
+            }
+        }
     }
 
     // intent

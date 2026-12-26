@@ -1,6 +1,7 @@
 package com.github.malitsplus.shizurunotes.ui.today
 
 import androidx.core.os.bundleOf
+import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.github.malitsplus.shizurunotes.ui.base.FOCUS_ID
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -156,6 +157,7 @@ class TodayFragment : Fragment() {
 fun Fragment.openSchedule(schedule: EventSchedule) = navigateTo(schedule.navTarget, schedule.listId)
 
 private fun Fragment.navigateTo(navTarget: Int, focusId: Int = 0) {
+    if (navTarget == R.id.nav_information) return (requireActivity() as MainActivity).openTab(navTarget)
     findNavController().navigate(navTarget, bundleOf(FOCUS_ID to focusId), navOptions {
         launchSingleTop = true
         anim {

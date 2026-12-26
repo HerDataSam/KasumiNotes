@@ -1,7 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.charadetails
 
 import android.animation.ValueAnimator
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MenuItem
@@ -24,7 +23,6 @@ import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.Chara
 import com.github.malitsplus.shizurunotes.data.Equipment
 import com.github.malitsplus.shizurunotes.databinding.FragmentCharaDetailsBinding
-import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.github.malitsplus.shizurunotes.ui.base.AttackPatternContainerAdapter
 import com.github.malitsplus.shizurunotes.ui.base.BaseHintAdapter
 import com.github.malitsplus.shizurunotes.ui.base.MaterialSpinnerAdapter
@@ -69,14 +67,8 @@ class CharaDetailsFragment : Fragment(), View.OnClickListener, OnEquipmentDetail
                 .inflateTransition(android.R.transition.move).setDuration(300)*/
     }
 
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        (activity as MainActivity).hideBottomNavigation()
-    }
-
     override fun onDetach() {
         detailsViewModel.updateChara()
-        (activity as MainActivity).showBottomNavigation()
         super.onDetach()
     }
 

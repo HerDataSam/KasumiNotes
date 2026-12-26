@@ -62,12 +62,6 @@ class CharaListFragment : Fragment(), OnCharaActionListener {
                 adapter = charaListAdapter
                 layoutManager = LinearLayoutManager(requireContext())
                 setHasFixedSize(true)
-
-                parentFragment?.postponeEnterTransition()
-                viewTreeObserver.addOnPreDrawListener {
-                    parentFragment?.startPostponedEnterTransition()
-                    true
-                }
             }
         }
     }

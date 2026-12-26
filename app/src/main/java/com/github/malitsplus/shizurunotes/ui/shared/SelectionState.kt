@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.core.os.bundleOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.Enemy
 import com.github.malitsplus.shizurunotes.data.Item
 import com.github.malitsplus.shizurunotes.data.ItemType
@@ -15,12 +16,44 @@ import com.github.malitsplus.shizurunotes.user.UserSettings
 
 /***
  * Saves and restores the current selections of the shared ViewModels, so that the previous screen can be shown again after the system killed the process.
- * Only ids are saved, and the data is read from the database again. For a new selectedXxx, add one entry each to [save] and [restore].
+ * Only ids are saved, and the data is read from the database again. For a new selectedXxx, add one entry each to [saveSelection], [snapshot] and [restore].
  */
 class SelectionState : ViewModel() {
 
     /*** false = the ViewModel is new and has no selection */
     var ready = false
+
+    /** A tab that isn't visible: its selections as ids and what puts them back */
+    private class Tab(val state: Bundle, val restore: () -> Unit)
+
+    private val tabs = mutableMapOf<Int, Tab>()
+    private val lostTabs = mutableListOf<Int>()
+
+    /** The screen opened from My Page while another tab is visible, 0 = none */
+    var todayScreen = 0
+
+    /** The screens of all tabs use the same ViewModels */
+    fun switchTab(provider: ViewModelProvider, from: Int, to: Int) {
+        tabs[from] = Tab(saveSelection(provider), Models(provider).snapshot())
+        tabs.remove(to)?.restore?.invoke()
+    }
+
+    fun savedTabs(state: Bundle): Map<Int, Bundle> {
+        todayScreen = state.getInt(TODAY_SCREEN)
+        val saved = state.getBundle(TABS) ?: return emptyMap()
+        return saved.keySet().associate { it.toInt() to requireNotNull(saved.getBundle(it)) }
+    }
+
+    /** Keeps the current selections for the tab. If they aren't complete, the tab starts from its first screen */
+    fun addTab(provider: ViewModelProvider, tab: Int, state: Bundle, isRestored: Boolean) {
+        when {
+            isRestored -> tabs[tab] = Tab(state, Models(provider).snapshot())
+            tab == R.id.nav_today -> todayScreen = 0
+            else -> lostTabs.add(tab)
+        }
+    }
+
+    fun takeLostTabs(): List<Int> = lostTabs.toList().also { lostTabs.clear() }
 
     private class Models(provider: ViewModelProvider) {
         val chara = provider[SharedViewModelChara::class.java]
@@ -30,7 +63,66 @@ class SelectionState : ViewModel() {
         val srt = provider[SharedViewModelSrt::class.java]
     }
 
-    fun save(provider: ViewModelProvider): Bundle = with(Models(provider)) {
+    fun save(provider: ViewModelProvider): Bundle = saveSelection(provider).apply {
+        putInt(TODAY_SCREEN, todayScreen)
+        putBundle(TABS, Bundle().also { tabs.forEach { (id, tab) -> it.putBundle(id.toString(), tab.state) } })
+    }
+
+    private fun Models.snapshot(): () -> Unit {
+        val selectedChara = chara.selectedChara
+        val selectedMinion = chara.selectedMinion
+        val selectedRarity6Status = chara.selectedRarity6Status
+        val useMyChara = chara.useMyChara
+        val backFlag = chara.backFlag
+        val rankComparisonFrom = chara.rankComparisonFrom
+        val rankComparisonTo = chara.rankComparisonTo
+        val equipmentComparisonFrom = chara.equipmentComparisonFrom
+        val equipmentComparisonTo = chara.equipmentComparisonTo
+        val equipmentComparisonFromList = chara.equipmentComparisonFromList
+        val equipmentComparisonToList = chara.equipmentComparisonToList
+        val selectedActionType = chara.selectedActionType
+        val selectedActionDetails = chara.selectedActionDetails
+        val selectedExEquipment = chara.selectedExEquipment
+        val selectedEquipment = equipment.selectedEquipment
+        val equipmentAllKey = equipment.equipmentAllKey
+        val selectedDrops = equipment.selectedDrops.value?.toMutableList()
+        val selectedEnemyList = clanBattle.selectedEnemyList
+        val selectedEnemyTitle = clanBattle.selectedEnemyTitle
+        val selectedEnemyMinion = clanBattle.selectedMinion
+        val selectedHatsune = hatsune.selectedHatsune.value
+        val selectedSrt = srt.selectedSrt
+        val isFromList = srt.isFromList
+        val selectedExtension = UserSettings.get().selectedExtension
+        return {
+            // The character may have been changed since
+            chara.mSetSelectedChara(chara.charaList.value.orEmpty().find { it.unitId == selectedChara?.unitId } ?: selectedChara)
+            chara.selectedMinion = selectedMinion
+            chara.selectedRarity6Status = selectedRarity6Status
+            chara.useMyChara = useMyChara
+            chara.backFlag = backFlag
+            chara.rankComparisonFrom = rankComparisonFrom
+            chara.rankComparisonTo = rankComparisonTo
+            chara.equipmentComparisonFrom = equipmentComparisonFrom
+            chara.equipmentComparisonTo = equipmentComparisonTo
+            chara.equipmentComparisonFromList = equipmentComparisonFromList
+            chara.equipmentComparisonToList = equipmentComparisonToList
+            chara.selectedActionType = selectedActionType
+            chara.selectedActionDetails = selectedActionDetails
+            chara.selectedExEquipment = selectedExEquipment
+            equipment.selectedEquipment = selectedEquipment
+            equipment.equipmentAllKey = equipmentAllKey
+            equipment.selectedDrops.value = selectedDrops
+            clanBattle.selectedEnemyList = selectedEnemyList
+            clanBattle.selectedEnemyTitle = selectedEnemyTitle
+            clanBattle.selectedMinion = selectedEnemyMinion
+            hatsune.selectedHatsune.value = selectedHatsune
+            srt.selectedSrt = selectedSrt
+            srt.isFromList = isFromList
+            UserSettings.get().selectedExtension = selectedExtension
+        }
+    }
+
+    private fun saveSelection(provider: ViewModelProvider): Bundle = with(Models(provider)) {
         bundleOf(
             CHARA to chara.selectedChara?.unitId,
             MINION to chara.selectedMinion?.map { it.unitId }?.toIntArray(),
@@ -157,6 +249,8 @@ class SelectionState : ViewModel() {
     }
 
     private companion object {
+        const val TABS = "tabs"
+        const val TODAY_SCREEN = "todayScreen"
         const val CHARA = "chara"
         const val MINION = "minion"
         const val RARITY_6 = "rarity6"

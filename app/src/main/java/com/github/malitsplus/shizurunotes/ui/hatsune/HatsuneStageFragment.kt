@@ -2,7 +2,6 @@ package com.github.malitsplus.shizurunotes.ui.hatsune
 
 import com.github.malitsplus.shizurunotes.ui.base.takeFocusId
 import com.github.malitsplus.shizurunotes.ui.base.focusItem
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -20,7 +19,6 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.EventType
 import com.github.malitsplus.shizurunotes.data.HatsuneStage
 import com.github.malitsplus.shizurunotes.databinding.FragmentHatsuneStageBinding
-import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelHatsune
@@ -53,16 +51,6 @@ class HatsuneStageFragment : Fragment(), OnHatsuneClickListener<HatsuneStage> {
         sharedHatsune = ViewModelProvider(requireActivity())[SharedViewModelHatsune::class.java]
         hatsuneStageVM =
             ViewModelProvider(this, SharedViewModelHatsuneFactory(sharedHatsune))[HatsuneStageViewModel::class.java]
-    }
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        (activity as MainActivity).hideBottomNavigation()
-    }
-
-    override fun onDetach() {
-        (activity as MainActivity).showBottomNavigation()
-        super.onDetach()
     }
 
     override fun onCreateView(

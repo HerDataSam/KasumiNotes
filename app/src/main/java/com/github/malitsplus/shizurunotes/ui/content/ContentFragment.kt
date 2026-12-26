@@ -4,7 +4,6 @@ import com.github.malitsplus.shizurunotes.ui.base.takeFocusId
 import com.github.malitsplus.shizurunotes.ui.base.focusItem
 import com.github.malitsplus.shizurunotes.data.ContentRow
 import com.github.malitsplus.shizurunotes.data.PictureGrid
-import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -30,7 +29,6 @@ import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.databinding.FragmentContentBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemLegendGroupBinding
 import com.github.malitsplus.shizurunotes.databinding.ItemNodeCardBinding
-import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.github.malitsplus.shizurunotes.ui.base.SectionVT
 import com.github.malitsplus.shizurunotes.ui.base.TabsVT
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
@@ -57,16 +55,6 @@ class ContentFragment : Fragment(), OnContentClickListener {
     /** Pages opened from the menu or a schedule have no title argument and use the label in the navigation graph */
     private val linkTitle: String?
         get() = requireArguments().getString(TITLE)
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        if (linkTitle == null) (activity as MainActivity).hideBottomNavigation()
-    }
-
-    override fun onDetach() {
-        if (linkTitle == null) (activity as MainActivity).showBottomNavigation()
-        super.onDetach()
-    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         binding = FragmentContentBinding.inflate(inflater, container, false)

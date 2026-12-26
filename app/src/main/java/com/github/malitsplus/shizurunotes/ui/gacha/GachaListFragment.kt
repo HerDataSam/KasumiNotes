@@ -2,7 +2,6 @@ package com.github.malitsplus.shizurunotes.ui.gacha
 
 import com.github.malitsplus.shizurunotes.ui.base.takeFocusId
 import com.github.malitsplus.shizurunotes.ui.base.focusItem
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,7 +13,6 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.github.malitsplus.shizurunotes.data.GachaSchedule
 import com.github.malitsplus.shizurunotes.databinding.FragmentGachaListBinding
-import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
 import com.github.malitsplus.shizurunotes.ui.calendar.CalendarViewModel
@@ -25,16 +23,6 @@ class GachaListFragment : Fragment(), OnGachaClickListener<GachaSchedule> {
     lateinit var sharedCalendar: CalendarViewModel
     lateinit var gachaListVM: GachaListViewModel
     private val gachaListAdapter by lazy { ViewTypeAdapter<ViewType<*>>(onItemActionListener = this) }
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        (activity as MainActivity).hideBottomNavigation()
-    }
-
-    override fun onDetach() {
-        (activity as MainActivity).showBottomNavigation()
-        super.onDetach()
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

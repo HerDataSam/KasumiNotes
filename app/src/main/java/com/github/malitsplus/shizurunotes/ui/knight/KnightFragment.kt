@@ -1,6 +1,5 @@
 package com.github.malitsplus.shizurunotes.ui.knight
 
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -9,20 +8,9 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.github.malitsplus.shizurunotes.databinding.FragmentKnightBinding
-import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.google.android.material.tabs.TabLayoutMediator
 
 class KnightFragment : Fragment() {
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        (activity as MainActivity).hideBottomNavigation()
-    }
-
-    override fun onDetach() {
-        (activity as MainActivity).showBottomNavigation()
-        super.onDetach()
-    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val binding = FragmentKnightBinding.inflate(inflater, container, false)
