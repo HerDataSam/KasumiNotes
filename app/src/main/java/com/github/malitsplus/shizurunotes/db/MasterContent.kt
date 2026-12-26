@@ -12,6 +12,8 @@ import com.github.malitsplus.shizurunotes.data.ContentRow
 import com.github.malitsplus.shizurunotes.data.MapNode
 import com.github.malitsplus.shizurunotes.data.NodeMap
 import com.github.malitsplus.shizurunotes.data.Picture
+import com.github.malitsplus.shizurunotes.data.PictureGrid
+import com.github.malitsplus.shizurunotes.ui.base.PictureGridVT
 import com.github.malitsplus.shizurunotes.data.RewardData
 import com.github.malitsplus.shizurunotes.data.RoleMastery
 import com.github.malitsplus.shizurunotes.data.ScheduleState
@@ -39,6 +41,7 @@ import com.github.malitsplus.shizurunotes.ui.base.enemyStats
 import com.github.malitsplus.shizurunotes.ui.base.withStars
 import com.github.malitsplus.shizurunotes.ui.base.withTalents
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /***
@@ -88,6 +91,8 @@ class MasterContent {
         ContentPage.CARAVAN_BONUS -> caravanBonus(id)
         ContentPage.CARAVAN_TREASURE -> caravanTreasures()
         ContentPage.CARAVAN_BUDDY -> caravanBuddies()
+        ContentPage.CLAN_BATTLE -> clanBattles()
+        ContentPage.CLAN_BATTLE_PERIOD -> clanBattle(id)
         ContentPage.DUNGEON -> dungeons()
         ContentPage.SECRET_DUNGEON -> secretDungeons()
         ContentPage.SECRET_DUNGEON_SCHEDULE -> secretDungeon(id)
@@ -654,6 +659,42 @@ class MasterContent {
             unitIcon(it.int("unit_id"))
         )
     }
+
+    /************************* 클랜전 **************************/
+
+    private fun clanBattles(): List<ViewType<*>> {
+        val waves = query("SELECT * FROM clan_battle_2_map_data ORDER BY phase").groupBy { it.int("clan_battle_id") }.mapValues { (_, phases) -> phases.first().waves() }
+        val bosses = query(
+            """
+            SELECT w.wave_group_id, e.name 'enemy_name', u.prefab_id 'enemy_prefab_id' FROM wave_group_data w
+            JOIN ${db.enemyParameter} e ON e.enemy_id = w.enemy_id_1
+            JOIN unit_enemy_data u ON u.unit_id = e.unit_id
+            WHERE w.wave_group_id IN (${waves.values.flatten().joinToString()})
+            """
+        ).associateBy { it.int("wave_group_id") }
+        return db.getClanBattlePeriod().orEmpty().map { period ->
+            PictureGridVT(PictureGrid(
+                period.periodText, waves[period.clanBattleId].orEmpty().mapNotNull { bosses[it] }.map { Picture(enemyIcon(it), it.line("enemy_name"), "") },
+                ContentLink(ContentPage.CLAN_BATTLE_PERIOD, period.clanBattleId, period.periodText),
+                listState(period.startTime, period.endTime), period.zodiacImage
+            ))
+        }
+    }
+
+    private fun clanBattle(clanBattleId: Int): List<ViewType<*>> {
+        val period = db.getClanBattlePeriod()?.find { it.clanBattleId == clanBattleId } ?: return emptyList()
+        // Several laps can have the same bosses
+        val phases = query("SELECT * FROM clan_battle_2_map_data WHERE clan_battle_id = $clanBattleId ORDER BY phase")
+            .map { it.int("phase") to it.waves() }.distinct()
+        return header(
+            period.periodText, listOf(period.startTime, period.endTime).joinToString(" ~ ") { it.format(DateTimeFormatter.ofPattern("yyyy.MM.dd")) },
+            state = ScheduleState.of(period.startTime, period.endTime, LocalDateTime.now())
+        ) + hardestTab(phases.map { (phase, waves) ->
+            text(R.string.tab_phase) + phase to waves.mapNotNull { db.getWaveGroupData(it) }.map { EnemyWaveVT(EnemyWave("", it.getWaveGroup(true))) }
+        })
+    }
+
+    private fun ContentRecord.waves() = (1..5).map { int("wave_group_id_$it") }.filter { it != 0 }
 
     /************************* 던전 **************************/
 

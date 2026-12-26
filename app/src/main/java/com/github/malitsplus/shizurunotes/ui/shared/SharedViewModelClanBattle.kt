@@ -2,7 +2,6 @@ package com.github.malitsplus.shizurunotes.ui.shared
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.github.malitsplus.shizurunotes.data.ClanBattlePeriod
 import com.github.malitsplus.shizurunotes.data.Enemy
 import com.github.malitsplus.shizurunotes.data.SekaiEvent
 import com.github.malitsplus.shizurunotes.data.SpecialBattle
@@ -11,49 +10,13 @@ import kotlin.concurrent.thread
 
 class SharedViewModelClanBattle : ViewModel() {
 
-    val periodList = MutableLiveData<MutableList<ClanBattlePeriod>>()
     val loadingFlag = MutableLiveData(false)
-    var selectedPeriod = MutableLiveData<ClanBattlePeriod>(null)
     var selectedEnemyList: List<Enemy>? = null
     var selectedMinion: MutableList<Enemy>? = null
     var selectedEnemyTitle: String = ""
 
     var sekaiEventList = mutableListOf<SekaiEvent>()
     var specialBattleList = mutableListOf<SpecialBattle>()
-
-    /***
-     * 从数据库读取所有会战数据。
-     * 此方法应该且仅应该在程序初始化时或数据库更新完成后使用。
-     */
-    fun loadData() {
-        if (periodList.value.isNullOrEmpty()) {
-            loadingFlag.value = true
-            thread(start = true) {
-                val innerPeriodList = mutableListOf<ClanBattlePeriod>()
-                DBHelper.get().getClanBattlePeriod()?.forEach { period ->
-                    period.loadBossIcons()
-                    innerPeriodList.add(period)
-                }
-                periodList.postValue(innerPeriodList)
-                loadingFlag.postValue(false)
-            }
-        }
-    }
-
-    fun loadBossData() {
-        selectedPeriod.value?.let { period ->
-            if (period.phaseList.isEmpty()) {
-                loadingFlag.value = true
-                thread(start = true) {
-                    DBHelper.get().getClanBattlePhase(period.clanBattleId)?.let {
-                        period.phaseList.addAll(it)
-                    }
-                    selectedPeriod.postValue(period)
-                    loadingFlag.postValue(false)
-                }
-            }
-        }
-    }
 
     fun loadSekaiEvent() {
         if (sekaiEventList.isEmpty()) {

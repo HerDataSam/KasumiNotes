@@ -208,7 +208,6 @@ class MainActivity : AppCompatActivity(),
         //不使用clear，直接赋空值以触发订阅者接收事件
         sharedEquipment.equipmentMap.value = mutableMapOf()
         sharedChara.charaList.value = mutableListOf()
-        sharedClanBattle.periodList.value = mutableListOf()
         sharedQuest.questList.value = mutableListOf()
         sharedEquipment.selectedDrops.value = mutableListOf()
         ViewModelProvider(this)[SharedViewModelHatsune::class.java].hatsuneStageList.value = listOf()

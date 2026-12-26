@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.data
 
+import androidx.annotation.DrawableRes
 import com.github.malitsplus.shizurunotes.db.ExEquipmentEnhanceData
 import com.github.malitsplus.shizurunotes.db.ExEquipmentRankUpData
 
@@ -55,8 +56,15 @@ class Picture(val url: String?, val name: String, val caption: String, val link:
 /***
  * @param title shown above the pictures, can be empty
  * @param link opened after a tap anywhere, null = nothing happens
+ * @param imageRes bundled picture after the title, 0 = none
  */
-class PictureGrid(val title: String, val pictures: List<Picture>, val link: ContentLink? = null)
+class PictureGrid(
+    val title: String,
+    val pictures: List<Picture>,
+    val link: ContentLink? = null,
+    val state: ScheduleState? = null,
+    @DrawableRes val imageRes: Int = 0
+)
 
 /***
  * Value with a few steps to choose from, see StepChips

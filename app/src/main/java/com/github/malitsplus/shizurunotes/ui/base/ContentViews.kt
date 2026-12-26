@@ -49,6 +49,7 @@ fun ViewGroup.addPicture(picture: Picture): ItemPictureBinding =
         Glide.with(pictureImage).load(picture.url).placeholder(R.drawable.mic_chara_icon_place_holder)
             .error(R.drawable.mic_chara_icon_error).into(pictureImage)
         pictureCaption.text = picture.caption
+        pictureCaption.isVisible = picture.caption.isNotEmpty()
         root.contentDescription = picture.name + " " + picture.caption
         TooltipCompat.setTooltipText(root, picture.name)
     }
@@ -71,6 +72,9 @@ fun ItemPictureGridBinding.bind(grid: PictureGrid, onClick: (ContentLink) -> Uni
     pictureGridTitle.text = grid.title
     pictureGridTitle.isVisible = grid.title.isNotEmpty()
     pictureGridArrow.isVisible = grid.link != null
+    setScheduleState(pictureGridState, grid.state)
+    pictureGridImage.isVisible = grid.imageRes != 0
+    pictureGridImage.setImageResource(grid.imageRes)
     pictureGridRows.removeAllViews()
     pictureGridRows.addPictureRows(grid.pictures.chunked(GRID_COLUMNS), GRID_COLUMNS, onClick)
     root.setOnClickListener(grid.link?.let { link -> View.OnClickListener { onClick(link) } })

@@ -3,7 +3,6 @@ package com.github.malitsplus.shizurunotes.data
 import android.text.format.DateFormat
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.db.Column
-import com.github.malitsplus.shizurunotes.db.DBHelper
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -24,13 +23,6 @@ class ClanBattlePeriod(
         parseDateTime(endTimeString)
     }
 
-    val phaseList = mutableListOf<ClanBattlePhase>()
-
-    var iconBoss1: String = ""
-    var iconBoss2: String = ""
-    var iconBoss3: String = ""
-    var iconBoss4: String = ""
-    var iconBoss5: String = ""
     var zodiacImage: Int
 
     init {
@@ -48,17 +40,6 @@ class ClanBattlePeriod(
             12 -> R.drawable.zodiac_sagittarious
             1 -> R.drawable.zodiac_capricorn
             else -> R.drawable.mic_chara_icon_place_holder
-        }
-    }
-
-    fun loadBossIcons() {
-        val icons = DBHelper.get().getClanBattleBossIcons(clanBattleId)
-        if (icons.size >= 5) {
-            iconBoss1 = icons[0]
-            iconBoss2 = icons[1]
-            iconBoss3 = icons[2]
-            iconBoss4 = icons[3]
-            iconBoss5 = icons[4]
         }
     }
 

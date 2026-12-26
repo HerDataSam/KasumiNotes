@@ -55,7 +55,6 @@ class SelectionState : ViewModel() {
             EQUIPMENT_ALL_KEY to equipment.equipmentAllKey?.name,
             DROPS to equipment.selectedDrops.value?.map { it.itemId }?.toIntArray(),
 
-            PERIOD to clanBattle.selectedPeriod.value?.clanBattleId,
             ENEMY to clanBattle.selectedEnemyList?.map { it.enemyId }?.toIntArray(),
             ENEMY_TITLE to clanBattle.selectedEnemyTitle,
             ENEMY_MINION to clanBattle.selectedMinion?.map { it.enemyId }?.toIntArray(),
@@ -127,11 +126,6 @@ class SelectionState : ViewModel() {
         equipment.equipmentAllKey = state.getString(EQUIPMENT_ALL_KEY)?.let { EquipmentAllKey.valueOf(it) }
         findAll(DROPS) { id -> equipments[id] ?: getItem(id) }?.let { equipment.selectedDrops.postValue(it) }
 
-        find(PERIOD) { id -> DBHelper.get().getClanBattlePeriod()?.find { it.clanBattleId == id } }?.let { period ->
-            // The phase fragments need phaseList when they are restored
-            DBHelper.get().getClanBattlePhase(period.clanBattleId)?.let { period.phaseList.addAll(it) }
-            clanBattle.selectedPeriod.postValue(period)
-        }
         findAll(ENEMY) { id -> (DBHelper.get().getEnemy(id) ?: DBHelper.get().getSekaiEnemy(id))?.enemy }?.let {
             clanBattle.mSetSelectedBoss(it, state.getString(ENEMY_TITLE).orEmpty())
         }
@@ -189,7 +183,6 @@ class SelectionState : ViewModel() {
         const val EX_EQUIPMENT = "exEquipment"
         const val EQUIPMENT_ALL_KEY = "equipmentAllKey"
         const val DROPS = "drops"
-        const val PERIOD = "period"
         const val ENEMY = "enemy"
         const val ENEMY_TITLE = "enemyTitle"
         const val ENEMY_MINION = "enemyMinion"

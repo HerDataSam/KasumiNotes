@@ -11,7 +11,6 @@ import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.Statics
 import com.github.malitsplus.shizurunotes.data.EventSchedule
 import com.github.malitsplus.shizurunotes.data.ClanBattlePeriod
-import com.github.malitsplus.shizurunotes.data.ClanBattlePhase
 import com.github.malitsplus.shizurunotes.data.Dungeon
 import com.github.malitsplus.shizurunotes.data.EnemyRewardData
 import com.github.malitsplus.shizurunotes.data.EquipmentPiece
@@ -1116,58 +1115,6 @@ class DBHelper private constructor(
     }
 
     /***
-     * 获取会战Boss图标
-     * @param clanBattleId
-     * @return
-     */
-    fun getClanBattleBossIcons(clanBattleId: Int): List<String> {
-        if (!FileUtils.checkFile(FileUtils.getDbFilePath())) return emptyList()
-
-        val mapSql = "SELECT wave_group_id_1, wave_group_id_2, wave_group_id_3, wave_group_id_4, wave_group_id_5 FROM clan_battle_2_map_data WHERE clan_battle_id = $clanBattleId LIMIT 1"
-        val cursorMap = readableDatabase.rawQuery(mapSql, null)
-        val waveGroupIds = mutableListOf<Int>()
-        if (cursorMap.moveToFirst()) {
-            for (i in 0 until 5) {
-                val waveId = cursorMap.getInt(i)
-                if (waveId != 0) {
-                    waveGroupIds.add(waveId)
-                }
-            }
-        }
-        cursorMap.close()
-        if (waveGroupIds.isEmpty()) return emptyList()
-
-        val enemyParameter = if (UserSettings.get().getUserServer() == "jp")
-            "(SELECT * FROM enemy_parameter UNION ALL SELECT * FROM sre_enemy_parameter)"
-        else
-            "enemy_parameter"
-
-        val iconUrls = mutableListOf<String>()
-        for (waveId in waveGroupIds) {
-            val sqlString = """
-                SELECT u.prefab_id
-                FROM wave_group_data w
-                JOIN $enemyParameter e ON w.enemy_id_1 = e.enemy_id
-                JOIN unit_enemy_data u ON e.unit_id = u.unit_id
-                WHERE w.wave_group_id = $waveId
-                LIMIT 1
-            """
-            val cursor = readableDatabase.rawQuery(sqlString, null)
-            if (cursor.moveToFirst()) {
-                val prefabId = cursor.getInt(0)
-                val iconUrl = if (prefabId in 100000..199999) {
-                    Statics.SHADOW_ICON_URL.format(prefabId + 30)
-                } else {
-                    Statics.ICON_URL.format(prefabId)
-                }
-                iconUrls.add(iconUrl)
-            }
-            cursor.close()
-        }
-        return iconUrls
-    }
-
-    /***
      * 获取会战期次
      * @param
      * @return
@@ -1191,21 +1138,6 @@ class DBHelper private constructor(
      * @param
      * @return
      */
-    fun getClanBattlePhase(clanBattleId: Int): List<ClanBattlePhase>? {
-        val sqlString = """
-            SELECT DISTINCT 
-            phase 
-            ,wave_group_id_1 
-            ,wave_group_id_2 
-            ,wave_group_id_3 
-            ,wave_group_id_4 
-            ,wave_group_id_5 
-            FROM clan_battle_2_map_data WHERE clan_battle_id=$clanBattleId 
-            ORDER BY phase DESC 
-        """
-        return getKotlinListByRaw(sqlString, ClanBattlePhase::class)
-    }
-
     /***
      * 获取wave
      * @param
@@ -1240,12 +1172,14 @@ class DBHelper private constructor(
      * @return
      */
     fun getEnemy(enemyIdList: List<Int>): List<EnemyData>? {
-        val enemyParameter = if (UserSettings.get().getUserServer() == "jp")
+        return getEnemyFrom(enemyParameter, enemyIdList)
+    }
+
+    val enemyParameter: String
+        get() = if (UserSettings.get().getUserServer() == "jp")
             "(SELECT * FROM enemy_parameter UNION ALL SELECT * FROM sre_enemy_parameter)"
         else
             "enemy_parameter"
-        return getEnemyFrom(enemyParameter, enemyIdList)
-    }
 
     private fun getEnemyFrom(enemyParameter: String, enemyIdList: List<Int>): List<EnemyData>? {
         val sqlString = """
