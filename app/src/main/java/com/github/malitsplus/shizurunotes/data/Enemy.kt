@@ -61,7 +61,7 @@ class Enemy(
         weakTalents = DBHelper.get().getWeakTalents(enemyId)
 
         DBHelper.get().getUnitAttackPattern(unitId)?.forEach {
-            attackPatternList.add(it.attackPattern.setItems(skills, atkType))
+            attackPatternList.add(it.attackPattern)
         }
 
         iconUrl = if (prefabId in 100000..199999) {

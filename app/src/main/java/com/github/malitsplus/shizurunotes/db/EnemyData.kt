@@ -175,6 +175,8 @@ class EnemyData(
             if (exSkillEvolution5 != 0)
                 boss.skills.add(Skill(exSkillEvolution5, Skill.SkillClass.EX5_EVO))
 
+            // The icons are the ones of the skills
+            boss.attackPatternList.forEach { it.setItems(boss.skills, boss.atkType) }
             return boss
         }
 }
