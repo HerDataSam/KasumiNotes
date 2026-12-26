@@ -50,20 +50,23 @@ class ExEnhanceCosts(enhances: List<ExEquipmentEnhanceData>, rankUps: List<ExEqu
 /***
  * @param name read aloud and shown after a long press
  * @param link opened after a tap, null = nothing happens
+ * @param isMarked something that was searched
  */
-class Picture(val url: String?, val name: String, val caption: String, val link: ContentLink? = null)
+class Picture(val url: String?, val name: String, val caption: String, val link: ContentLink? = null, val isMarked: Boolean = false)
 
 /***
  * @param title shown above the pictures, can be empty
  * @param link opened after a tap anywhere, null = nothing happens
  * @param imageRes bundled picture after the title, 0 = none
+ * @param note at the end of the line with the title, can be empty
  */
 class PictureGrid(
     val title: String,
     val pictures: List<Picture>,
     val link: ContentLink? = null,
     val state: ScheduleState? = null,
-    @DrawableRes val imageRes: Int = 0
+    @DrawableRes val imageRes: Int = 0,
+    val note: String = ""
 )
 
 /***

@@ -44,7 +44,6 @@ class UserSettings private constructor(
         const val EXTERNAL_DATA = "externalData"
         const val CALENDAR_FILTER = "calendarFilter"
         const val TIMELINE_SHOW_CAMPAIGN = "timelineShowCampaign"
-        const val DROP_QUEST_SIMPLE = "dropQuestSimple"
         const val EXPORT_IMPORT_USER_DATA = "exportImportUserData"
         const val DELETE_USER_DATA = "deleteUserData"
         const val ADD_PASSIVE_ABILITY = "addPassiveAbility"
@@ -517,18 +516,6 @@ class UserSettings private constructor(
         val targetList = loadCharaData(server = from + TARGET)
         userData.myCharaData[to + TARGET] = targetList
         saveJsonMain()
-    }
-
-    fun getDropQuestSimple(): Boolean {
-        return preference.getBoolean(DROP_QUEST_SIMPLE, false)
-    }
-
-    fun setDropQuestSimple(newValue: Boolean) {
-        preference.edit { putBoolean(DROP_QUEST_SIMPLE, newValue) }
-    }
-
-    fun reverseDropQuestSimple() {
-        preference.edit { putBoolean(DROP_QUEST_SIMPLE, !getDropQuestSimple()) }
     }
 
     var lastInfoMessage: String

@@ -6,119 +6,32 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.Item
 import com.github.malitsplus.shizurunotes.data.Quest
-import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelQuest
+import com.github.malitsplus.shizurunotes.db.MasterQuest
+import com.github.malitsplus.shizurunotes.ui.base.HintTextVT
+import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.user.UserSettings
-import java.util.Collections
 import kotlin.concurrent.thread
 
-class DropQuestViewModel(
-    private val sharedQuest: SharedViewModelQuest,
-    private val itemList: List<Item>?
-) : ViewModel() {
-    val searchedQuestList = MutableLiveData<MutableList<Any>>(mutableListOf())
+class DropQuestViewModel : ViewModel() {
+    val searchedQuestList = MutableLiveData<List<ViewType<*>>>()
 
-    fun search() {
-        if (itemList.isNullOrEmpty()) {
-            searchedQuestList.value = questTypeFilter(sharedQuest.questList.value).orNoData()
-        } else {
-            thread(start = true) {
-                val resultList = mutableListOf<Any>()
-                var rawList = mutableListOf<Quest>()
-                //var rawMap = mutableMapOf<Quest, Double>()
-                val andList = mutableListOf<Quest>()
-                val orList = mutableListOf<Quest>()
-                val middleList = mutableListOf<Quest>()
-                //val questTime = mutableListOf<Double>()
-
-                sharedQuest.questList.value!!.forEach { quest -> //questTypeFilter()
-                    itemList.forEach { item ->
-                        if (!quest.isExploration && UserSettings.get().contentsMaxArea >= quest.areaId.rem(100) &&
-                            quest.contains(item.itemId)
-                        ) {
-                            rawList.add(quest)
-                        }
-                    }
-                    //if (UserSettings.get().contentsMaxArea >= quest.areaId.rem(100)) {
-                    //    val elapsed: Long = measureNanoTime {
-                    //        val point = quest.calcPoints(itemList)
-                    //        if (point > 0)
-                    //            rawMap.merge(quest, point, Double::plus)
-                    //    }
-                    //    questTime.add(elapsed / 1000000000.0)
-                    //}
-                }
-                // TODO: Upgrade quest search by pre-searched list and multiplier
-                //for((index, value) in questTime.iterator().withIndex()) {
-                //    println("Quest-$index: $value")
-                //}
-                //val sortedMap: List<Pair<Quest, Double>>
-                //val sorting: Long = measureNanoTime {
-                //    sortedMap = rawMap.toList().sortedByDescending { (_, value) -> value }
-                //}
-                //println("Sort: " + sorting / 1000000000.0)
-
-                //var number = 0.0
-                //sortedMap.forEach {
-                //    if (it.second != number) {
-                //        number = it.second
-                //        resultList.add(number.toString())
-                //    }
-                //    resultList.add(it.first)
-                //}
-                //searchedQuestList.postValue(resultList)
-
-                when (val num = itemList.size) {
-                    1 -> {
-                        rawList.sortByDescending { it.getOdds(itemList) }
-                        searchedQuestList.postValue(questTypeFilter(rawList).orNoData())
-                    }
-
-                    else -> {
-                        rawList = questTypeFilter(rawList).toMutableList()
-                        rawList.forEach {
-                            if (!andList.contains(it) && !middleList.contains(it)) {
-                                when (Collections.frequency(rawList, it)) {
-                                    num -> andList.add(it)
-                                    1 -> orList.add(it)
-                                    else -> middleList.add(it)
-                                }
-                            }
-                        }
-                        if (andList.isNotEmpty()) {
-                            resultList.add(I18N.getString(R.string.text_condition_and))
-                            resultList.addAll(andList.sortedByDescending { it.getOdds(itemList) })
-                        }
-                        if (middleList.isNotEmpty()) {
-                            resultList.add(I18N.getString(R.string.text_condition_andor))
-                            resultList.addAll(middleList.sortedByDescending { it.getOdds(itemList) })
-                        }
-                        if (orList.isNotEmpty()) {
-                            resultList.add(I18N.getString(R.string.text_condition_or))
-                            resultList.addAll(orList.sortedByDescending { it.getOdds(itemList) })
-                        }
-                        searchedQuestList.postValue(resultList.orNoData())
-                    }
-                }
-            }
-        }
-    }
-
-    private fun List<Any>.orNoData(): MutableList<Any> {
-        return ifEmpty { listOf(I18N.getString(R.string.text_no_data_in_db)) }.toMutableList()
-    }
-
-    private fun questTypeFilter(list: List<Quest>?): List<Quest> {
-        if (list == null) {
-            return listOf()
-        }
-        return when {
-            sharedQuest.selectedQuestArea != null -> {
-                list.filter { it.areaId == sharedQuest.selectedQuestArea?.areaId }
-            }
-
-            else -> {
-                list
-            }
+    /** The quests with the most of the items first, then with the best chance */
+    fun search(quests: List<Quest>, items: List<Item>) {
+        thread(start = true) {
+            val master = MasterQuest()
+            val matches = quests
+                .filter { !it.isExploration && UserSettings.get().contentsMaxArea >= it.areaId.rem(100) }
+                .groupBy { quest -> items.count { quest.contains(it.itemId) } }
+                .filterKeys { it > 0 }
+                .mapValues { (_, same) -> same.sortedByDescending { it.getOdds(items) } }
+            val groups = listOf(
+                R.string.text_condition_and to matches[items.size].orEmpty(),
+                R.string.text_condition_andor to matches.filterKeys { it in 2 until items.size }.values.flatten().sortedByDescending { it.getOdds(items) },
+                R.string.text_condition_or to matches[1].orEmpty().takeIf { items.size > 1 }.orEmpty()
+            ).filter { it.second.isNotEmpty() }
+            searchedQuestList.postValue(groups.flatMap { (title, found) ->
+                listOfNotNull(HintTextVT(I18N.getString(title)).takeIf { items.size > 1 }) + found.map { master.drops(it, items) }
+            }.ifEmpty { listOf(HintTextVT(I18N.getString(R.string.text_no_data_in_db))) })
         }
     }
 }

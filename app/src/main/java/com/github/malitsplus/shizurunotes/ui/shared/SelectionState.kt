@@ -10,7 +10,6 @@ import com.github.malitsplus.shizurunotes.data.ItemType
 import com.github.malitsplus.shizurunotes.data.GeneralItem
 import com.github.malitsplus.shizurunotes.db.DBHelper
 import com.github.malitsplus.shizurunotes.db.MasterHatsune
-import com.github.malitsplus.shizurunotes.db.MasterQuest
 import com.github.malitsplus.shizurunotes.db.MasterSrt
 import com.github.malitsplus.shizurunotes.user.UserSettings
 
@@ -27,7 +26,6 @@ class SelectionState : ViewModel() {
         val chara = provider[SharedViewModelChara::class.java]
         val equipment = provider[SharedViewModelEquipment::class.java]
         val clanBattle = provider[SharedViewModelClanBattle::class.java]
-        val quest = provider[SharedViewModelQuest::class.java]
         val hatsune = provider[SharedViewModelHatsune::class.java]
         val srt = provider[SharedViewModelSrt::class.java]
     }
@@ -56,8 +54,6 @@ class SelectionState : ViewModel() {
             ENEMY to clanBattle.selectedEnemyList?.map { it.enemyId }?.toIntArray(),
             ENEMY_TITLE to clanBattle.selectedEnemyTitle,
             ENEMY_MINION to clanBattle.selectedMinion?.map { it.enemyId }?.toIntArray(),
-
-            QUEST_AREA to quest.selectedQuestArea?.areaId,
 
             HATSUNE to hatsune.selectedHatsune.value?.eventId,
             SRT to srt.selectedSrt?.let { intArrayOf(it.readingId, it.panelId) },
@@ -131,8 +127,6 @@ class SelectionState : ViewModel() {
             enemyMinions.find { it.enemyId == id } ?: DBHelper.get().getEnemyMinion(id)?.enemy
         }
 
-        quest.selectedQuestArea = find(QUEST_AREA) { id -> MasterQuest().questArea?.find { it.areaId == id } }
-
         find(HATSUNE) { id -> MasterHatsune().getHatsune().find { it.eventId == id } }?.let {
             hatsune.selectedHatsune.postValue(it)
         }
@@ -180,7 +174,6 @@ class SelectionState : ViewModel() {
         const val ENEMY = "enemy"
         const val ENEMY_TITLE = "enemyTitle"
         const val ENEMY_MINION = "enemyMinion"
-        const val QUEST_AREA = "questArea"
         const val HATSUNE = "hatsune"
         const val SRT = "srt"
         const val SRT_FROM_LIST = "srtFromList"

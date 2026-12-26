@@ -4,93 +4,39 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.widget.Toolbar
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.navigation.findNavController
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.databinding.FragmentDropQuestBinding
+import com.github.malitsplus.shizurunotes.ui.base.ViewType
+import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelEquipment
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelQuest
-import com.github.malitsplus.shizurunotes.user.UserSettings
 
+/** Quests that drop the selected equipment */
 class DropQuestFragment : Fragment() {
 
-    private lateinit var binding: FragmentDropQuestBinding
-    private lateinit var sharedEquipment: SharedViewModelEquipment
-    private lateinit var sharedQuest: SharedViewModelQuest
-    private lateinit var dropQuestVM: DropQuestViewModel
-    private lateinit var dropQuestAdapter: DropQuestAdapter
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        val sharedQuest = ViewModelProvider(requireActivity())[SharedViewModelQuest::class.java]
+        val items = ViewModelProvider(requireActivity())[SharedViewModelEquipment::class.java].selectedDrops.value.orEmpty().toList()
+        val dropQuestVM = ViewModelProvider(this)[DropQuestViewModel::class.java]
+        val dropQuestAdapter = ViewTypeAdapter<ViewType<*>>()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        sharedEquipment = ViewModelProvider(requireActivity())[SharedViewModelEquipment::class.java]
-        sharedQuest = ViewModelProvider(requireActivity())[SharedViewModelQuest::class.java]
-        dropQuestVM = ViewModelProvider(
-            this,
-            DropQuestViewModelFactory(sharedQuest, sharedEquipment.selectedDrops.value)
-        )[DropQuestViewModel::class.java]
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        dropQuestAdapter = DropQuestAdapter(requireContext(), sharedEquipment)
-        binding = FragmentDropQuestBinding.inflate(
-            inflater, container, false
-        ).apply {
-            sharedQuest.selectedQuestArea?.let { questToolbar.title = it.areaName }
-            questToolbar.setNavigationOnClickListener { view ->
-                view.findNavController().navigateUp()
-            }
-            questRecycler.apply {
-                adapter = dropQuestAdapter
-                layoutManager = LinearLayoutManager(context)
-                setHasFixedSize(true)
-            }
-        }
-        setOptionItemClickListener(binding.questToolbar)
-
-        sharedQuest.apply {
-            loadingFlag.observe(viewLifecycleOwner) {
-                binding.questProgressBar.visibility = if (it) {
-                    View.VISIBLE
-                } else {
-                    View.GONE
-                }
-            }
-            questList.observe(viewLifecycleOwner) {
-                if (it.isNotEmpty()) {
-                    dropQuestVM.search()
-                }
-            }
-            if (questList.value.isNullOrEmpty()) {
-                loadData()
-            }
-        }
-
+        val binding = FragmentDropQuestBinding.inflate(inflater, container, false)
+        binding.questToolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        binding.questRecycler.layoutManager = LinearLayoutManager(requireContext())
+        binding.questRecycler.adapter = dropQuestAdapter
+        binding.questProgressBar.isVisible = dropQuestVM.searchedQuestList.value == null
         dropQuestVM.searchedQuestList.observe(viewLifecycleOwner) {
-            dropQuestAdapter.update(it)
+            binding.questProgressBar.isVisible = false
+            dropQuestAdapter.setUpdatedList(it.toMutableList())
         }
-
+        if (dropQuestVM.searchedQuestList.value == null) {
+            sharedQuest.questList.observe(viewLifecycleOwner) { if (it.isNotEmpty()) dropQuestVM.search(it, items) }
+            sharedQuest.loadData()
+        }
         return binding.root
     }
-
-    private fun setOptionItemClickListener(toolbar: Toolbar) {
-        toolbar.setOnMenuItemClickListener {
-            when (it.itemId) {
-                R.id.menu_drop_quest_simple -> {
-                    UserSettings.get().reverseDropQuestSimple()
-                    dropQuestAdapter.notifyDataSetChanged()
-                }
-
-                else -> {
-                }
-            }
-            true
-        }
-    }
-
 }

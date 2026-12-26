@@ -53,6 +53,15 @@
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
                         android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/picture_grid_note"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout

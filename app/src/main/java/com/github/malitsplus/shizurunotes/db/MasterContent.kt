@@ -13,6 +13,7 @@ import com.github.malitsplus.shizurunotes.data.MapNode
 import com.github.malitsplus.shizurunotes.data.NodeMap
 import com.github.malitsplus.shizurunotes.data.Picture
 import com.github.malitsplus.shizurunotes.data.PictureGrid
+import com.github.malitsplus.shizurunotes.data.QuestArea
 import com.github.malitsplus.shizurunotes.ui.base.PictureGridVT
 import com.github.malitsplus.shizurunotes.data.RewardData
 import com.github.malitsplus.shizurunotes.data.RoleMastery
@@ -95,6 +96,9 @@ class MasterContent {
         ContentPage.CLAN_BATTLE_PERIOD -> clanBattle(id)
         ContentPage.TOWER -> towerAreas()
         ContentPage.TOWER_AREA -> towerArea(id)
+        ContentPage.QUEST -> quests()
+        ContentPage.EXPLORATION -> MasterQuest().areas(true).map { questArea(it) }
+        ContentPage.QUEST_AREA -> MasterQuest().run { quest.filter { it.areaId == id }.map { drops(it) } }
         ContentPage.DUNGEON -> dungeons()
         ContentPage.SECRET_DUNGEON -> secretDungeons()
         ContentPage.SECRET_DUNGEON_SCHEDULE -> secretDungeon(id)
@@ -738,6 +742,17 @@ class MasterContent {
         fun waves(waves: List<Pair<String, Int>>) = waves.map { (title, id) -> wave(title, id, enemyIds[id].orEmpty().mapNotNull { enemies[it] }) }
         return waves(ex + floors) + section(text(R.string.tower_cloister), waves(cloister))
     }
+
+    /************************* 퀘스트 **************************/
+
+    private fun quests() = listOf(TabsVT(MasterQuest().areas(false).groupBy { it.questType }.toSortedMap().let { types ->
+        Tabs(types.keys.map { it.description().trim() }, types.values.map { areas -> areas.map { questArea(it) } })
+    }))
+
+    private fun questArea(area: QuestArea) = link(
+        area.areaName, area.startTimeStr, ContentPage.QUEST_AREA, area.areaId,
+        state = ScheduleState.UPCOMING.takeIf { area.startTime.isAfter(LocalDateTime.now()) }
+    )
 
     /************************* 던전 **************************/
 

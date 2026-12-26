@@ -429,7 +429,7 @@
     <string name="sp_skill_2_evo">SP 2+ 스킬</string>
     <string name="text_drop_rank">아이템 랭크: %s</string>
     <string name="text_drop_rarity">레어도: %s</string>
-    <string name="text_drop_mana">마나: %d</string>
+    <string name="text_drop_mana_s">마나 %s</string>
     <string name="text_drop_odds" translatable="false">%d%%</string>
     <string name="percent_modifier" translatable="false">%d%%</string>
     <string name="percent_modifier_s" translatable="false">%s%%</string>

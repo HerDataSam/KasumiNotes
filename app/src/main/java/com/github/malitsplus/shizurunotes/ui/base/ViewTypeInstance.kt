@@ -22,7 +22,6 @@ import com.github.malitsplus.shizurunotes.data.PictureGrid
 import com.github.malitsplus.shizurunotes.data.PointReward
 import com.github.malitsplus.shizurunotes.data.Property
 import com.github.malitsplus.shizurunotes.data.PropertyKey
-import com.github.malitsplus.shizurunotes.data.QuestArea
 import com.github.malitsplus.shizurunotes.data.Rarity6Status
 import com.github.malitsplus.shizurunotes.data.Section
 import com.github.malitsplus.shizurunotes.data.Skill
@@ -214,12 +213,6 @@ data class DescriptionVT(
     override val layoutId: Int = R.layout.item_description,
     override val isUserInteractionEnabled: Boolean = false
 ) : ViewType<String>
-
-data class QuestAreaVT(
-    override val data: QuestArea,
-    override val layoutId: Int = R.layout.item_quest_area,
-    override val isUserInteractionEnabled: Boolean = true
-) : ViewType<QuestArea>
 
 data class HatsuneStageVT(
     override val data: HatsuneStage,

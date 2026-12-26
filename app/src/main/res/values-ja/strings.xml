@@ -187,7 +187,6 @@
     <string name="ex_skill_4_evo">EX 4+</string>
     <string name="ex_skill_5_evo">EX 5+</string>
     <string name="text_drop_rarity">レア度：%s</string>
-    <string name="text_drop_mana">マナ：%d</string>
     <string name="text_condition_and">オールヒット</string>
     <string name="text_condition_andor">複数ヒット</string>
     <string name="text_condition_or">ワンヒット</string>

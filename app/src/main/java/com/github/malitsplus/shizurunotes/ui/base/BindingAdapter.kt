@@ -33,7 +33,6 @@ import com.github.malitsplus.shizurunotes.common.ResourceManager
 import com.github.malitsplus.shizurunotes.common.TextImage
 import com.github.malitsplus.shizurunotes.data.Chara
 import com.github.malitsplus.shizurunotes.data.ExEquipment
-import com.github.malitsplus.shizurunotes.data.Quest
 import com.github.malitsplus.shizurunotes.data.Skill
 import com.github.malitsplus.shizurunotes.data.SrtPanel
 import com.google.android.material.card.MaterialCardView
@@ -176,13 +175,6 @@ fun setScheduleState(v: TextView, state: ScheduleState?) {
     v.backgroundTintList = ContextCompat.getColorStateList(v.context, state.color)
     val isColored = state == ScheduleState.ONGOING || state == ScheduleState.UPCOMING
     v.setTextColor(ContextCompat.getColor(v.context, if (isColored) R.color.black_800 else R.color.textPrimary))
-}
-
-@BindingAdapter("questType")
-fun setQuestTypeTag(v: TextView, value: Quest.QuestType) {
-    v.text = I18N.getString(R.string.space_modifier, value.description())
-    v.setBackgroundResource(value.backgroundColor())
-
 }
 
 @BindingAdapter("chara", "targetNumber")

@@ -51,6 +51,7 @@ fun ViewGroup.addPicture(picture: Picture): ItemPictureBinding =
         pictureCaption.text = picture.caption
         pictureCaption.isVisible = picture.caption.isNotEmpty()
         root.contentDescription = picture.name + " " + picture.caption
+        if (picture.isMarked) root.setBackgroundResource(R.drawable.shape_text_border)
         TooltipCompat.setTooltipText(root, picture.name)
     }
 
@@ -73,6 +74,7 @@ fun ItemPictureGridBinding.bind(grid: PictureGrid, onClick: (ContentLink) -> Uni
     pictureGridTitle.isVisible = grid.title.isNotEmpty()
     pictureGridArrow.isVisible = grid.link != null
     setScheduleState(pictureGridState, grid.state)
+    pictureGridNote.text = grid.note
     pictureGridImage.isVisible = grid.imageRes != 0
     pictureGridImage.setImageResource(grid.imageRes)
     pictureGridRows.removeAllViews()

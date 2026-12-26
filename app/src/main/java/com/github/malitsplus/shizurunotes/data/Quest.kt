@@ -135,15 +135,6 @@ class Quest(
                 Others -> I18N.getStringWithSpace(R.string.title_exploration)
             }
         }
-
-        fun backgroundColor(): Int {
-            return when (this) {
-                Normal -> R.drawable.shape_text_tag_background
-                Hard -> R.drawable.shape_text_tag_background_variant
-                VeryHard -> R.drawable.shape_text_tag_background_yellow
-                else -> R.drawable.shape_text_tag_background
-            }
-        }
     }
 }
 

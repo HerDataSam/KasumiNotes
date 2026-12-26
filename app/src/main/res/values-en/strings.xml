@@ -67,7 +67,6 @@
     <string name="text_age">" Age "</string>
     <string name="text_profile">Profile</string>
     <string name="text_drop_rarity">Rarity: %s</string>
-    <string name="text_drop_mana">Mana: %d</string>
     <string name="very_hard">"Very Hard "</string>
     <string name="text_hp">" HP "</string>
     <string name="Magic_DEF">Magical Defence</string>
