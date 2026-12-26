@@ -147,7 +147,7 @@ private fun ItemRewardTotalBinding.showSources(total: RewardTotal) {
         .show()
 }
 
-/** One row for equal enemies */
+/** One row for equal enemies, ×n is the number of separate enemies */
 fun ItemEnemyWaveBinding.bind(wave: EnemyWave) {
     enemyWaveTitle.text = wave.title
     enemyWaveTitle.isVisible = wave.title.isNotEmpty()
@@ -173,7 +173,9 @@ fun ItemEnemyWaveBinding.bind(wave: EnemyWave) {
     }
 }
 
-private fun partNames(enemy: Enemy) = enemy.children.groupingBy { it.name }.eachCount().map { (name, count) -> if (count > 1) "$name ×$count" else name }
+/** Number of targets of a boss with several, and the names of the parts that have their own */
+private fun partNames(enemy: Enemy) = if (enemy.children.isEmpty()) emptyList() else
+    listOf(I18N.getString(R.string.enemy_multi_target_d, enemy.children.size)) + enemy.children.map { it.name }.distinct().filter { it != enemy.name }
 
 fun enemyStats(hp: Long, defences: List<Int>, magicDefences: List<Int>): String =
     I18N.getString(R.string.enemy_stats, roundNumber(hp), range(defences), range(magicDefences))

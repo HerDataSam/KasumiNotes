@@ -1480,6 +1480,7 @@
     <string name="content_wave_d">웨이브 %d</string>
     <string name="enemy_level_badge_d" translatable="false">Lv%d</string>
     <string name="enemy_hp_s" translatable="false">HP %s</string>
+    <string name="enemy_multi_target_d">멀티 타겟 %d</string>
     <string name="enemy_stats">HP %1$s · 물리 방어 %2$s · 마법 방어 %3$s</string>
     <string name="enemy_weakness_s">약점 %s</string>
     <string name="reward_source_mission">미션</string>
