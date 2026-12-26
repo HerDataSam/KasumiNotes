@@ -168,14 +168,25 @@ class MainActivity : AppCompatActivity(),
         val hostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = hostFragment.navController
         binding.bottomNavView.setupWithNavController(navController)
+        setBottomNavigationVisibility(bottomNavigationVisibility)
+    }
+
+    // When the activity is restored, fragments call onAttach before binding is initialised
+    private var bottomNavigationVisibility = View.VISIBLE
+
+    private fun setBottomNavigationVisibility(visibility: Int) {
+        bottomNavigationVisibility = visibility
+        if (::binding.isInitialized) {
+            binding.bottomNavView.visibility = visibility
+        }
     }
 
     fun showBottomNavigation() {
-        binding.bottomNavView.visibility = View.VISIBLE
+        setBottomNavigationVisibility(View.VISIBLE)
     }
 
     fun hideBottomNavigation() {
-        binding.bottomNavView.visibility = View.GONE
+        setBottomNavigationVisibility(View.GONE)
     }
 
     // intent
