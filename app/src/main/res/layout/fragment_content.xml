@@ -34,8 +34,19 @@
             android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_toTopOf="@+id/content_legend"
             app:layout_constraintTop_toBottomOf="@+id/content_appbar" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/content_legend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            app:chipSpacingHorizontal="12dp"
+            app:chipSpacingVertical="4dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
         <ProgressBar
             android:id="@+id/content_progress_bar"

@@ -47,12 +47,14 @@ class ExEnhanceCosts(enhances: List<ExEquipmentEnhanceData>, rankUps: List<ExEqu
  * Value with a few steps to choose from, see StepChips
  * @param value text of the step with the given index
  * @param detail smaller text below, can be empty
+ * @param iconUrl shown in front of the value
  */
 class Stepper(
     val title: String,
     val labels: List<String>,
     val value: (Int) -> String,
-    val detail: (Int) -> String = { "" }
+    val detail: (Int) -> String = { "" },
+    val iconUrl: String = ""
 ) {
     var selected = labels.lastIndex
 }

@@ -1,10 +1,15 @@
 package com.github.malitsplus.shizurunotes.ui.base
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.TextView
 import androidx.core.view.isVisible
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.Stepper
 import com.github.malitsplus.shizurunotes.databinding.ItemStepperBinding
@@ -50,6 +55,7 @@ fun ItemStepperBinding.bind(stepper: Stepper) {
         stepperDetail.text = stepper.detail(stepper.selected)
         stepperDetail.isVisible = stepperDetail.text.isNotEmpty()
     }
+    if (stepper.iconUrl.isNotEmpty()) stepperValue.loadStartIcon(stepper.iconUrl, 28)
     stepperTitle.text = stepper.title
     stepperTitle.isVisible = stepper.title.isNotEmpty()
     stepperChips.isVisible = stepper.labels.size > 1
@@ -58,4 +64,20 @@ fun ItemStepperBinding.bind(stepper: Stepper) {
         update()
     }
     update()
+}
+
+/** Shows the picture in front of the text. The text stays as it is when it can't be loaded */
+fun TextView.loadStartIcon(url: String, sizeDp: Int, onLoaded: () -> Unit = {}) {
+    val size = (sizeDp * resources.displayMetrics.density).toInt()
+    Glide.with(this).load(url).into(object : CustomTarget<Drawable>(size, size) {
+        override fun onResourceReady(resource: Drawable, transition: Transition<in Drawable>?) {
+            val scale = size.toFloat() / maxOf(resource.intrinsicWidth, resource.intrinsicHeight, 1)
+            resource.setBounds(0, 0, (resource.intrinsicWidth * scale).toInt(), (resource.intrinsicHeight * scale).toInt())
+            setCompoundDrawablesRelative(resource, null, null, null)
+            compoundDrawablePadding = size / 4
+            onLoaded()
+        }
+
+        override fun onLoadCleared(placeholder: Drawable?) = setCompoundDrawablesRelative(null, null, null, null)
+    })
 }

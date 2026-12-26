@@ -2,9 +2,11 @@ package com.github.malitsplus.shizurunotes.ui.content
 
 import android.content.Context
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -16,13 +18,17 @@ import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.data.Content
 import com.github.malitsplus.shizurunotes.data.ContentLink
 import com.github.malitsplus.shizurunotes.data.ContentPage
+import com.github.malitsplus.shizurunotes.data.LegendEntry
 import com.github.malitsplus.shizurunotes.data.Section
 import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.databinding.FragmentContentBinding
+import com.github.malitsplus.shizurunotes.databinding.ItemStepperBinding
 import com.github.malitsplus.shizurunotes.ui.MainActivity
 import com.github.malitsplus.shizurunotes.ui.base.SectionVT
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
+import com.github.malitsplus.shizurunotes.ui.base.bind
+import com.github.malitsplus.shizurunotes.ui.base.loadStartIcon
 import com.github.malitsplus.shizurunotes.ui.hatsune.OnWaveClickListener
 import com.github.malitsplus.shizurunotes.ui.shared.SharedViewModelClanBattle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -66,10 +72,11 @@ class ContentFragment : Fragment(), OnContentClickListener {
             setNavigationOnClickListener { findNavController().navigateUp() }
         }
         binding.contentRecycler.layoutManager = LinearLayoutManager(requireContext())
-        binding.contentMap.onNodeClick = {
+        binding.contentMap.onNodeClick = { node ->
             MaterialAlertDialogBuilder(requireContext())
-                .setTitle(it.title)
-                .setMessage(it.description)
+                .setTitle(node.title)
+                .setMessage(node.description)
+                .setView(node.stepper?.let { stepper -> ItemStepperBinding.inflate(layoutInflater).apply { bind(stepper) }.root })
                 .setPositiveButton(android.R.string.ok, null)
                 .show()
         }
@@ -81,6 +88,7 @@ class ContentFragment : Fragment(), OnContentClickListener {
             binding.contentRecycler.adapter = ViewTypeAdapter(visibleRows(it), this)
             binding.contentMap.map = it.map
             binding.contentMap.isVisible = it.map != null
+            showLegend(it.map?.legend.orEmpty())
             binding.contentEmptyText.isVisible = it.map == null && it.rows.isEmpty()
         }
         contentVM.load(
@@ -92,6 +100,19 @@ class ContentFragment : Fragment(), OnContentClickListener {
         super.onSaveInstanceState(outState)
         ViewModelProvider(this)[ContentViewModel::class.java].content.value?.let {
             outState.putBooleanArray(SECTIONS, sections(it).map { section -> section.isExpanded }.toBooleanArray())
+        }
+    }
+
+    private fun showLegend(legend: List<LegendEntry>) = with(binding.contentLegend) {
+        isVisible = legend.isNotEmpty()
+        removeAllViews()
+        legend.forEach { entry ->
+            addView(TextView(context).apply {
+                textSize = 12f
+                gravity = Gravity.CENTER_VERTICAL
+                text = "${entry.symbol} ${entry.name}"
+                loadStartIcon(entry.iconUrl, 20) { text = entry.name }
+            })
         }
     }
 

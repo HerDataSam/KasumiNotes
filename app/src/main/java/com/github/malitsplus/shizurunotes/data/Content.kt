@@ -60,7 +60,11 @@ class Content(
  * @param links ids of the connected nodes
  * @param description shown after tapping the node
  * @param iconUrl the label is shown as long as there is no icon
- * @param caption can change together with state
+ * @param baseUrl background of the icon of square nodes, which can also be used without an icon
+ * @param caption small text at the bottom edge, can change together with state
+ * @param rank 1 to 3 for the border of square nodes, 0 = no rank
+ * @param shortcut id of the node a shortcut leads to, 0 = none
+ * @param stepper values to compare, shown after tapping the node
  */
 class MapNode(
     val id: Int,
@@ -73,7 +77,11 @@ class MapNode(
     val description: String = "",
     var caption: String = "",
     val iconUrl: String = "",
-    var state: NodeState = NodeState.DONE
+    val baseUrl: String = "",
+    var state: NodeState = NodeState.DONE,
+    val rank: Int = 0,
+    val shortcut: Int = 0,
+    val stepper: Stepper? = null
 )
 
 /** Progress in a skill tree */
@@ -83,14 +91,21 @@ enum class NodeState(@StringRes val text: Int) {
 
 /***
  * @param nodes the first node is the start position
+ * @param legend meaning of the nodes
  * @param isRound round nodes with the icon or the label inside and the caption at the bottom edge
  */
 class NodeMap(
     val nodes: List<MapNode>,
     val cellWidthDp: Int,
     val cellHeightDp: Int,
-    val isRound: Boolean = false
+    val isRound: Boolean = false,
+    val legend: List<LegendEntry> = emptyList()
 )
+
+/***
+ * @param symbol shown as long as there is no icon
+ */
+class LegendEntry(val name: String, val symbol: String, val iconUrl: String)
 
 /***
  * Merges consecutive counts with the same value

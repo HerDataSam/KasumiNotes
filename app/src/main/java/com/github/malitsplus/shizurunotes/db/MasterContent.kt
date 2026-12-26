@@ -4,15 +4,18 @@ import android.graphics.Color
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.Statics
+import com.github.malitsplus.shizurunotes.data.CaravanBlock
 import com.github.malitsplus.shizurunotes.data.Content
 import com.github.malitsplus.shizurunotes.data.ContentLink
 import com.github.malitsplus.shizurunotes.data.ContentPage
 import com.github.malitsplus.shizurunotes.data.ContentRow
+import com.github.malitsplus.shizurunotes.data.LegendEntry
 import com.github.malitsplus.shizurunotes.data.MapNode
 import com.github.malitsplus.shizurunotes.data.NodeMap
 import com.github.malitsplus.shizurunotes.data.RewardData
 import com.github.malitsplus.shizurunotes.data.RoleMastery
 import com.github.malitsplus.shizurunotes.data.ScheduleState
+import com.github.malitsplus.shizurunotes.data.Stepper
 import com.github.malitsplus.shizurunotes.data.WaveGroup
 import com.github.malitsplus.shizurunotes.data.Section
 import com.github.malitsplus.shizurunotes.data.mergeRanges
@@ -440,37 +443,91 @@ class MasterContent {
     }
 
     private fun caravanBoard(seasonId: Int): Content {
+        val shortcuts = query("SELECT * FROM caravan_shortcut").associateBy { it.int("shortcut_id") }
         val miles = query("SELECT * FROM caravan_mile_block_reward").associate { it.int("id") to it.long("count") }
+        val ranks = caravanRanks(miles)
+        val events = query("SELECT description FROM caravan_event_effect WHERE event_id < 100 ORDER BY event_id")
+            .map { "• " + it.line("description").trimEnd { char -> char.isDigit() } }.distinct().joinToString("\n")
         val nodes = query(
             """
             SELECT m.*, l.position_x, l.position_y FROM caravan_map m
             JOIN caravan_map_layout l ON l.block_id = m.block_id
             WHERE m.season_id = $seasonId ORDER BY m.type <> 1, m.block_id
             """
-        ).map { block ->
-            // Only name the types that other tables confirm
-            val reference = block.int("reference_id")
-            val (name, color) = when (block.int("type")) {
-                1 -> text(R.string.content_block_start) to "#1a78a7"
-                2 -> text(R.string.content_block_mile) + "\n" + number(miles[reference] ?: 0) to "#628d2e"
-                3 -> text(R.string.content_block_shop) + "\nR$reference" to "#b86ada"
-                7 -> text(R.string.content_block_treasure) + "\nR${reference % 10}" to "#c7a004"
-                13 -> text(R.string.content_block_goal) to "#e65d49"
-                16 -> text(R.string.content_block_shortcut) to "#3a8f8f"
-                else -> "" to "#5f6368"
-            }
+        ).map { row ->
+            val block = CaravanBlock.of(row.int("type"))
+            val rank = block.rank(row.int("reference_id"))
+            val shortcut = shortcuts[row.int("block_id")]
             MapNode(
-                block.int("block_id"),
+                row.int("block_id"),
                 // The y axis points up
-                block.int("position_x"), -block.int("position_y"),
-                name, Color.parseColor(color),
-                (1..4).map { block.int("next_$it") }.filter { it != 0 },
-                name.replace("\n", " ").ifEmpty { text(R.string.content_block_unknown_d, block.int("type")) },
-                text(R.string.content_distance_d, block.int("distance_to_goal"))
+                row.int("position_x"), -row.int("position_y"),
+                block.symbol, Color.parseColor(block.color),
+                (1..4).map { row.int("next_$it") }.filter { it != 0 },
+                text(block.title) + if (rank > 0) " RANK $rank" else "",
+                listOf(
+                    when (block) {
+                        CaravanBlock.BOOTS -> text(R.string.caravan_boots_d, row.int("reference_id"))
+                        CaravanBlock.EVENT -> text(R.string.caravan_event_s, events)
+                        else -> block.description?.let { text(it) }.orEmpty()
+                    },
+                    if (block == CaravanBlock.GOAL) "" else text(R.string.content_distance_d, row.int("distance_to_goal"))
+                ).filter { it.isNotEmpty() }.joinToString("\n\n"),
+                caption = when {
+                    block == CaravanBlock.BOOTS -> "+" + row.int("reference_id")
+                    block == CaravanBlock.MILE -> number(miles[rank] ?: 0)
+                    rank > 0 -> "★".repeat(rank)
+                    else -> ""
+                },
+                iconUrl = block.iconUrl(row.int("reference_id")),
+                baseUrl = block.baseUrl(row.int("reference_id")),
+                rank = rank,
+                shortcut = shortcut?.int("end_point_block_id") ?: 0,
+                stepper = if (shortcut != null) mileStepper(listOf("")) { shortcut.long("cost") }
+                else ranks[block]?.invoke()?.also { if (rank > 0) it.selected = rank - 1 }
             )
         }
-        return if (nodes.isEmpty()) Content() else Content(map = NodeMap(nodes, 56, 56))
+        val legend = CaravanBlock.values().map {
+            val reference = if (it == CaravanBlock.TREASURE) 10003 else 1
+            LegendEntry(text(it.title), it.symbol, it.iconUrl(reference).ifEmpty { it.baseUrl(reference) })
+        }
+        return if (nodes.isEmpty()) Content() else Content(map = NodeMap(nodes, 64, 64, legend = legend))
     }
+
+    /** Values of each rank to compare. New steppers each time, as they remember the selection */
+    private fun caravanRanks(miles: Map<Int, Long>): Map<CaravanBlock, () -> Stepper> {
+        val treasures = query(
+            """
+            SELECT r.odds_id % 10 AS rank, t.name, t.rarity, r.reward_count FROM caravan_treasure_block_real r
+            JOIN caravan_treasure t ON t.id = r.reward_id ORDER BY t.rarity DESC, t.id, r.reward_count
+            """
+        ).groupBy { it.int("rank") }
+        val capsule = query("SELECT * FROM caravan_gacha_block_lineup").firstOrNull()
+        val rankNames = (1..3).map { "RANK $it" }
+        return mapOf(
+            CaravanBlock.MILE to { mileStepper(rankNames) { miles[it + 1] ?: 0 } },
+            CaravanBlock.TREASURE to {
+                Stepper("", rankNames, { text(R.string.caravan_treasure_pool) }, { index ->
+                    treasures[index + 1].orEmpty().groupBy { it.int("rarity") }.values.joinToString("\n\n") { group ->
+                        // The names of a rarity start with the same word
+                        val names = group.map { it.line("name") }.distinct()
+                        names.first().substringBefore(' ') + " ×" + range(group.minOf { it.int("reward_count") }, group.maxOf { it.int("reward_count") }) +
+                            "\n" + names.joinToString(", ") { it.substringAfter(' ') }
+                    }
+                })
+            },
+            CaravanBlock.CAPSULE to {
+                val costs = listOf("normal", "rare", "premium").map { capsule?.long("${it}_gacha_cost") ?: 0 }
+                val names = listOf(R.string.caravan_capsule_normal, R.string.caravan_capsule_rare, R.string.caravan_capsule_premium)
+                mileStepper(names.map { text(it) }) { costs[it] }.apply { selected = 0 }
+            }
+        )
+    }
+
+    /** All costs in the caravan are miles, which only exist there */
+    private fun mileStepper(labels: List<String>, miles: (Int) -> Long) = Stepper(
+        "", labels, { if (miles(it) == 0L) text(R.string.caravan_free) else text(R.string.caravan_miles_s, number(miles(it))) }, iconUrl = itemIcon(MILE_ITEM)
+    )
 
     private fun caravanShop(seasonId: Int) =
         query("SELECT * FROM caravan_coin_shop_lineup WHERE season_id = $seasonId ORDER BY slot_id").map {
@@ -484,7 +541,7 @@ class MasterContent {
     private fun caravanBonus(seasonId: Int) = section(
         text(R.string.content_goal_bonus),
         query("SELECT * FROM caravan_goal_bonus WHERE season_id = $seasonId ORDER BY id").map {
-            row(caravanReward(it), text(R.string.content_early_s, range(it.int("early_from"), it.int("early_to"))))
+            row(caravanReward(it), text(R.string.content_early_s, range(it.int("early_from"), it.int("early_to"))), caravanIcon(it))
         }
     ) + section(
         text(R.string.content_rival_bonus),
@@ -492,10 +549,17 @@ class MasterContent {
             row(
                 caravanReward(it),
                 listOf(it.line("label_text"), text(R.string.content_rival_distance_s, range(it.int("distance_from"), it.int("distance_to"))))
-                    .filter { text -> text.isNotEmpty() }.joinToString("\n")
+                    .filter { text -> text.isNotEmpty() }.joinToString("\n"),
+                caravanIcon(it)
             )
         }
     )
+
+    private fun caravanIcon(reward: ContentRecord) = when (reward.int("reward_type")) {
+        22 -> Statics.CARAVAN_TREASURE_URL.format(reward.int("reward_id"))
+        23 -> Statics.CARAVAN_DISH_URL.format(reward.int("reward_id"))
+        else -> null
+    }
 
     /** 22 = treasure, 23 = dish */
     private fun caravanReward(reward: ContentRecord): String {
@@ -511,12 +575,16 @@ class MasterContent {
     private fun caravanTreasures() = query("SELECT * FROM caravan_treasure ORDER BY rarity DESC, id")
         .groupBy { it.int("rarity") }.entries.mapIndexed { index, (rarity, treasures) ->
             SectionVT(Section(text(R.string.content_rarity_d, rarity), isExpanded = index == 0, rows = treasures.map {
-                row(it.line("name"), it.text("description"))
+                row(it.line("name"), it.text("description"), Statics.CARAVAN_TREASURE_URL.format(it.int("id")))
             }))
         }
 
     private fun caravanDishes() = query("SELECT * FROM caravan_dish ORDER BY dish_id").map {
-        row(it.line("name"), listOf(it.line("effect_description"), it.line("sub_effect_description")).filter { text -> text.isNotEmpty() }.joinToString("\n"))
+        row(
+            it.line("name"),
+            listOf(it.line("effect_description"), it.line("sub_effect_description")).filter { text -> text.isNotEmpty() }.joinToString("\n"),
+            Statics.CARAVAN_DISH_URL.format(it.int("dish_id"))
+        )
     }
 
     private fun caravanBuddies() = query("SELECT * FROM caravan_buddy ORDER BY buddy_id").map {
@@ -660,6 +728,7 @@ class MasterContent {
 
     private companion object {
         const val EX_EQUIPMENT = 18
+        const val MILE_ITEM = 99007
         const val ENEMY_COLUMNS = "e.name 'enemy_name', e.level 'enemy_level', u.prefab_id 'enemy_prefab_id'"
     }
 }
