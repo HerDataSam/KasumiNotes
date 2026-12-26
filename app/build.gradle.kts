@@ -16,8 +16,8 @@ android {
         applicationId = "com.github.herdatasam.kasuminotes"
         minSdk = 23
         //targetSdk = 36
-        versionCode = 67
-        versionName = "1.2.1k"
+        versionCode = 68
+        versionName = "1.3.0k"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
