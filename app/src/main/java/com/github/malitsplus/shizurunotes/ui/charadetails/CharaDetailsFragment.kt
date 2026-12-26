@@ -76,8 +76,7 @@ class CharaDetailsFragment : Fragment(), View.OnClickListener, OnEquipmentDetail
 
     override fun onDetach() {
         detailsViewModel.updateChara()
-        if (!sharedChara.backFlag)
-            (activity as MainActivity).showBottomNavigation()
+        (activity as MainActivity).showBottomNavigation()
         super.onDetach()
     }
 

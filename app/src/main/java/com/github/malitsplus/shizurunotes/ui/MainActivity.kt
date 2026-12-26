@@ -32,6 +32,7 @@ import com.github.malitsplus.shizurunotes.utils.LogUtils
 import com.google.android.material.snackbar.Snackbar
 import kotlin.concurrent.thread
 import androidx.core.content.edit
+import androidx.core.view.isVisible
 
 class MainActivity : AppCompatActivity(),
     UpdateManager.IActivityCallBack,
@@ -231,25 +232,26 @@ class MainActivity : AppCompatActivity(),
             else
                 NavigationUI.onNavDestinationSelected(item, navController)
         }
-        setBottomNavigationVisibility(bottomNavigationVisibility)
+        updateBottomNavigation()
     }
 
-    // When the activity is restored, fragments call onAttach before binding is initialised
-    private var bottomNavigationVisibility = View.VISIBLE
+    // Screens that hide it. The next screen is attached before the previous one is detached
+    private var bottomNavigationHiders = 0
 
-    private fun setBottomNavigationVisibility(visibility: Int) {
-        bottomNavigationVisibility = visibility
-        if (::binding.isInitialized) {
-            binding.bottomNavView.visibility = visibility
-        }
+    private fun updateBottomNavigation() {
+        // When the activity is restored, fragments call onAttach before binding is initialised
+        if (::binding.isInitialized) binding.bottomNavView.isVisible = bottomNavigationHiders == 0
     }
 
+    /** Called once after each [hideBottomNavigation] */
     fun showBottomNavigation() {
-        setBottomNavigationVisibility(View.VISIBLE)
+        bottomNavigationHiders--
+        updateBottomNavigation()
     }
 
     fun hideBottomNavigation() {
-        setBottomNavigationVisibility(View.GONE)
+        bottomNavigationHiders++
+        updateBottomNavigation()
     }
 
     // intent
