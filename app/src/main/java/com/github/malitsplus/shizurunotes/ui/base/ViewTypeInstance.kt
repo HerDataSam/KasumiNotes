@@ -257,7 +257,7 @@ data class AnalyzePanelVT(
 data class ContentRowVT(
     override val data: ContentRow,
     override val layoutId: Int = if (data.link == null) R.layout.item_content_row else R.layout.item_content_card,
-    override val isUserInteractionEnabled: Boolean = true
+    override val isUserInteractionEnabled: Boolean = data.link != null
 ) : ViewType<ContentRow>
 
 data class SectionVT(

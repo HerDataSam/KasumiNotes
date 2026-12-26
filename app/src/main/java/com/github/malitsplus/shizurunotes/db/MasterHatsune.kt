@@ -62,12 +62,16 @@ class MasterHatsune {
                 db.getShioriItem(hatsune.eventId).forEach { hatsune.hatsuneItem.addAll(it.unitMaterials()) }
             }
 
-            EventType.Seven -> db.getSevenBosses(hatsune.eventId).forEach {
-                val name = if (it.mode == 0) it.questName else I18N.getString(R.string.event_boss_mode, it.questName, it.mode)
-                addWave(name, db.getWaveGroup("seven", it.waveGroupId))
+            EventType.Seven -> {
+                hatsune.bonuses = MasterBattleEffect().getSevenBonuses(hatsune.eventId)
+                db.getSevenBosses(hatsune.eventId).forEach {
+                    val name = if (it.mode == 0) it.questName else I18N.getString(R.string.event_boss_mode, it.questName, it.mode)
+                    addWave(name, db.getWaveGroup("seven", it.waveGroupId))
+                }
             }
 
             else -> {
+                hatsune.bonuses = MasterBattleEffect().getHatsuneBonuses(hatsune.eventId)
                 db.getHatsuneBattle(hatsune.eventId)?.forEach {
                     addWave(it.questName, db.getWaveGroupData(it.waveGroupId1)?.getWaveGroup(true))
                 }

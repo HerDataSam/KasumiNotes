@@ -17,6 +17,7 @@ object ContentTables {
         "talent_quest" to "talent_quest_enemy_parameter",
         "tdf" to "enemy_parameter", // there is no tdf_enemy_parameter
         "dome" to "enemy_parameter",
+        "hatsune" to "enemy_parameter",
         "tower" to "tower_enemy_parameter",
         "shiori" to "shiori_enemy_parameter",
         "seven" to "seven_enemy_parameter",
@@ -66,8 +67,8 @@ class BattleEffect(
     @Column("description") private val rawDescription: String = "",
     @Column("icon_name") val iconName: String = ""
 ) {
-    val description: String
-        get() = rawDescription.replace("\\n", "\n")
+    /** Can have colored values, see [MasterBattleEffect] */
+    var description: CharSequence = rawDescription.replace("\\n", "\n")
 }
 
 /***

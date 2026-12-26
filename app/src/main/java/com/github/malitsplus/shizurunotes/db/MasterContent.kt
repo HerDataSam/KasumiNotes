@@ -107,8 +107,7 @@ class MasterContent {
             limitTime(it),
             text(R.string.content_drop_mana_s, number(it.long("drop_gold"))),
             talentId = it.int("talent_id")
-        ) + effects("talent_quest_battle_effect", questId) +
-                effectValues("talent_quest", 43, *IntArray(3) { i -> it.int("wave_group_id_${i + 1}") }) +
+        ) + effects("talent_quest_battle_effect", questId, "talent_quest", 43, *IntArray(3) { i -> it.int("wave_group_id_${i + 1}") }) +
                 waves("talent_quest", (1..3).map { i -> it.int("wave_group_id_$i") }) +
                 rewards(R.string.content_clear_reward, db.getRewardGroup(rewardTable, rewardGroup).rewards)
     }
@@ -154,7 +153,7 @@ class MasterContent {
             it.long("first_clear_score_bonus").takeIf { bonus -> bonus > 0 }
                 ?.let { bonus -> text(R.string.content_first_clear_score_s, number(bonus)) },
             iconUrl = enemyIcon(it), talentId = it.int("talent_id")
-        ) + effects("abyss_battle_effect", bossId) + effectValues("abyss", 47, it.int("wave_group_id")) +
+        ) + effects("abyss_battle_effect", bossId, "abyss", 47, it.int("wave_group_id")) +
                 waves("abyss", listOf(it.int("wave_group_id"))) +
                 rewards(R.string.content_clear_reward, db.getRewardGroup("abyss_clear_reward", it.int("clear_reward_group")).rewards)
     }
@@ -166,7 +165,7 @@ class MasterContent {
             it.line("quest_name") + " " + it.int("difficulty"), text(R.string.content_stamina_d, it.int("stamina")), limitTime(it),
             talentId = it.int("talent_id")
         ) +
-                effects("abyss_battle_effect", questId) + effectValues("abyss", 46, it.int("wave_group_id")) +
+                effects("abyss_battle_effect", questId, "abyss", 46, it.int("wave_group_id")) +
                 waves("abyss", listOf(it.int("wave_group_id"))) +
                 rewards(R.string.content_clear_reward, db.getRewardGroup("abyss_clear_reward", it.int("clear_reward_group")).rewards)
     }
@@ -216,7 +215,7 @@ class MasterContent {
             iconUrl = unitIcon(quest.int("display_unit_id"))
         ) +
                 section(text(R.string.content_enemy_team), listOf(PresetTeamVT(PresetTeam(units)))) +
-                effects("dome_battle_effect", questId) + effectValues("dome", 44, questId) +
+                effects("dome_battle_effect", questId, "dome", 44, questId) +
                 section(text(R.string.content_challenge), challenges.map { row(it.line("description")) }) +
                 rewards(R.string.content_first_clear_reward, db.getRewardGroup("dome_quest_reward", questId).rewards)
     }
@@ -326,8 +325,10 @@ class MasterContent {
         LEFT JOIN ${table}_display d ON d.quest_id = q.quest_id ${enemyJoin("mirage", "q.wave_group_id")} WHERE q.quest_id = $questId
         """
     ).flatMap {
-        header(it.line("quest_name"), enemyName(it), limitTime(it), iconUrl = enemyIcon(it)) + effects("mirage_battle_effect", questId) +
-                effectValues("mirage", if (table == "mirage_floor_quest") 54 else 55, it.int("wave_group_id")) +
+        header(it.line("quest_name"), enemyName(it), limitTime(it), iconUrl = enemyIcon(it)) +
+                effects(
+                    "mirage_battle_effect", questId, "mirage", if (table == "mirage_floor_quest") 54 else 55, it.int("wave_group_id")
+                ) +
                 waves("mirage", listOf(it.int("wave_group_id"))) +
                 rewards(R.string.content_clear_reward, db.getRewardGroup("mirage_clear_reward", it.int("clear_reward_group_id")).rewards)
     }
@@ -357,7 +358,7 @@ class MasterContent {
         "SELECT q.*, $ENEMY_COLUMNS FROM tdf_quest_data q ${enemyJoin("tdf", "q.wave_group_id")} WHERE q.quest_id = $questId"
     ).flatMap {
         header(enemyName(it), tdfPhase(it), tdfRisk(it), limitTime(it), iconUrl = enemyIcon(it)) +
-                effects("tdf_battle_effect", questId) + effectValues("tdf", 36, questId) +
+                effects("tdf_battle_effect", questId, "tdf", 36, questId) +
                 waves("tdf", listOf(it.int("wave_group_id"))) +
                 rewards(R.string.content_clear_reward, db.getRewardGroup("quest_reward_data", it.int("reward_group_id")).rewards)
     }
@@ -598,27 +599,11 @@ class MasterContent {
         else -> "$from ~ $to"
     }
 
-    private fun effects(table: String, questId: Int) =
-        section(text(R.string.content_battle_effect), db.getBattleEffects(table, questId).map { BattleEffectVT(it) })
-
-    /***
-     * Values of the battle effects. Hidden enemies cast them, their skills with level 0 are not used in this battle
-     * @param prefix table prefix of the hidden enemies
-     * @param contentType content_type of extra_effect_data
-     * @param targets wave group ids or quest ids, depending on the content
-     */
-    private fun effectValues(prefix: String, contentType: Int, vararg targets: Int): List<ViewType<*>> {
-        val enemyIds = query(
-            "SELECT * FROM extra_effect_data WHERE content_type = $contentType AND target_value_1 IN (${targets.filter { it != 0 }.joinToString()})"
-        ).flatMap { record -> (1..5).map { record.int("enemy_id_$it") } }.filter { it != 0 }.distinct()
-        if (enemyIds.isEmpty()) return emptyList()
-        val values = db.getEnemies(prefix, enemyIds).map { it.enemy }.flatMap { enemy ->
-            enemy.skills.filter { it.enemySkillLevel > 0 }.flatMap { skill ->
-                skill.actions.filter { it.actionType in EFFECT_ACTION_TYPES }
-                    .map { it.parameter.localizedDetail(skill.enemySkillLevel, enemy.property, null) }
-            }
-        }
-        return section(text(R.string.content_effect_values), values.distinct().map { row(it) })
+    /** For the parameters see [MasterBattleEffect.getEffects] */
+    private fun effects(table: String, questId: Int, prefix: String, contentType: Int, vararg targets: Int): List<ViewType<*>> {
+        val result = MasterBattleEffect().getEffects(table, questId, prefix, contentType, targets.toList())
+        return section(text(R.string.content_battle_effect), result.effects.map { BattleEffectVT(it) }) +
+                section(text(R.string.content_effect_values), result.others.map { row(it) })
     }
 
     private fun waves(prefix: String, waveGroupIds: List<Int>): List<ViewType<*>> =
@@ -675,9 +660,6 @@ class MasterContent {
 
     private companion object {
         const val EX_EQUIPMENT = 18
-
-        /** Speed, buffs, TP, regeneration, healing and damage cut. ponytail: the other types have a wrong description */
-        val EFFECT_ACTION_TYPES = listOf(8, 10, 16, 48, 59, 72)
         const val ENEMY_COLUMNS = "e.name 'enemy_name', e.level 'enemy_level', u.prefab_id 'enemy_prefab_id'"
     }
 }

@@ -70,7 +70,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="@{itemModel.subtitle, default=subtitle}"
-                    android:visibility="@{itemModel.subtitle.isEmpty() ? View.GONE : View.VISIBLE}" />
+                    android:visibility="@{itemModel.subtitle.length() == 0 ? View.GONE : View.VISIBLE}" />
             </LinearLayout>
 
             <TextView

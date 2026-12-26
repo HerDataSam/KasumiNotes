@@ -29,7 +29,7 @@ class ContentLink(
  */
 class ContentRow(
     val title: String,
-    val subtitle: String = "",
+    val subtitle: CharSequence = "",
     val iconUrl: String? = null,
     val link: ContentLink? = null,
     val iconRes: Int = 0,

@@ -7,12 +7,6 @@
         <variable
             name="itemModel"
             type="com.github.malitsplus.shizurunotes.data.ContentRow" />
-        <variable
-            name="itemPosition"
-            type="Integer" />
-        <variable
-            name="itemActionListener"
-            type="com.github.malitsplus.shizurunotes.ui.content.OnContentClickListener" />
         <import type="android.view.View" />
         <import type="com.github.malitsplus.shizurunotes.R" />
     </data>
@@ -60,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:text="@{itemModel.subtitle, default=subtitle}"
                 android:textSize="12sp"
-                android:visibility="@{itemModel.subtitle.isEmpty() ? View.GONE : View.VISIBLE}" />
+                android:visibility="@{itemModel.subtitle.length() == 0 ? View.GONE : View.VISIBLE}" />
         </LinearLayout>
     </LinearLayout>
 </layout>

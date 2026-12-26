@@ -116,7 +116,9 @@ open class AuraAction : ActionParameter() {
     @JvmField protected var isConstant: Boolean = false
 
     override fun childInit() {
-        percentModifier = PercentModifier.parse(actionValue1.value.toInt())
+        // Only buffs have a percentage of the current value
+        percentModifier = if (actionValue1.value.toInt() == 3) PercentModifier.CurrentPercent
+        else PercentModifier.parse(actionValue1.value.toInt())
         actionValues.add(ActionValue(actionValue2, actionValue3, null))
         durationValues.add(ActionValue(actionValue4, actionValue5, null))
         auraActionType = AuraActionType.parse(actionDetail1)

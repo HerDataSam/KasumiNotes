@@ -1195,6 +1195,11 @@
     <string name="no_effect">효과없음.</string>
     <string name="damage">대미지</string>
     <string name="s1_will_be_applied_the_s2_once_they_take_any_actions_will_take_s3_damage_every_second_lasted_4s_seconds">%1$s이(가) 행동할 때마다 %2$s 상태로 만들고 행동할 때 [%3$s]의 대미지를 준다. 지속시간 [%4$s] 초.</string>
+    <string name="percent_of_current_value">% (현재값 기준)</string>
+    <string name="effect_note_not_triggered">현재 DB에서는 발동하지 않음</string>
+    <string name="effect_note_not_applied">실제로는 적용되지 않음</string>
+    <string name="effect_note_stacking">약 10초마다 발동하고 발동할 때마다 누적됨. 180초 지속, 해제 불가</string>
+    <string name="effect_talent_bonus_s1_s2">4명 %1$s%%, 5명 %2$s%%</string>
     <string name="this_buff_is_constant">이 효과는 다른 버프/디버프에 영향을 받지 않으며 효과 해제 스킬과 관통 효과에만 영향을 받는다.</string>
     <string name="this_buff_cannot_be_dispelled">이 효과는 해제할 수 없다.</string>
     <string name="physical_damage">물리 대미지</string>
@@ -1380,7 +1385,8 @@
     <string name="section_collapsed">접힘</string>
     <string name="section_expanded">펼침</string>
     <string name="content_battle_effect">전투 효과</string>
-    <string name="content_effect_values">전투 효과 수치 (아군 = 몬스터, 적 = 캐릭터)</string>
+    <string name="content_effect_values">그 밖의 효과 수치 (아군 = 몬스터, 적 = 캐릭터)</string>
+    <string name="event_unit_bonus">보스전 캐릭터 효과</string>
     <string name="content_block_goal">골</string>
     <string name="content_block_mile">마일</string>
     <string name="content_block_shop">상점</string>

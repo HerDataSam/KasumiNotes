@@ -24,6 +24,9 @@ class HatsuneStage(
 
     //    val spBattleWaveGroupMap = mutableMapOf<String, WaveGroup>()
     val hatsuneItem = mutableListOf<Item>()
+
+    /** Bonuses of the featured characters in the boss battles */
+    var bonuses: List<ContentRow> = emptyList()
     val pattern = DateTimeFormatter.ofPattern(I18N.getString(R.string.text_year_month_day_format))
     val durationString: String
         get() {

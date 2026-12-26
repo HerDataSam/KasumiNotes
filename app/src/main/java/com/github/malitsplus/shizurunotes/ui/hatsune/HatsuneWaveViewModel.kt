@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.WaveGroup
+import com.github.malitsplus.shizurunotes.ui.base.ContentRowVT
 import com.github.malitsplus.shizurunotes.ui.base.HatsuneWaveVT
 import com.github.malitsplus.shizurunotes.ui.base.HintTextVT
 import com.github.malitsplus.shizurunotes.ui.base.ItemIconVT
@@ -32,6 +33,12 @@ class HatsuneWaveViewModel(
                 }
                 stage.battleWaveGroupMap.forEach {
                     field.add(HatsuneWaveVT(it))
+                }
+                if (stage.bonuses.isNotEmpty()) {
+                    field.add(HintTextVT(I18N.getString(R.string.event_unit_bonus)))
+                }
+                stage.bonuses.forEach {
+                    field.add(ContentRowVT(it))
                 }
             }
             return field

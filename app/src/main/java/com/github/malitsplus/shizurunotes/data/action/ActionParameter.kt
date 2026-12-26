@@ -13,11 +13,13 @@ import java.util.ArrayList
 
 enum class PercentModifier {
     Percent,
+    CurrentPercent,
     Number;
 
     fun description(): String {
         return when (this) {
             Percent -> "%"
+            CurrentPercent -> I18N.getString(R.string.percent_of_current_value)
             else -> ""
         }
     }
