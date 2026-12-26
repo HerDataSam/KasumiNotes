@@ -2,6 +2,8 @@ package com.github.malitsplus.shizurunotes.ui
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.annotation.StringRes
@@ -30,6 +32,7 @@ import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.github.malitsplus.shizurunotes.utils.FileUtils
 import com.github.malitsplus.shizurunotes.utils.LogUtils
 import com.google.android.material.snackbar.Snackbar
+import kotlin.random.Random
 import kotlin.concurrent.thread
 import androidx.core.content.edit
 import androidx.core.view.isVisible
@@ -46,6 +49,9 @@ class MainActivity : AppCompatActivity(),
     private companion object {
         const val SELECTION = "selection"
         const val RESTORED = "restored"
+
+        /** 20% */
+        const val SPLASH_PICTURE_ONE_IN = 5
     }
 
     override fun attachBaseContext(base: Context?) {
@@ -64,6 +70,7 @@ class MainActivity : AppCompatActivity(),
         val processRestarted = savedInstanceState != null && !selectionState.ready
         if (processRestarted && checkDbFile()) pendingState = savedInstanceState
         super.onCreate(if (processRestarted) null else savedInstanceState)
+        if (savedInstanceState == null) chooseNextSplash()
 
         if (pendingState == null) {
             setupContent()
@@ -85,6 +92,13 @@ class MainActivity : AppCompatActivity(),
         } else {
             checkUpdate()
             sharedChara.charaList.value = mutableListOf()
+        }
+    }
+
+    /** The system shows the splash screen before the app runs, so the picture is chosen for the next start. Not possible before Android 12 */
+    private fun chooseNextSplash() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen.setSplashScreenTheme(if (Random.nextInt(SPLASH_PICTURE_ONE_IN) == 0) R.style.SplashPicture else Resources.ID_NULL)
         }
     }
 

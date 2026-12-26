@@ -49,6 +49,11 @@
         <item name="floatingActionButtonStyle">@style/AppFloatingActionButton</item>
     </style>
 
+    <!-- Splash screen of some starts, see MainActivity.chooseNextSplash. The system cuts the picture to a circle of 2/3 of its size -->
+    <style name="SplashPicture" parent="AppTheme">
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/splash_picture</item>
+    </style>
+
     <style name="Widget.MyTheme.NavigationView" parent="Widget.MaterialComponents.NavigationView">
     </style>
 
