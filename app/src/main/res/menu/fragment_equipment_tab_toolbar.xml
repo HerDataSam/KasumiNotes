@@ -4,11 +4,14 @@
         android:id="@+id/menu_group_unique_order"
         android:checkableBehavior="single">
         <item
-            android:id="@+id/menu_unique_release"
-            android:title="@string/equipment_order_release" />
+            android:id="@+id/menu_unique_default"
+            android:title="@string/equipment_order_default" />
         <item
             android:id="@+id/menu_unique_name"
             android:title="@string/ui_chip_sort_name" />
+        <item
+            android:id="@+id/menu_unique_position"
+            android:title="@string/equipment_order_position" />
     </group>
     <group
         android:id="@+id/menu_group_ex_order"

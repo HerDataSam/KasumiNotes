@@ -45,7 +45,13 @@ class EquipmentTabFragment : Fragment() {
             setGroupVisible(R.id.menu_group_unique_order, page == EquipmentPage.UNIQUE)
             setGroupVisible(R.id.menu_group_ex_order, page == EquipmentPage.EX)
             setGroupVisible(R.id.menu_group_ex_filter, page == EquipmentPage.EX)
-            findItem(if (tabVM.uniqueByName.value == true) R.id.menu_unique_name else R.id.menu_unique_release).isChecked = true
+            findItem(
+                when (tabVM.uniqueOrder.value) {
+                    UniqueOrder.NAME -> R.id.menu_unique_name
+                    UniqueOrder.POSITION -> R.id.menu_unique_position
+                    else -> R.id.menu_unique_default
+                }
+            ).isChecked = true
             findItem(
                 when (tabVM.exOrder.value) {
                     ExOrder.RARITY -> R.id.menu_ex_rarity
@@ -60,8 +66,9 @@ class EquipmentTabFragment : Fragment() {
     private fun setMenuListener() {
         binding.equipmentTabToolbar.setOnMenuItemClickListener {
             when (it.itemId) {
-                R.id.menu_unique_release -> tabVM.uniqueByName.value = false
-                R.id.menu_unique_name -> tabVM.uniqueByName.value = true
+                R.id.menu_unique_default -> tabVM.uniqueOrder.value = UniqueOrder.DEFAULT
+                R.id.menu_unique_name -> tabVM.uniqueOrder.value = UniqueOrder.NAME
+                R.id.menu_unique_position -> tabVM.uniqueOrder.value = UniqueOrder.POSITION
                 R.id.menu_ex_category -> tabVM.exOrder.value = ExOrder.CATEGORY
                 R.id.menu_ex_rarity -> tabVM.exOrder.value = ExOrder.RARITY
                 R.id.menu_ex_talent -> tabVM.exOrder.value = ExOrder.TALENT

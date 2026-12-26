@@ -69,7 +69,7 @@ class EquipmentPageFragment : Fragment(), OnEquipmentActionListener<Equipment>, 
         // The ranks using an equipment are also set while characters load, so all 3 screens wait for the characters
         val sources: List<LiveData<*>> = when (page) {
             EquipmentPage.EQUIPMENT -> listOf(sharedChara.charaList)
-            EquipmentPage.UNIQUE -> listOf(sharedChara.charaList, tabVM.uniqueByName)
+            EquipmentPage.UNIQUE -> listOf(sharedChara.charaList, tabVM.uniqueOrder)
             EquipmentPage.EX -> listOf(sharedChara.charaList, tabVM.exOrder, tabVM.exClanBattleOnly)
         }
         sources.forEach { source -> source.observe(viewLifecycleOwner) { pageAdapter.setList(getViewList()) } }
@@ -93,10 +93,12 @@ class EquipmentPageFragment : Fragment(), OnEquipmentActionListener<Equipment>, 
             EquipmentPage.UNIQUE -> charas
                 .filter { it.uniqueEquipment != Equipment.getNull }
                 .let { list ->
-                    if (tabVM.uniqueByName.value == true) list.sortedBy { it.unitName }
-                    else list.sortedByDescending { it.startTime }
+                    val order = tabVM.uniqueOrder.value ?: UniqueOrder.DEFAULT
+                    listOf(HintTextVT(getString(R.string.equipment_order_s, getString(order.label)))) + order.sections(list).flatMap { (title, items) ->
+                        val header = if (title.isEmpty()) emptyList() else listOf(HintTextVT(getString(R.string.title_count, title, items.size)))
+                        header + items.map { UniqueEquipmentVT(it) }
+                    }
                 }
-                .map { UniqueEquipmentVT(it) }
 
             EquipmentPage.EX -> (tabVM.exOrder.value ?: ExOrder.CATEGORY).let { order ->
                 order.sections(sharedChara.exEquipments, tabVM.exClanBattleOnly.value == true)
