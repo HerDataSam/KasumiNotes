@@ -76,10 +76,10 @@ object ExLoadout {
     fun rate(base: Long, value: Double): Double = ceil(base * value / 10000.0)
 
     fun valueText(key: PropertyKey, value: Int): String {
-        return key.description() + if (key in RATE_KEYS) " +%.2f%%".format(Locale.US, value / 100.0) else " +$value"
+        return key.description() + if (key in RATE_KEYS) " +%.2f%%".format(Locale.US, value / 100.0) else " " + Format.signed(value.toLong())
     }
 
     /*** Total, with the EX equipment part in brackets */
     @JvmStatic
-    fun statText(total: Long, bonus: Long): String = if (bonus == 0L) "$total" else "$total (+$bonus)"
+    fun statText(total: Long, bonus: Long): String = Format.number(total) + if (bonus == 0L) "" else " (${Format.signed(bonus)})"
 }

@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.db
 
+import com.github.malitsplus.shizurunotes.data.Format
 import com.github.malitsplus.shizurunotes.utils.withoutNoise
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
@@ -116,7 +117,7 @@ class UnitBasic(
         }
 
         if (LocalDateTime.now().isBefore(chara.startTime))
-            chara.startTimeStr = I18N.getString(R.string.text_update_date, chara.startTime.format(DateTimeFormatter.ofPattern("yy/MM/dd")))
+            chara.startTimeStr = I18N.getString(R.string.text_update_date, Format.date(chara.startTime))
         else
             chara.startTimeStr = ""
         chara.iconUrl = String.format(Locale.US, Statics.ICON_URL, prefabId + 30)

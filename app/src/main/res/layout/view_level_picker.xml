@@ -28,7 +28,7 @@
             android:maxLength="4"
             android:saveEnabled="false"
             android:selectAllOnFocus="true"
-            android:textSize="20sp"
+            android:textSize="@dimen/text_title"
             android:textStyle="bold" />
 
         <ImageButton

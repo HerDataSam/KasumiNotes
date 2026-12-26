@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.base
 
+import com.github.malitsplus.shizurunotes.data.Format
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import android.graphics.Color
@@ -106,7 +107,7 @@ fun loadSrc(view: ImageView, src: Int) {
 
 @BindingAdapter("sRightText")
 fun setRightString(view: SuperTextView, src: String) {
-    view.setRightString(src)
+    view.setRightString(Format.grouped(src))
 }
 
 @BindingAdapter("sLeftText")
@@ -164,6 +165,12 @@ fun setSComparisonColor(v: SuperTextView, value: Double) {
 @BindingAdapter("backgroundColorTint")
 fun setBackgroundColorTint(v: MaterialCardView, value: Int) {
     v.backgroundTintList = ResourceManager.get().getColorStateList(value)
+}
+
+/** Text with each ★ as the star of the character rarity */
+@BindingAdapter("starText")
+fun setStarText(v: TextView, text: CharSequence?) {
+    v.text = withStars(text ?: "", R.dimen.star_inline_small)
 }
 
 @BindingAdapter("scheduleState")
@@ -250,7 +257,7 @@ fun setExEquipment(v: TextView, equipment: ExEquipment?) {
         else
             setStroke((2 * density).toInt(), EX_RARITY_COLORS[equipment.rarity.coerceIn(1, 5) - 1].toColorInt())
     }
-    v.text = equipment?.let { "${it.categoryName}\n★${it.rarity}" } ?: "+"
+    v.text = equipment?.let { withStars("${it.categoryName}\n★${it.rarity}", R.dimen.star_inline_small) } ?: "+"
     v.contentDescription = equipment?.let { "${it.name} ★${it.rarity}" } ?: I18N.getString(R.string.ex_equipment_none)
 }
 

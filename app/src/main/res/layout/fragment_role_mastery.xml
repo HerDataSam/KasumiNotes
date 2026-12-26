@@ -29,7 +29,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:paddingVertical="8dp"
-                    android:textSize="18sp"
+                    android:textSize="@dimen/text_name"
                     android:textStyle="bold" />
 
                 <LinearLayout
@@ -85,13 +85,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textSize="18sp" />
+                        android:textSize="@dimen/text_name" />
 
                     <TextView
                         android:id="@+id/mastery_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="24sp"
+                        android:textSize="@dimen/text_display"
                         android:textStyle="bold" />
                 </LinearLayout>
 

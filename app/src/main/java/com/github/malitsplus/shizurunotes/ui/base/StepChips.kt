@@ -43,7 +43,7 @@ class StepChips @JvmOverloads constructor(
         }
         labels.forEachIndexed { index, label ->
             (getChildAt(index) as Chip).apply {
-                text = label
+                text = withStars(label)
                 isChecked = index == selected || isCumulative && index < selected
                 setOnClickListener { onSelect(index) }
             }

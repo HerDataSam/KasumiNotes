@@ -40,7 +40,7 @@
                 android:background="@drawable/shape_icon_badge"
                 android:paddingHorizontal="3dp"
                 android:textColor="@android:color/white"
-                android:textSize="10sp"
+                android:textSize="@dimen/text_badge"
                 android:textStyle="bold"
                 android:text="@{itemModel.badge}"
                 android:visibility="@{itemModel.badge.empty ? View.GONE : View.VISIBLE}" />
@@ -64,13 +64,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@{itemModel.title, default=title}"
-                android:textSize="16sp" />
+                android:textSize="@dimen/text_body" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@{itemModel.subtitle, default=subtitle}"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_small"
                 android:visibility="@{itemModel.subtitle.length() == 0 ? View.GONE : View.VISIBLE}" />
         </LinearLayout>
     </LinearLayout>

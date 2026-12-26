@@ -22,8 +22,6 @@ class SecretDungeonPeriod(
     val endTime: LocalDateTime by lazy { parseTime(endTimeString) }
     val closeTime: LocalDateTime by lazy { parseTime(closeTimeString) }
 
-    private val pattern = DateTimeFormatter.ofPattern(I18N.getString(R.string.text_year_month_day_format))
-
     val title: String by lazy {
         I18N.getString(R.string.secret_dungeon_d_s_year_month,
             dungeonAreaId % 100, dungeonName,
@@ -34,13 +32,13 @@ class SecretDungeonPeriod(
         get() = LocalDateTime.now().isBefore(teaserTime)
 
     val teaserTimeStringStr: String
-        get() = I18N.getString(R.string.secret_dungeon_teaser_time, teaserTime.format(pattern))
+        get() = I18N.getString(R.string.secret_dungeon_teaser_time, Format.dateTime(teaserTime))
 
     val startTimeStringStr: String
-        get() = I18N.getString(R.string.secret_dungeon_start_time, startTime.format(pattern))
+        get() = I18N.getString(R.string.secret_dungeon_start_time, Format.dateTime(startTime))
 
     val endTimeStringStr: String
-        get() = I18N.getString(R.string.secret_dungeon_end_time, endTime.format(pattern))
+        get() = I18N.getString(R.string.secret_dungeon_end_time, Format.dateTime(endTime))
 
     private fun parseTime(timeStr: String): LocalDateTime {
         if (timeStr.isBlank()) return LocalDateTime.now()

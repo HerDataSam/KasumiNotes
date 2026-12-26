@@ -27,7 +27,7 @@
             android:id="@+id/stepper_value"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_name"
             android:textStyle="bold" />
 
         <TextView

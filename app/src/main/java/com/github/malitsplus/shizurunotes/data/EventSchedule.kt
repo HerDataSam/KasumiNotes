@@ -5,9 +5,7 @@ import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.common.ResourceManager
 import com.github.malitsplus.shizurunotes.common.Statics
 import com.github.malitsplus.shizurunotes.db.GachaPickup
-import com.github.malitsplus.shizurunotes.utils.Utils
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 open class EventSchedule(
@@ -28,19 +26,17 @@ open class EventSchedule(
 
     val durationString: String
         get() {
-            val pattern = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-            return startTime.format(pattern) + "  ~  " + endTime.format(pattern)
+            return Format.period(startTime, endTime)
         }
     val durationStringForToday: String
         get() {
-            val pattern = DateTimeFormatter.ofPattern(I18N.getString(R.string.simple_date_format))
             var string = ""
             if (endTime.isBefore(LocalDateTime.now()))
                 return I18N.getString(R.string.today_ended)
             if (!startTime.isBefore(LocalDateTime.now()))
-                string += startTime.format(pattern)
+                string += Format.dateTime(startTime)
             string += " ~ "
-            return string + endTime.format(pattern)
+            return string + Format.dateTime(endTime)
         }
 
     val colorResource: Int
@@ -97,7 +93,7 @@ class CampaignSchedule(
     val systemId: Int
 ) : EventSchedule(id, name, type, startTime, endTime) {
     override val title: String by lazy {
-        campaignType.description().format(Utils.roundIfNeed(if (campaignType.isCount) value else value / 1000.0))
+        campaignType.description().format(Format.number(if (campaignType.isCount) value else value / 1000.0))
     }
     override val color: Int by lazy {
         campaignType.shortColor()
@@ -107,7 +103,7 @@ class CampaignSchedule(
     }
     override val group: ScheduleGroup
         get() = campaignType.group
-    val shortTitle: String = campaignType.shortDescription().format(Utils.roundIfNeed(value / 1000.0))
+    val shortTitle: String = campaignType.shortDescription().format(Format.number(value / 1000.0))
 }
 
 class GachaSchedule(

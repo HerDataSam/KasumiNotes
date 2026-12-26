@@ -12,7 +12,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="16dp"
-            android:textSize="14sp" />
+            android:textSize="@dimen/text_note" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/ex_picker_sub_status"

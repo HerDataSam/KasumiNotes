@@ -50,7 +50,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             android:visibility="@{itemModel.second ? View.VISIBLE : View.GONE}"
             android:text="@{itemModel.first.reading}"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_small"
             android:textAlignment="center"
             android:maxLines="1"
             android:ellipsize="end"/>

@@ -65,7 +65,7 @@
                     android:layout_marginTop="16dp"
                     android:layout_marginEnd="16dp"
                     android:text="@string/setting_custom_db_buttons"
-                    android:textSize="20sp"
+                    android:textSize="@dimen/text_title"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintStart_toStartOf="parent"/>
 
@@ -95,7 +95,7 @@
                             android:layout_marginEnd="8dp"
                             android:layout_marginBottom="8dp"
                             android:text="@string/custom_db_use_jp"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/text_name"
                             android:gravity="center"
                             android:textAlignment="center"
                             android:textColor="@color/textPrimary"
@@ -134,7 +134,7 @@
                             android:layout_marginEnd="8dp"
                             android:layout_marginBottom="8dp"
                             android:text="@string/custom_db_use_kr"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/text_name"
                             android:gravity="center"
                             android:textAlignment="center"
                             android:textColor="@color/textPrimary"
@@ -174,7 +174,7 @@
                             android:layout_marginEnd="8dp"
                             android:layout_marginBottom="8dp"
                             android:text="@string/custom_db_use_external"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/text_name"
                             android:gravity="center"
                             android:textAlignment="center"
                             android:textColor="@color/textPrimary"
@@ -195,7 +195,7 @@
                     android:layout_marginTop="48dp"
                     android:layout_marginEnd="16dp"
                     android:text="@string/setting_custom_db_details"
-                    android:textSize="20sp"
+                    android:textSize="@dimen/text_title"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/copy_external_db" />
 
@@ -218,7 +218,7 @@
                     android:layout_marginTop="24dp"
                     android:layout_marginEnd="16dp"
                     android:text="@string/setting_custom_db_change_name"
-                    android:textSize="20sp"
+                    android:textSize="@dimen/text_title"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/custom_db_details_description" />
 
@@ -229,7 +229,7 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="16dp"
                     android:layout_marginEnd="16dp"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_body"
                     android:gravity="center"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/custom_db_change_name" />

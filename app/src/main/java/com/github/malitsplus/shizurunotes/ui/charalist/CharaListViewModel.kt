@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.charalist
 
+import com.github.malitsplus.shizurunotes.data.Format
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.AdapterView
@@ -251,18 +252,18 @@ class CharaListViewModel(
 
     private fun setSortValue(chara: Chara, sortValue: String) {
         when (sortValue) {
-            "1" -> chara.sortValue = chara.searchAreaWidth.toString()
-            "3" -> chara.sortValue = chara.charaProperty.getAtk().toString()
-            "4" -> chara.sortValue = chara.charaProperty.getMagicStr().toString()
-            "5" -> chara.sortValue = chara.charaProperty.getPhysicalCritical().toString()
-            "6" -> chara.sortValue = chara.charaProperty.getMagicCritical().toString()
-            "7" -> chara.sortValue = chara.charaProperty.getDef().toString()
-            "8" -> chara.sortValue = chara.charaProperty.getMagicDef().toString()
-            "9" -> chara.sortValue = chara.charaProperty.getHp().toString()
-            "10" -> chara.sortValue = chara.charaProperty.effectivePhysicalHP.toString()
-            "11" -> chara.sortValue = chara.charaProperty.effectiveMagicalHP.toString()
-            "12" -> chara.sortValue = chara.charaProperty.getEnergyRecoveryRate().toString()
-            "13" -> chara.sortValue = chara.charaProperty.getEnergyReduceRate().toString()
+            "1" -> chara.sortValue = Format.number(chara.searchAreaWidth)
+            "3" -> chara.sortValue = Format.number(chara.charaProperty.getAtk())
+            "4" -> chara.sortValue = Format.number(chara.charaProperty.getMagicStr())
+            "5" -> chara.sortValue = Format.number(chara.charaProperty.getPhysicalCritical())
+            "6" -> chara.sortValue = Format.number(chara.charaProperty.getMagicCritical())
+            "7" -> chara.sortValue = Format.number(chara.charaProperty.getDef())
+            "8" -> chara.sortValue = Format.number(chara.charaProperty.getMagicDef())
+            "9" -> chara.sortValue = Format.number(chara.charaProperty.getHp())
+            "10" -> chara.sortValue = Format.number(chara.charaProperty.effectivePhysicalHP)
+            "11" -> chara.sortValue = Format.number(chara.charaProperty.effectiveMagicalHP)
+            "12" -> chara.sortValue = Format.number(chara.charaProperty.getEnergyRecoveryRate())
+            "13" -> chara.sortValue = Format.number(chara.charaProperty.getEnergyReduceRate())
             "14" -> {
                 if (chara.actualName == "出雲 宮子") {
                     chara.sortValue = I18N.getString(R.string.aged_s, chara.age)

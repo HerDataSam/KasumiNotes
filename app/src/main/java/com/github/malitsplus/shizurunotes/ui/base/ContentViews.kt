@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Space
+import androidx.annotation.DimenRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.TooltipCompat
@@ -93,7 +94,7 @@ fun ItemRelicBinding.bind(relic: Relic) {
     showFrame(true)
     relicFrame.setBackgroundResource(RELIC_FRAMES[(relic.rarity - 1).coerceIn(RELIC_FRAMES.indices)])
     relicName.text = relic.name
-    relicStars.text = relic.stars
+    relicStars.text = withStars(relic.stars, R.dimen.star_inline_small)
     relicBadge.text = relic.badge
     relicBadge.isVisible = relic.markId != 0
     Glide.with(relicImage).load(relic.iconUrl).into(object : DrawableImageViewTarget(relicImage) {
@@ -183,10 +184,10 @@ fun enemyStats(hp: Long, defences: List<Int>, magicDefences: List<Int>): String 
 private fun range(values: List<Int>) = listOf(values.min(), values.max()).distinct().joinToString("~") { roundNumber(it.toLong()) }
 
 /** Shows each ★ as the star of the character rarity, further lines start after the first star */
-fun withStars(text: String): CharSequence {
+fun withStars(text: CharSequence, @DimenRes sizeRes: Int = R.dimen.star_inline): CharSequence {
     if ('★' !in text) return text
     val context = Utils.getApp()
-    val size = context.resources.getDimensionPixelSize(R.dimen.star_inline)
+    val size = context.resources.getDimensionPixelSize(sizeRes)
     // The fill color of the star comes from the theme
     val icon = AppCompatResources.getDrawable(ContextThemeWrapper(context, R.style.AppTheme), R.drawable.mic_star_filled)?.mutate() ?: return text
     icon.setTint(ContextCompat.getColor(context, R.color.yellow_700))

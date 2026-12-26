@@ -23,7 +23,7 @@
             android:layout_marginTop="16dp"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_name"
             android:text="@{itemModel.title, default=gachaScheduleTitle}"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -37,7 +37,7 @@
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="16dp"
             android:text="@{itemModel.durationString, default=gachaScheduleDuration}"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_body"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/gacha_schedule_title" />
 
@@ -49,7 +49,7 @@
             android:layout_marginTop="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="8dp"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_body"
             android:visibility="gone"
             android:text="@{itemModel.description, default=description}"
             app:layout_constraintBottom_toBottomOf="parent"

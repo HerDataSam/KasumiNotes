@@ -7,7 +7,6 @@ import com.github.malitsplus.shizurunotes.common.Statics
 import com.github.malitsplus.shizurunotes.common.TextImage
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 class HatsuneStage(
     val eventId: Int,
@@ -30,10 +29,9 @@ class HatsuneStage(
     /** Everything to get from the quests and missions */
     var rewardTotal: RewardTotal? = null
     val isRerun get() = originalEventId != 0
-    val pattern = DateTimeFormatter.ofPattern(I18N.getString(R.string.text_year_month_day_format))
     val durationString: String
         get() {
-            return startTime.format(pattern) + "  ~  " + endTime.format(pattern)
+            return Format.period(startTime, endTime)
         }
     val isBeforeTeaser: Boolean
         get() {
@@ -41,15 +39,15 @@ class HatsuneStage(
         }
     val teaserTimeString: String
         get() {
-            return I18N.getString(R.string.hatsune_teaser_time, teaserTime.format(pattern))
+            return I18N.getString(R.string.hatsune_teaser_time, Format.dateTime(teaserTime))
         }
     val startTimeString: String
         get() {
-            return I18N.getString(R.string.hatsune_start_time, startTime.format(pattern))
+            return I18N.getString(R.string.hatsune_start_time, Format.dateTime(startTime))
         }
     val endTimeString: String
         get() {
-            return I18N.getString(R.string.hatsune_end_time, endTime.format(pattern))
+            return I18N.getString(R.string.hatsune_end_time, Format.dateTime(endTime))
         }
     // Reruns and newer side stories have no banner of their own, so use the original event's
     private val bannerUrl = Statics.EVENT_BANNER_URL.format(if (originalEventId != 0) originalEventId else eventId)

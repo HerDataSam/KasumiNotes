@@ -38,7 +38,7 @@
                     android:layout_height="wrap_content"
                     android:lines="2"
                     android:gravity="center_vertical"
-                    android:textSize="13sp" />
+                    android:textSize="@dimen/text_small" />
 
                 <TextView
                     android:id="@+id/mastery_slot_value"

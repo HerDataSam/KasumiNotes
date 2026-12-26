@@ -56,7 +56,7 @@
             app:layout_constraintStart_toEndOf="@+id/chara_love_level_minus"
             app:layout_constraintEnd_toStartOf="@+id/chara_love_level_plus"
             android:text="@{@string/ui_text_love_level_d(itemModel.value), default=8}"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_name"
             android:textAlignment="center"
             android:maxLines="1"
             android:ellipsize="end"/>

@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.db
 
+import com.github.malitsplus.shizurunotes.data.Format
 import android.graphics.Color
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
@@ -16,7 +17,6 @@ import com.github.malitsplus.shizurunotes.data.PictureGrid
 import com.github.malitsplus.shizurunotes.data.QuestArea
 import com.github.malitsplus.shizurunotes.ui.base.PictureGridVT
 import com.github.malitsplus.shizurunotes.data.RewardData
-import com.github.malitsplus.shizurunotes.data.RoleMastery
 import com.github.malitsplus.shizurunotes.data.ScheduleState
 import com.github.malitsplus.shizurunotes.data.SecretDungeonPeriod
 import com.github.malitsplus.shizurunotes.data.WaveGroup
@@ -42,7 +42,6 @@ import com.github.malitsplus.shizurunotes.ui.base.enemyStats
 import com.github.malitsplus.shizurunotes.ui.base.withStars
 import com.github.malitsplus.shizurunotes.ui.base.withTalents
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /***
@@ -147,7 +146,7 @@ class MasterContent {
     /************************* 심연 토벌전 **************************/
 
     private fun abyssSchedules() = query("SELECT * FROM abyss_schedule ORDER BY start_time DESC").map {
-        link(it.line("title"), period(it), ContentPage.ABYSS_SCHEDULE, it.int("abyss_id"), talentId = it.int("talent_id"), state = listState(it))
+        link(it.line("title"), dates(it), ContentPage.ABYSS_SCHEDULE, it.int("abyss_id"), talentId = it.int("talent_id"), state = listState(it))
     }
 
     private fun abyssSchedule(abyssId: Int): List<ViewType<*>> {
@@ -449,7 +448,7 @@ class MasterContent {
 
     private fun caravan(): List<ViewType<*>> {
         val seasons = query("SELECT * FROM caravan_schedule ORDER BY season_id DESC").map {
-            link(text(R.string.content_season_d, it.int("season_id")), period(it), ContentPage.CARAVAN_SEASON, it.int("season_id"), state = listState(it))
+            link(text(R.string.content_season_d, it.int("season_id")), dates(it), ContentPage.CARAVAN_SEASON, it.int("season_id"), state = listState(it))
         }
         if (seasons.isEmpty()) return seasons
         return section(text(R.string.content_common), listOf(
@@ -694,7 +693,7 @@ class MasterContent {
         val phases = query("SELECT * FROM clan_battle_2_map_data WHERE clan_battle_id = $clanBattleId ORDER BY phase")
             .map { it.int("phase") to it.waves() }.distinct()
         return header(
-            period.periodText, listOf(period.startTime, period.endTime).joinToString(" ~ ") { it.format(DateTimeFormatter.ofPattern("yyyy.MM.dd")) },
+            period.periodText, Format.period(period.startTime, period.endTime),
             state = ScheduleState.of(period.startTime, period.endTime, LocalDateTime.now())
         ) + hardestTab(phases.map { (phase, waves) ->
             text(R.string.tab_phase) + phase to waves.mapNotNull { db.getWaveGroupData(it) }.map { EnemyWaveVT(EnemyWave("", it.getWaveGroup(true))) }
@@ -811,10 +810,10 @@ class MasterContent {
 
     internal fun text(id: Int, vararg args: Any): String = if (args.isEmpty()) I18N.getString(id) else I18N.getString(id, *args)
 
-    internal fun number(value: Long) = "%,d".format(Locale.US, value)
+    internal fun number(value: Long) = Format.number(value)
 
     internal fun row(title: CharSequence, subtitle: String = "", iconUrl: String? = null, talentId: Int = 0) =
-        ContentRowVT(ContentRow(title, subtitle, iconUrl, null, talentIcon(talentId), UnitBasic.talentName(talentId)))
+        ContentRowVT(ContentRow(withStars(title), withStars(subtitle, R.dimen.star_inline_small), iconUrl, null, talentIcon(talentId), UnitBasic.talentName(talentId)))
 
     internal fun total(total: RewardTotal?): List<ViewType<*>> = listOfNotNull(total?.let { RewardTotalVT(it) })
 
@@ -828,7 +827,7 @@ class MasterContent {
         talentId: Int = 0, state: ScheduleState? = null, badge: String = "", linkTitle: String = title.toString()
     ) = ContentRowVT(
         ContentRow(
-            title, subtitle, iconUrl, ContentLink(page, id, linkTitle),
+            withStars(title), withStars(subtitle, R.dimen.star_inline_small), iconUrl, ContentLink(page, id, linkTitle),
             if (iconRes == 0) talentIcon(talentId) else iconRes, UnitBasic.talentName(talentId), state, badge
         )
     )
@@ -839,7 +838,7 @@ class MasterContent {
     ): List<ViewType<*>> = listOf(
         ContentRowVT(
             ContentRow(
-                title, lines.filterNot { it.isNullOrEmpty() }.joinToString("\n"), iconUrl, null,
+                withStars(title), withStars(lines.filterNot { it.isNullOrEmpty() }.joinToString("\n"), R.dimen.star_inline_small), iconUrl, null,
                 talentIcon(talentId), UnitBasic.talentName(talentId), state, badge
             ), R.layout.item_content_card
         )
@@ -853,12 +852,20 @@ class MasterContent {
         if (rows.isEmpty()) rows else listOf(HintTextVT(title)) + rows
 
     private fun schedules(table: String, page: ContentPage) = query("SELECT * FROM $table ORDER BY start_time DESC").map {
-        link(period(it), "", page, it.int("schedule_id"), state = listState(it))
+        link(dates(it), "", page, it.int("schedule_id"), state = listState(it))
     }
 
-    private fun date(record: ContentRecord, column: String) = record.text(column).substringBefore(" ").replace("/", ".")
+    private fun date(record: ContentRecord, column: String) = record.time(column)?.let { Format.date(it) }.orEmpty()
 
-    private fun period(record: ContentRecord) = date(record, "start_time") + " ~ " + date(record, "end_time")
+    private fun period(record: ContentRecord, format: (LocalDateTime, LocalDateTime) -> String): String {
+        return format(record.time("start_time") ?: return "", record.time("end_time") ?: return "")
+    }
+
+    /** In lists */
+    private fun dates(record: ContentRecord) = period(record) { start, end -> Format.dates(start, end) }
+
+    /** At the top of a page */
+    private fun period(record: ContentRecord) = period(record) { start, end -> Format.period(start, end) }
 
     private fun state(record: ContentRecord): ScheduleState? {
         val start = record.time("start_time") ?: return null
@@ -939,7 +946,7 @@ class MasterContent {
 
     private fun enemyName(record: ContentRecord) = withTalents(record.line("enemy_name"), db.getWeakTalents(record.int("first_enemy_id")))
 
-    private fun enemyLevel(record: ContentRecord) = record.int("enemy_level").takeIf { it > 0 }?.let { "Lv$it" }.orEmpty()
+    private fun enemyLevel(record: ContentRecord) = record.int("enemy_level").takeIf { it > 0 }?.let { text(R.string.enemy_level_badge_d, it) }.orEmpty()
 
     internal fun enemyStats(record: ContentRecord): String {
         val hp = record.long("enemy_hp")

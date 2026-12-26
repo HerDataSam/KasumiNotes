@@ -24,13 +24,13 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/content_knight_rank"
-                    android:textSize="16sp" />
+                    android:textSize="@dimen/text_body" />
 
                 <TextView
                     android:id="@+id/knight_rank_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="24sp"
+                    android:textSize="@dimen/text_display"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -51,13 +51,13 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textSize="12sp" />
+                    android:textSize="@dimen/text_small" />
 
                 <TextView
                     android:id="@+id/knight_rank_next"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="12sp" />
+                    android:textSize="@dimen/text_small" />
             </LinearLayout>
 
             <LinearLayout
@@ -71,7 +71,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="6dp"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_small" />
 
             <Button
                 android:id="@+id/knight_rank_enter"

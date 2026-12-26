@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.knight
 
+import com.github.malitsplus.shizurunotes.data.Format
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.github.malitsplus.shizurunotes.R
@@ -13,7 +14,6 @@ import com.github.malitsplus.shizurunotes.data.SkillTree
 import com.github.malitsplus.shizurunotes.db.MasterKnight
 import com.github.malitsplus.shizurunotes.ui.base.StatRow
 import com.github.malitsplus.shizurunotes.user.UserSettings
-import java.util.Locale
 import kotlin.concurrent.thread
 
 enum class KnightPage(val title: Int) {
@@ -162,4 +162,4 @@ class KnightViewModel : ViewModel() {
     }
 }
 
-fun number(value: Long): String = "%,d".format(Locale.US, value)
+fun number(value: Long): String = Format.number(value)

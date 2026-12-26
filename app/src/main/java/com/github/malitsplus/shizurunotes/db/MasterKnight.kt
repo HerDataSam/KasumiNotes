@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.db
 
+import com.github.malitsplus.shizurunotes.data.Format
 import android.graphics.Color
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
@@ -12,14 +13,11 @@ import com.github.malitsplus.shizurunotes.data.MasteryRole
 import com.github.malitsplus.shizurunotes.data.MasterySlot
 import com.github.malitsplus.shizurunotes.data.MasteryStep
 import com.github.malitsplus.shizurunotes.data.NodeMap
-import com.github.malitsplus.shizurunotes.data.PrincessKnight
 import com.github.malitsplus.shizurunotes.data.RoleMastery
 import com.github.malitsplus.shizurunotes.data.SkillEffect
 import com.github.malitsplus.shizurunotes.data.SkillNode
 import com.github.malitsplus.shizurunotes.data.SkillStep
 import com.github.malitsplus.shizurunotes.data.SkillTree
-import com.github.malitsplus.shizurunotes.data.Stepper
-import java.util.Locale
 
 /***
  * Princess Knight enhancement. Lists are empty when the tables don't exist
@@ -162,7 +160,7 @@ class MasterKnight {
             return (items + I18N.getString(R.string.level_cost_mana, number(steps.sumOf { it.mana }))).joinToString("\n")
         }
 
-        private fun number(value: Long) = "%,d".format(Locale.US, value)
+        private fun number(value: Long) = Format.number(value)
 
         /** The two trees use the same ids for the names */
         fun effectNames(): Map<Int, String> = listOf("team", "talent").flatMap {

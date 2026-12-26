@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@{@string/reward_num_d(reward.rewardNum)}"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_small"
             android:visibility="@{reward.rewardNum == 0 ? View.GONE : View.VISIBLE}" />
 
     </LinearLayout>

@@ -36,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_body"
             android:text="@{itemModel.reading, default=equipmentName}"
             app:layout_constraintStart_toEndOf="@+id/srt_panel_icon"
             app:layout_constraintTop_toTopOf="@+id/srt_panel_icon" />

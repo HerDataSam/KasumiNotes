@@ -27,7 +27,7 @@
                 android:background="@drawable/shape_icon_badge"
                 android:paddingHorizontal="3dp"
                 android:textColor="@android:color/white"
-                android:textSize="10sp"
+                android:textSize="@dimen/text_badge"
                 android:textStyle="bold" />
         </FrameLayout>
 
@@ -41,13 +41,13 @@
                 android:id="@+id/enemy_row_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="16sp" />
+                android:textSize="@dimen/text_body" />
 
             <TextView
                 android:id="@+id/enemy_row_stats"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_small" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/enemy_row_parts"

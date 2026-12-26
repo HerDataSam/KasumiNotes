@@ -1,12 +1,10 @@
 package com.github.malitsplus.shizurunotes.data
 
-import android.text.format.DateFormat
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.db.Column
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class ClanBattlePeriod(
     @Column("clan_battle_id") val clanBattleId: Int,
@@ -43,11 +41,7 @@ class ClanBattlePeriod(
         }
     }
 
-    val periodText: String by lazy {
-        val locale = Locale(UserSettings.get().getLanguage())
-        val format = DateFormat.getBestDateTimePattern(locale, "MMM yyyy")
-        startTime.format(DateTimeFormatter.ofPattern(format))
-    }
+    val periodText: String by lazy { Format.month(startTime, UserSettings.get().getLanguage()) }
 
     private fun parseDateTime(dateStr: String): LocalDateTime {
         if (dateStr.isBlank()) return LocalDateTime.now()

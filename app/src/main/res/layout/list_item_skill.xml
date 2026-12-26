@@ -58,7 +58,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="@{skill.skillName, default=skillName}"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_body"
                     app:layout_constraintStart_toEndOf="@+id/imageSkillIcon"
                     app:layout_constraintTop_toTopOf="@+id/imageSkillIcon" />
 

@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.labyrinth
 
+import com.github.malitsplus.shizurunotes.data.Format
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -19,7 +20,6 @@ import com.github.malitsplus.shizurunotes.ui.base.RelicVT
 import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
 import com.github.malitsplus.shizurunotes.ui.base.bind
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import java.util.Locale
 
 class RelicFragment : Fragment(), OnItemActionListener {
 
@@ -96,7 +96,7 @@ class RelicFragment : Fragment(), OnItemActionListener {
         relicDetailEffect.text = relic.effect
         relicDetailPrice.text = listOfNotNull(
             relic.guild.takeIf { it.isNotEmpty() }?.let { getString(R.string.labyrinth_relic_guild_s, it) },
-            getString(R.string.labyrinth_relic_price_s, "%,d".format(Locale.US, relic.price)),
+            getString(R.string.labyrinth_relic_price_s, Format.number(relic.price)),
             getString(R.string.labyrinth_relic_jewels_d, relic.jewels)
         ).joinToString("\n")
     }

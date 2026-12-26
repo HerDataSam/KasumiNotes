@@ -5,4 +5,4 @@
     android:background="@drawable/shape_item_hint_text_background"
     android:paddingHorizontal="8dp"
     android:paddingVertical="2dp"
-    android:textSize="12sp" />
+    android:textSize="@dimen/text_small" />

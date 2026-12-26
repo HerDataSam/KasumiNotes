@@ -16,7 +16,7 @@
             android:gravity="center"
             android:minWidth="36dp"
             android:paddingHorizontal="4dp"
-            android:textSize="11sp" />
+            android:textSize="@dimen/text_label" />
 
         <TextView
             android:id="@+id/relic_effect_text"

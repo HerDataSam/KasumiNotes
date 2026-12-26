@@ -53,7 +53,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="@{itemModel.first.skillName, default=skillName}"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_body"
                     app:layout_constraintStart_toEndOf="@+id/textSkillType"
                     app:layout_constraintTop_toTopOf="@+id/textSkillType" />
 
@@ -63,7 +63,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="@{itemModel.first.skillIdDetail, default=skillName}"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_body"
                     app:layout_constraintStart_toEndOf="@+id/textSkillName"
                     app:layout_constraintTop_toTopOf="@+id/textSkillType" />
 

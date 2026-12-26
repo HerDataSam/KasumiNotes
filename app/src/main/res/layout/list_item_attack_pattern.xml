@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@{patternItem.loopText, default=LoopHint}"
-            android:textSize="9sp"
+            android:textSize="@dimen/text_badge"
             app:layout_constraintEnd_toEndOf="@+id/imageView2ListItemAttackPattern"
             app:layout_constraintStart_toStartOf="@+id/imageView2ListItemAttackPattern"
             app:layout_constraintTop_toTopOf="parent" />
@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
             android:text="@{patternItem.skillText, default=SkillHint}"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="@+id/imageView2ListItemAttackPattern"
             app:layout_constraintStart_toStartOf="@+id/imageView2ListItemAttackPattern"

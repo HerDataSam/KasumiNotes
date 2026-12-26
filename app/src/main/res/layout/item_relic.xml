@@ -20,7 +20,7 @@
                 android:importantForAccessibility="no"
                 android:maxLines="2"
                 android:textColor="@android:color/white"
-                android:textSize="11sp" />
+                android:textSize="@dimen/text_label" />
 
             <TextView
                 android:id="@+id/relic_stars"
@@ -29,7 +29,7 @@
                 android:layout_gravity="top|start"
                 android:importantForAccessibility="no"
                 android:textColor="@color/yellow_700"
-                android:textSize="10sp" />
+                android:textSize="@dimen/text_badge" />
 
             <!-- The pictures have their own frame and stars -->
             <ImageView
@@ -47,7 +47,7 @@
                 android:importantForAccessibility="no"
                 android:paddingHorizontal="3dp"
                 android:textColor="@android:color/white"
-                android:textSize="10sp" />
+                android:textSize="@dimen/text_badge" />
         </FrameLayout>
     </FrameLayout>
 </layout>

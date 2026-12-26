@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.equipment
 
+import com.github.malitsplus.shizurunotes.data.Format
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.github.malitsplus.shizurunotes.R
@@ -18,7 +19,6 @@ import com.github.malitsplus.shizurunotes.ui.base.StepperVT
 import com.github.malitsplus.shizurunotes.ui.base.TextTagExtVT
 import com.github.malitsplus.shizurunotes.ui.base.TextTagVT
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
-import java.util.Locale
 import kotlin.concurrent.thread
 
 class ExEquipmentViewModel : ViewModel() {
@@ -87,5 +87,5 @@ class ExEquipmentViewModel : ViewModel() {
         )
     }
 
-    private fun format(value: Long) = "%,d".format(Locale.US, value)
+    private fun format(value: Long) = Format.number(value)
 }

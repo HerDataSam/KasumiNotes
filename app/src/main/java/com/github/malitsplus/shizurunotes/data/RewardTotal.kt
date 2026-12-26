@@ -2,7 +2,6 @@ package com.github.malitsplus.shizurunotes.data
 
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 
 /***
  * Everything a player can get once in one schedule
@@ -40,15 +39,4 @@ class RewardTotal(
             0, ChronoUnit.DAYS.between(start.minusHours(RESET_HOUR).toLocalDate(), end.minusHours(RESET_HOUR).toLocalDate()).toInt() + 1
         )
     }
-}
-
-/** Large numbers in units of 10,000 when nothing is lost */
-fun shortNumber(value: Long): String =
-    if (value >= 100_000 && value % 10_000 == 0L) "%,d만".format(Locale.US, value / 10_000) else "%,d".format(Locale.US, value)
-
-/** Rounded down for the HP of bosses */
-fun roundNumber(value: Long): String = when {
-    value >= 100_000_000 -> "%,d.%d억".format(Locale.US, value / 100_000_000, value / 10_000_000 % 10).replace(".0", "")
-    value >= 100_000 -> "%,d만".format(Locale.US, value / 10_000)
-    else -> "%,d".format(Locale.US, value)
 }

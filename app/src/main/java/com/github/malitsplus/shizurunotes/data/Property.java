@@ -602,11 +602,11 @@ public class Property {
 
     // private functions
     private String getSigned(int num) {
-        return (num > 0 ? "+" : "") + num;
+        return Format.INSTANCE.signed(num);
     }
 
     private String getSigned(Long num) {
-        return (num > 0 ? "+" : "") + String.format("%,d", num);
+        return Format.INSTANCE.signed(num);
     }
     //endregion
 

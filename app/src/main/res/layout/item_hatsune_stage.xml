@@ -41,13 +41,13 @@
                 app:layout_constraintEnd_toStartOf="@+id/event_icon">
             <TextView
                 android:id="@+id/text_event_name"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="8dp"
                 android:text="@{itemModel.revisedTitle, default=eventName}"
-                android:textSize="18sp"
+                android:textSize="@dimen/text_name"
                 android:maxLines="1"
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -71,7 +71,7 @@
                     android:background="@drawable/shape_item_hint_text_background"
                     android:paddingHorizontal="8dp"
                     android:text="@{itemModel.badgeText, default=badge}"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_small"
                     android:visibility="@{itemModel.badge == 0 ? View.GONE : View.VISIBLE}" />
 
                 <TextView
@@ -79,7 +79,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:paddingHorizontal="8dp"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_small"
                     bind:scheduleState="@{itemModel.stateChip}" />
             </LinearLayout>
 

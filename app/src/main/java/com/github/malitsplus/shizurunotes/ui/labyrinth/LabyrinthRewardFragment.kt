@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.labyrinth
 
+import com.github.malitsplus.shizurunotes.data.Format
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -16,7 +17,6 @@ import com.github.malitsplus.shizurunotes.ui.base.PointRewardVT
 import com.github.malitsplus.shizurunotes.ui.base.ViewType
 import com.github.malitsplus.shizurunotes.ui.base.ViewTypeAdapter
 import com.github.malitsplus.shizurunotes.user.UserSettings
-import java.util.Locale
 
 /***
  * Rewards for points with the own points, missions and shop
@@ -83,7 +83,7 @@ class LabyrinthRewardFragment : Fragment() {
         val missing = rewards.points[next].points - points
         binding.labyrinthPointsLayout.helperText = when {
             points == 0L -> " "
-            missing > 0 -> getString(R.string.labyrinth_next_s, "%,d".format(Locale.US, missing))
+            missing > 0 -> getString(R.string.labyrinth_next_s, Format.number(missing))
             else -> getString(R.string.labyrinth_all_received)
         }
         if (points > 0 && labyrinthVM.rewardPage == 0)

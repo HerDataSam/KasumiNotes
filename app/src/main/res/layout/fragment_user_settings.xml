@@ -68,7 +68,7 @@
                     android:layout_marginTop="16dp"
                     android:layout_marginEnd="16dp"
                     android:text="@string/setting_export_and_import_user_data"
-                    android:textSize="20sp"
+                    android:textSize="@dimen/text_title"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -112,7 +112,7 @@
                             android:text="@string/setting_export_user_data_text"
                             android:textAlignment="center"
                             android:textColor="@color/textPrimary"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/text_name"
 
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
@@ -130,7 +130,7 @@
                     android:layout_marginTop="16dp"
                     android:layout_marginEnd="16dp"
                     android:text="@string/setting_import_user_data_text"
-                    android:textSize="20sp"
+                    android:textSize="@dimen/text_title"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/export_user_setting" />
 
@@ -153,7 +153,7 @@
                     android:layout_marginTop="16dp"
                     android:layout_marginEnd="16dp"
                     android:gravity="center"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_body"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/user_setting_import_title" />
 
@@ -186,7 +186,7 @@
                             android:text="@string/setting_import_user_data_text"
                             android:textAlignment="center"
                             android:textColor="@color/textPrimary"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/text_name"
 
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
@@ -214,7 +214,7 @@
                     android:layout_marginEnd="16dp"
                     android:layout_marginBottom="16dp"
                     android:text="@string/setting_copy_user_data_text"
-                    android:textSize="20sp"
+                    android:textSize="@dimen/text_title"
                     android:visibility="gone"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/user_setting_details_description" />
@@ -249,7 +249,7 @@
                             android:text="@string/setting_import_user_data_kr_jp"
                             android:textAlignment="center"
                             android:textColor="@color/textPrimary"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/text_name"
 
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
@@ -288,7 +288,7 @@
                             android:text="@string/setting_import_user_data_kr_custom"
                             android:textAlignment="center"
                             android:textColor="@color/textPrimary"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/text_name"
 
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
@@ -328,7 +328,7 @@
                             android:text="@string/setting_import_user_data_jp_kr"
                             android:textAlignment="center"
                             android:textColor="@color/textPrimary"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/text_name"
 
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
@@ -367,7 +367,7 @@
                             android:text="@string/setting_import_user_data_jp_custom"
                             android:textAlignment="center"
                             android:textColor="@color/textPrimary"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/text_name"
 
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"

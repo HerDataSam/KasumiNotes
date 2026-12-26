@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_width="wrap_content"
             android:layout_marginTop="8dp"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_small"
             app:layout_constraintTop_toBottomOf="@+id/chara_icon_my_chara_target"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/linear_layout_bottom_my_chara_target"

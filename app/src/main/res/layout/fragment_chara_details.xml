@@ -130,7 +130,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="16dp"
                             android:text="@{detailsVM.mutableChara.unitName, default=unitName}"
-                            android:textSize="16sp"
+                            android:textSize="@dimen/text_body"
                             app:layout_constraintStart_toEndOf="@+id/detailsCharaIcon"
                             app:layout_constraintTop_toTopOf="@+id/detailsCharaIcon" />
 
@@ -141,7 +141,7 @@
                             android:layout_marginStart="16dp"
                             android:layout_marginTop="8dp"
                             android:text="@{detailsVM.mutableChara.actualName, default=actualName}"
-                            android:textSize="12sp"
+                            android:textSize="@dimen/text_small"
                             app:layout_constraintStart_toEndOf="@+id/detailsCharaIcon"
                             app:layout_constraintTop_toBottomOf="@+id/detailsCharaNameKataText" />
 
@@ -177,7 +177,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
                             android:text="@{detailsVM.mutableChara.roleName}"
-                            android:textSize="12sp"
+                            android:textSize="@dimen/text_small"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toStartOf="@+id/imageView3CharaDetail"
                             app:layout_constraintTop_toTopOf="parent" />
@@ -392,7 +392,7 @@
                                         app:layout_constraintStart_toStartOf="parent"
                                         app:layout_constraintTop_toTopOf="parent"
                                         android:layout_marginStart="8dp"
-                                        android:textSize="12sp"
+                                        android:textSize="@dimen/text_small"
                                         android:text="@string/text_level"
                                         android:textColor="@color/purple_300"/>
                                 <com.skydoves.powerspinner.PowerSpinnerView
@@ -406,7 +406,7 @@
                                     android:padding="10dp"
                                     android:textColor="@color/textPrimary"
                                     android:textColorHint="@color/textPrimary"
-                                    android:textSize="15sp"
+                                    android:textSize="@dimen/text_body"
                                     app:spinner_arrow_gravity="end"
                                     app:spinner_arrow_padding="8dp"
                                     app:spinner_divider_color="@color/purple_200"

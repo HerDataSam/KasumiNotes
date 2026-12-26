@@ -17,7 +17,7 @@
             android:id="@+id/point_number"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label"
             android:textStyle="bold" />
     </LinearLayout>
 </layout>

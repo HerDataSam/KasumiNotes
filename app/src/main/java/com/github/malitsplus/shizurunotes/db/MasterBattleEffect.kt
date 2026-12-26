@@ -16,6 +16,7 @@ import com.github.malitsplus.shizurunotes.data.EffectAction
 import com.github.malitsplus.shizurunotes.data.EffectText
 import com.github.malitsplus.shizurunotes.data.Enemy
 import com.github.malitsplus.shizurunotes.data.Skill
+import com.github.malitsplus.shizurunotes.data.Format
 import com.github.malitsplus.shizurunotes.data.taggedText
 
 /***
@@ -69,7 +70,7 @@ class MasterBattleEffect {
             it.type in DESCRIBED_TYPES && it !in used && effects.none { effect -> it.isWrittenIn(effect.description.toString()) }
         }.values
             .map { (enemy, skill, action) -> action.parameter.localizedDetail(skill.enemySkillLevel, enemy.property, null) }
-        return Result(effects, others.distinct().map { taggedText(it) })
+        return Result(effects, others.distinct().map { taggedText(Format.grouped(it)) })
     }
 
     /** Enemies that the hidden enemies summon to cast effects later in the battle */

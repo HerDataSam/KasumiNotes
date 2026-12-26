@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.db
 
+import com.github.malitsplus.shizurunotes.data.Format
 import com.github.malitsplus.shizurunotes.R
 import com.github.malitsplus.shizurunotes.common.I18N
 import com.github.malitsplus.shizurunotes.data.Item
@@ -9,7 +10,6 @@ import com.github.malitsplus.shizurunotes.data.Quest
 import com.github.malitsplus.shizurunotes.data.QuestArea
 import com.github.malitsplus.shizurunotes.data.isSameDrop
 import com.github.malitsplus.shizurunotes.ui.base.PictureGridVT
-import java.util.Locale
 
 class MasterQuest {
     private val reward = MasterReward()
@@ -40,7 +40,7 @@ class MasterQuest {
         },
         note = listOfNotNull(
             quest.questType.description().trim().takeIf { searched.isNotEmpty() },
-            I18N.getString(R.string.text_drop_mana_s, "%,d".format(Locale.US, quest.dropGold)).takeIf { quest.dropGold > 0 }
+            I18N.getString(R.string.text_drop_mana_s, Format.number(quest.dropGold)).takeIf { quest.dropGold > 0 }
         ).joinToString(" · ")
     ))
 }

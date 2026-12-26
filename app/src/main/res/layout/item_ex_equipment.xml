@@ -37,13 +37,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@{itemModel == null ? @string/ex_equipment_none : itemModel.name}"
-                android:textSize="16sp" />
+                android:textSize="@dimen/text_body" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@{itemModel.statText}"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_small"
                 android:visibility="@{itemModel == null ? View.GONE : View.VISIBLE}" />
 
             <TextView
@@ -51,7 +51,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/ex_equipment_passive_inactive"
                 android:textColor="?attr/colorError"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_small"
                 android:visibility="@{itemActionListener.isPassiveActive(itemModel) ? View.GONE : View.VISIBLE}" />
 
         </LinearLayout>

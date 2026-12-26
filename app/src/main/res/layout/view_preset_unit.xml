@@ -30,8 +30,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
-            android:text="@{unit.summary}"
-            android:textSize="12sp" />
+            app:starText="@{unit.summary}"
+            android:textSize="@dimen/text_small" />
 
     </LinearLayout>
 </layout>

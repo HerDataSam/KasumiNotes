@@ -100,7 +100,7 @@
             android:layout_height="wrap_content"
             android:text="@string/ex_equipment_passive_inactive_some"
             android:textColor="?attr/colorError"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_small"
             android:visibility="@{chara.hasInactiveExPassive ? View.VISIBLE : View.GONE}" />
 
     </LinearLayout>

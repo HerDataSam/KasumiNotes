@@ -38,9 +38,8 @@ class QuestArea(
 
     val startTimeStr: String
         get() {
-            val formatter = DateTimeFormatter.ofPattern(I18N.getString(R.string.text_year_month_day_format))
             if (startTime.isAfter(LocalDateTime.now())) {
-                return I18N.getString(R.string.text_open, startTime.format(formatter))
+                return I18N.getString(R.string.text_open, Format.dateTime(startTime))
             }
             return ""
         }

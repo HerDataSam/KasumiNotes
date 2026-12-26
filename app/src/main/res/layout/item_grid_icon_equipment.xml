@@ -47,7 +47,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             android:text="@{itemModel.itemName}"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_small"
             android:textAlignment="center"
             android:maxLines="1"
             android:ellipsize="end"/>

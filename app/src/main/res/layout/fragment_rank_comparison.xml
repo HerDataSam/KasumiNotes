@@ -56,7 +56,7 @@
                         android:layout_marginTop="16dp"
                         android:layout_marginEnd="16dp"
                         android:text="@string/rank_comparison_all_title"
-                        android:textSize="20sp"
+                        android:textSize="@dimen/text_title"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintStart_toStartOf="parent"/>
 
@@ -201,7 +201,7 @@
                         android:layout_marginTop="48dp"
                         android:layout_marginEnd="16dp"
                         android:text="@string/rank_comparison_my_chara_title"
-                        android:textSize="20sp"
+                        android:textSize="@dimen/text_title"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintStart_toStartOf="parent"/>
 
@@ -246,7 +246,7 @@
                         android:layout_marginTop="48dp"
                         android:layout_marginEnd="16dp"
                         android:text="@string/rank_comparison_by_chara_title"
-                        android:textSize="20sp"
+                        android:textSize="@dimen/text_title"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintStart_toStartOf="parent"/>
 

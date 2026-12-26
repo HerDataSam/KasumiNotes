@@ -47,7 +47,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@{chara.unitName}"
-                android:textSize="15sp"
+                android:textSize="@dimen/text_body"
                 android:gravity="center"
                 android:maxLines="3"
                 android:ellipsize="end"

@@ -29,18 +29,10 @@ class RankComparison(
     val magicPenetrate = getSigned(property.getMagicPenetrate())
 
     private fun getSigned(num: Int): String {
-        return if (num > 0) {
-            "+$num"
-        } else {
-            num.toString()
-        }
+        return Format.signed(num.toLong())
     }
 
     private fun getSigned(num: Long): String {
-        return if (num > 0) {
-            "+$num"
-        } else {
-            num.toString()
-        }
+        return Format.signed(num.toLong())
     }
 }

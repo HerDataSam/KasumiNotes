@@ -1,6 +1,5 @@
 package com.github.malitsplus.shizurunotes.data
 
-import com.github.malitsplus.shizurunotes.utils.withoutNoise
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -208,9 +207,9 @@ class Skill(
     var bossUbCoolTime = 0.0
     var iconType = 0
     val castTimeText: String
-        get() = I18N.getString(R.string.text_cast_time, skillCastTime.withoutNoise())
+        get() = I18N.getString(R.string.text_cast_time, Format.number(skillCastTime))
     val ubCoolTimeText: String
-        get() = I18N.getString(R.string.text_cool_time, bossUbCoolTime.withoutNoise())
+        get() = I18N.getString(R.string.text_cool_time, Format.number(bossUbCoolTime))
 
     lateinit var skillName: String
     lateinit var description: String
@@ -344,7 +343,7 @@ class Skill(
                 builder.length - 1,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
-            builder.append(taggedText(actions[i].parameter.localizedDetail(level, property, enemyProperty)))
+            builder.append(taggedText(Format.grouped(actions[i].parameter.localizedDetail(level, property, enemyProperty))))
             //if (i != actions.size - 1) {
             //    builder.append("\n")
             //}
@@ -391,13 +390,13 @@ class Skill(
                                 I18N.getString(
                                     R.string.text_time_weight,
                                     decimal.setScale(4, RoundingMode.HALF_EVEN).stripTrailingZeros().toPlainString(),
-                                    it.weight.withoutNoise().toString()
+                                    Format.number(it.weight)
                                 )
                             } else {
                                 I18N.getString(
                                     R.string.text_time_weight,
                                     decimal.stripTrailingZeros().toPlainString(),
-                                    it.weight.withoutNoise().toString()
+                                    Format.number(it.weight)
                                 )
                             }
                             builder.append("  ").append(text).append("  ")

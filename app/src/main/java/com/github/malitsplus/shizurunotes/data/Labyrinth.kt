@@ -76,7 +76,7 @@ object AlphaEnhance {
     const val START_RELIC = OTHER + 6
 
     fun format(type: Int, value: Int): String = when (type) {
-        START_RUPEES, START_RELIC -> "%,d".format(Locale.US, value)
+        START_RUPEES, START_RELIC -> Format.number(value)
         in 105..110 -> "${value / 100}"
         in 100..103, in OTHER..Int.MAX_VALUE -> "$value%"
         else -> "%.2f".format(Locale.US, value / 100.0).trimEnd('0').removeSuffix(".") + "%"

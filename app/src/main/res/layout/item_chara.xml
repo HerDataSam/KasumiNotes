@@ -44,7 +44,7 @@
             android:layout_marginStart="16dp"
             android:layout_marginTop="8dp"
             android:text="@{itemModel.unitName, default=unitName}"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_body"
             app:layout_constraintStart_toEndOf="@+id/charaIcon"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -55,7 +55,7 @@
             android:layout_marginStart="8dp"
             android:layout_marginTop="8dp"
             android:text="@{itemModel.unitIdDetail, default=unitName}"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_body"
             app:layout_constraintStart_toEndOf="@+id/charaNameKataText"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -66,7 +66,7 @@
             android:layout_marginStart="16dp"
             android:layout_marginTop="8dp"
             android:text="@{itemModel.actualName, default=actualName}"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_small"
             app:layout_constraintStart_toEndOf="@+id/charaIcon"
             app:layout_constraintTop_toBottomOf="@+id/charaNameKataText" />
 
@@ -101,7 +101,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_small"
             android:text="@{itemModel.startTimeStr, default=startTimeStr}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/sortValue"

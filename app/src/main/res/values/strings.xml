@@ -291,11 +291,9 @@
     <string name="text_year">년&#160;</string>
     <string name="text_month">월&#160;</string>
     <string name="text_day">일</string>
-    <string name="text_year_month_day_format">yy/MM/d H:mm</string>
     <string name="text_quest_area">%d 지역</string>
     <string name="text_open">오픈: %s</string>
     <string name="text_sekai_event_date">이벤트 날짜: %s</string>
-    <string name="text_from_to">%1$s ~ %2$s</string>
     <string name="text_kaiser">패동황제</string>
     <string name="text_kaiser_mode">패동황제 MODE %d</string>
     <string name="text_boss">메인보스</string>
@@ -541,9 +539,6 @@
     <string name="today_ongoing">진행 중</string>
     <string name="today_upcoming">예정</string>
     <string name="today_ended">종료</string>
-    <string name="simple_year_date_format">Y년 M월 d일 H시 m분</string>
-    <string name="simple_date_format">M월 d일 H시 m분</string>
-    <string name="simple_time_format">H시 m분</string>
     <string name="my_chara_owned">보유중</string>
     <string name="my_chara_not_owned">미보유</string>
     <string name="my_chara_select_all">모든 캐릭터 등록</string>
@@ -620,8 +615,8 @@
     <string name="ex_equipment_sub_status_step">%1$s (%2$s)</string>
     <string name="role_mastery_apply">롤 마스터리 적용 (최대 강화, 전투 기준)</string>
     <string-array name="role_mastery_effects">
-        <item>크리티컬 데미지</item>
-        <item>주는 데미지</item>
+        <item>크리티컬 대미지</item>
+        <item>주는 대미지</item>
         <item>상태 이상 명중</item>
         <item>상태 이상 저항</item>
         <item>통상 공격 강화</item>
@@ -656,8 +651,8 @@
     <string name="rank_d_equipment" translatable="false">%1$d랭/%2$d템</string>
     <string name="rank_d1_equipment_d2_to_rank_d3_to_equipment_d4" translatable="false">%1$d랭/%2$d템 → %3$d랭/%4$d템</string>
     <string name="rank_d_equipment_two_line" translatable="false">%1$d랭\n%2$d템</string>
-    <string name="rarity_d1_rank_d2_equipment_d3_level_d4_unique_d5" translatable="false">★%1$d %2$d랭크 %3$d템\nLv.%4$d 전장 %5$d렙</string>
-    <string name="status_comparison_text" translatable="false">%1$d (%2$s)</string>
+    <string name="rarity_d1_rank_d2_equipment_d3_level_d4_unique_d5" translatable="false">★%1$d %2$d랭크 %3$d템\nLv.%4$d 전장 Lv.%5$d</string>
+    <string name="status_comparison_text" translatable="false">%1$s (%2$s)</string>
     <string name="status_comparison_assumption">최대 ☆ 및 최대 LV일 때의 수치를 계산</string>
     <string name="status_comparison_button">상태 변경</string>
     <string name="status_comparison_button_close">닫기</string>
@@ -728,7 +723,7 @@
     <string name="base_status">기본 스테이터스</string>
     <string name="derivative_status">파생 스테이터스</string>
     <string name="show_or_hide_expression">스킬 배율 표시</string>
-    <string name="level_d1_rank_d2">"Lv%1$d        Rank%2$d"</string>
+    <string name="level_d1_rank_d2">"Lv.%1$d        Rank%2$d"</string>
     <string name="message">알림</string>
     <string name="chara_story_status">인연스토리 스테이터스</string>
     <string name="episode_d">제 %d 화</string>
@@ -800,7 +795,7 @@
     <string name="loop_motion_repeat_action_description">액션 반복</string>
     <string name="toad_action_description">변신</string>
     <string name="knight_guard_action_description">기사의 가호</string>
-    <string name="damage_cut_action_description">데미지 감소</string>
+    <string name="damage_cut_action_description">대미지 감소</string>
     <string name="log_barrier_action_description">리미트</string>
     <string name="divide_action_description">스킬 계수 나누기</string>
     <string name="action_by_hit_action_description">시간내 대미지 액션</string>
@@ -1143,7 +1138,7 @@
     <string name="change_energy_recovery_ratio_of_action_s1_to_s2_when_s3_get_damage">대미지에 의한 TP 회복을 포함하여 %3$s이(가) [액션 %1$s]을(를) 받았을 때, TP 회복 효과를 [원래 회복량 * %2$s]으로 변경한다. </string>
     <string name="Ignore_the_other_units_taunt_when_attacking_s">%s을(를) 공격할 때, 다른 대상의 도발 효과를 무시한다. </string>
     <string name="time_stop">시간 정지</string>
-    <string name="Stop_s1_for_s2_sec">%1$s을(를) 시간 정지 상태로 만든다. 지속시간 [%2$s] 초. </string>
+    <string name="Stop_s1_for_s2_sec">%1$s을(를) 시간 정지 상태로 만든다. 지속시간 [%2$s]초. </string>
     <string name="crystallize">결정화</string>
     <string name="Modifier_add_s1_count_of_targets_to_value_d2_of_effect_d3">[액션 %3$d]의 계수 %2$d을(를) [%1$s * 대상의 수] 만큼 증가시킨다. </string>
     <string name="Modifier_add_s1_count_of_damaged_to_value_d2_of_effect_d3">[액션 %3$d]의 계수 %2$d을(를) [%1$s * 대미지를 준 대상의 수] 만큼 증가시킨다. </string>
@@ -1155,7 +1150,7 @@
     <string name="except_self">(자신 제외)</string>
     <string name="use_d1_if_s2_HP_is_below_d3">%2$s의 HP가 [%3$d%%] 이하일 경우, [액션 %1$d]을(를) 실행한다. </string>
     <string name="use_d1_if_s2_HP_is_not_below_d3">%2$s의 HP가 [%3$d%%] 이하가 아닐 경우, [액션 %1$d]을(를) 실행한다. </string>
-    <string name="Use_d1_s2_every_s3_hits_in_next_s4_sec">[%4$s] 초 이내에 [%3$s]회 대미지를 입힐 때마다, [액션 %1$d]%2$s을(를) 실행한다. </string>
+    <string name="Use_d1_s2_every_s3_hits_in_next_s4_sec">[%4$s]초 이내에 [%3$s]회 대미지를 입힐 때마다, [액션 %1$d]%2$s을(를) 실행한다. </string>
     <string name="max_s_times">(최대 %s 회)</string>
     <string name="Use_s_if_this_skill_get_critical">이 스킬이 크리티컬인 경우, [액션 %s]을(를) 사용한다. </string>
     <string name="Use_s_if_this_skill_not_get_critical">이 스킬이 크리티컬이 아닌 경우, [액션 %s]을 사용한다. </string>
@@ -1170,8 +1165,8 @@
     <string name="the_lowest_HP">HP가 가장 낮은</string>
     <string name="max_HP">최대 HP</string>
     <string name="Deal_damage_equal_to_s1_of_targets_original_max_HP_to_s2">%2$s에게 본래의 최대 HP의 [%1$s%%]만큼의 대미지를 준다. </string>
-    <string name="Multiple_attack_speed_of_s1_with_s2_for_s3_sec">%1$s의 행동속도를 본래의 [%2$s]배로 변경. 지속시간 [%3$s] 초. </string>
-    <string name="Multiple_heal_effects_from_s1_with_s2_for_s3_sec">%1$s의 치유효과를 본래의 [%2$s]배로 변경. 지속시간 [%3$s] 초. </string>
+    <string name="Multiple_attack_speed_of_s1_with_s2_for_s3_sec">%1$s의 행동속도를 본래의 [%2$s]배로 변경. 지속시간 [%3$s]초. </string>
+    <string name="Multiple_heal_effects_from_s1_with_s2_for_s3_sec">%1$s의 치유효과를 본래의 [%2$s]배로 변경. 지속시간 [%3$s]초. </string>
     <string name="barriers">배리어</string>
     <string name="buff">버프</string>
     <string name="debuff">디버프</string>
@@ -1198,7 +1193,7 @@
     <string name="use_d1_if_s2_does_not_have_s3">%2$s이(가) %3$s 아닌 경우，[액션 %1$d]을(를) 사용한다.</string>
     <string name="no_effect">효과없음.</string>
     <string name="damage">대미지</string>
-    <string name="s1_will_be_applied_the_s2_once_they_take_any_actions_will_take_s3_damage_every_second_lasted_4s_seconds">%1$s이(가) 행동할 때마다 %2$s 상태로 만들고 행동할 때 [%3$s]의 대미지를 준다. 지속시간 [%4$s] 초.</string>
+    <string name="s1_will_be_applied_the_s2_once_they_take_any_actions_will_take_s3_damage_every_second_lasted_4s_seconds">%1$s이(가) 행동할 때마다 %2$s 상태로 만들고 행동할 때 [%3$s]의 대미지를 준다. 지속시간 [%4$s]초.</string>
     <string name="percent_of_current_value">% (현재값 기준)</string>
     <string name="effect_note_not_triggered">현재 DB에서는 발동하지 않음</string>
     <string name="effect_note_not_applied">실제로는 적용되지 않음</string>
@@ -1264,9 +1259,9 @@
     <string name="This_damage_type_is_judged_by_the_lower_defence_value_of_targeted_enemy">&#160;이 스킬의 대미지 타입은 타겟의 낮은 쪽 방어 타입에 의해 결정된다.</string>
     <string name="feared">공황 상태 중</string>
     <string name="magic_defence_decreased">마법 방어력 다운 중</string>
-    <string name="Reduce_s1_physical_damage_taken_by_s2_for_s3">%2$s가 받는 물리 대미지를 [%1$s%%]만큼 감소시킨다. 지속시간 [%3$s] 초.</string>
-    <string name="Reduce_s1_magical_damage_taken_by_s2_for_s3">%2$s가 받는 마법 대미지를 [%1$s%%]만큼 감소시킨다. 지속시간 [%3$s] 초.</string>
-    <string name="Reduce_s1_all_damage_taken_by_s2_for_s3">%2$s가 받는 모든 대미지를 [%1$s%%]만큼 감소시킨다. 지속시간 [%3$s] 초.</string>
+    <string name="Reduce_s1_physical_damage_taken_by_s2_for_s3">%2$s가 받는 물리 대미지를 [%1$s%%]만큼 감소시킨다. 지속시간 [%3$s]초.</string>
+    <string name="Reduce_s1_magical_damage_taken_by_s2_for_s3">%2$s가 받는 마법 대미지를 [%1$s%%]만큼 감소시킨다. 지속시간 [%3$s]초.</string>
+    <string name="Reduce_s1_all_damage_taken_by_s2_for_s3">%2$s가 받는 모든 대미지를 [%1$s%%]만큼 감소시킨다. 지속시간 [%3$s]초.</string>
     <string name="Make_s1_invisible_for_s2_seconds">%1$s에게 [%2$s]초 동안 은신 상태를 부여한다.</string>
     <string name="cancels_on_taking_damage">&#160;이 스킬은 대미지를 입을 경우 해제된다.</string>
     <string name="is_invisible">은신 상태 중</string>
@@ -1277,9 +1272,9 @@
     <string name="s_the_lowest_TP_except_self">자신 제외 TP가 가장 낮은 %1$s</string>
     <string name="the_s_th_lowest_TP_except_self">자신 제외 %1$s TP가 낮은&#160;</string>
     <string name="the_lowest_TP_except_self">자신 제외 TP가 가장 낮은&#160;</string>
-    <string name="Performs_d1_if_s2_is_a_multi_target_unit">%2$s(이)가 멀티타겟 대상이면, [액션 %1$s]을 실행한다.</string>
+    <string name="Performs_d1_if_s2_is_a_multi_target_unit">%2$s(이)가 멀티 타겟 대상이면, [액션 %1$s]을 실행한다.</string>
     <string name="Performs_d1_if_s2_is_not_a_multi_target_unit">%2$s(이)가 단일타겟 대상이면, [액션 %1$s]을 실행한다.</string>
-    <string name="Performs_d1_to_s2_if_it_is_a_multi_target_unit">%2$s(이)가 멀티타겟 대상이면, 대상에게 [액션 %1$s]을 실행한다.</string>
+    <string name="Performs_d1_to_s2_if_it_is_a_multi_target_unit">%2$s(이)가 멀티 타겟 대상이면, 대상에게 [액션 %1$s]을 실행한다.</string>
     <string name="Performs_d1_to_s2_if_it_is_not_a_multi_target_unit">%2$s(이)가 단일타겟 대상이면, 대상에게 [액션 %1$s]을 실행한다.</string>
     <string name="Performs_d1_on_s2_if_the_target_possesses_a_barrier">%2$s에게 배리어가 존재할 경우, [액션 %1$s]을 실행한다.</string>
     <string name="Performs_d1_on_s2_if_the_target_does_not_possess_a_barrier">%2$s에게 배리어가 없을 경우, [액션 %1$s]을 실행한다.</string>
@@ -1290,9 +1285,9 @@
     <string name="parts">부위</string>
     <string name="Decreases_s1_healing_received_by_s2_last_for_s3_sec_or_unlimited_time_if_triggered_by_field">%2$s가 회복 효과를 받을 때, [%3$s]초 간 회복 효과를 [%1$s]%% 감소한다. 필드 효과인 경우 효과 시간은 무한히 지속된다.</string>
     <string name="status_up_buffs">스테이터스업 효과</string>
-    <string name="Reduces_incoming_energy_damage_down_to_s1_percent_of_s2_for_s3_sec">%2$s가 받는 TP감소효과를 본래의 값의 [%1$s]배로 변경. 지속시간 [%3$s] 초.</string>
+    <string name="Reduces_incoming_energy_damage_down_to_s1_percent_of_s2_for_s3_sec">%2$s가 받는 TP감소효과를 본래의 값의 [%1$s]배로 변경. 지속시간 [%3$s]초.</string>
     <string name="Multiplies_parameter_d2_of_action_d3_by_s1_x_Number_of_allies">[액션 %3$d] 의 계수 %2$d에 [%1$s * 아군의 수]를 곱한다.</string>
-    <string name="Deploys_a_field_of_radius_d1_which_s2_attack_speed_of_s3_for_s4_sec">반경 [%1$d] 의 필드를 전개하고 행동속도를 [%3$s%%] %2$s시킨다. 지속시간 [%4$s] 초. 이 효과는 다른 동일효과와 중첩되지 않는다.</string>
+    <string name="Deploys_a_field_of_radius_d1_which_s2_attack_speed_of_s3_for_s4_sec">반경 [%1$d] 의 필드를 전개하고 행동속도를 [%3$s%%] %2$s시킨다. 지속시간 [%4$s]초. 이 효과는 다른 동일효과와 중첩되지 않는다.</string>
     <string name="Enable_s1_to_resist_all_sorts_of_incapacity_efficacies_up_to_s2_times_in_a_period_of_s3_sec">%1$s에게 가해지는 행동불능효과를 최대 [%2$s]회 무효화한다. 지속시간 [%3$s]초.</string>
     <string name="the_lowest_HP_except_self">HP가 가장 적은 (자신 제외)&#160;</string>
     <string name="s_lowest_HP_except_self">HP가 가장 적은 %s (자신 제외)</string>
@@ -1372,9 +1367,9 @@
     <string name="content_all">전체</string>
     <string name="content_all_talents">전체 속성</string>
     <string name="content_exp">경험치</string>
-    <string name="content_level_d">Lv %d</string>
+    <string name="content_level_d">Lv.%d</string>
     <string name="content_master_skill">마스터 스킬</string>
-    <string name="content_page_d1_d2">%1$d / %2$d</string>
+    <string name="content_page_d1_d2">%1$,d / %2$,d</string>
     <string name="content_page_next">다음 페이지</string>
     <string name="content_page_previous">이전 페이지</string>
     <string name="content_talent_attack_d">공격력 +%,d</string>
@@ -1478,7 +1473,7 @@
     <string name="content_early_s">빠른 도착: %s</string>
     <string name="content_enemy">적</string>
     <string name="content_wave_d">웨이브 %d</string>
-    <string name="enemy_level_badge_d" translatable="false">Lv%d</string>
+    <string name="enemy_level_badge_d" translatable="false">Lv.%d</string>
     <string name="enemy_hp_s" translatable="false">HP %s</string>
     <string name="enemy_multi_target_d">멀티 타겟 %d</string>
     <string name="enemy_stats">HP %1$s · 물리 방어 %2$s · 마법 방어 %3$s</string>

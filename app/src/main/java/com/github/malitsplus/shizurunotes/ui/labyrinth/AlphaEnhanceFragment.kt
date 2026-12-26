@@ -1,5 +1,6 @@
 package com.github.malitsplus.shizurunotes.ui.labyrinth
 
+import com.github.malitsplus.shizurunotes.data.Format
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,7 +19,6 @@ import com.github.malitsplus.shizurunotes.databinding.FragmentSkillTreeBinding
 import com.github.malitsplus.shizurunotes.ui.base.StatRow
 import com.github.malitsplus.shizurunotes.user.UserSettings
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import java.util.Locale
 
 /***
  * Tree of the alpha enhancement, from left to right. Works like the skill trees, but each node has one step
@@ -144,7 +144,7 @@ class AlphaEnhanceFragment : Fragment() {
 
     private fun cost(tree: SkillTree, levels: Map<Int, Int>) = tree.reachedSteps(levels).sumOf { it.itemCount }
 
-    private fun number(value: Long) = "%,d".format(Locale.US, value)
+    private fun number(value: Long) = Format.number(value)
 
     private companion object {
         const val PROGRESS = "labyrinthAlphaEnhance"

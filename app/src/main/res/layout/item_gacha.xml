@@ -40,13 +40,13 @@
                 app:layout_constraintEnd_toStartOf="@+id/gacha_chara_icon">
                 <TextView
                     android:id="@+id/text_gacha_name"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:layout_marginTop="8dp"
                     android:layout_marginEnd="8dp"
                     android:text="@{itemModel.title, default=gachaName}"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_body"
                     android:maxLines="2"
                     android:ellipsize="end"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -56,14 +56,14 @@
 
                 <TextView
                     android:id="@+id/text_gacha_time"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:layout_marginTop="8dp"
                     android:layout_marginEnd="8dp"
                     android:layout_marginBottom="8dp"
                     android:text="@{itemModel.durationStringForToday, default=startTime}"
-                    android:textSize="15sp"
+                    android:textSize="@dimen/text_body"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintHorizontal_bias="0.0"
                     app:layout_constraintStart_toStartOf="parent"

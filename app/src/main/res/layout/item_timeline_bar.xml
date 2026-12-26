@@ -38,7 +38,7 @@
                         android:maxWidth="260dp"
                         android:maxLines="1"
                         android:textColor="@color/black_800"
-                        android:textSize="14sp"
+                        android:textSize="@dimen/text_note"
                         android:textStyle="bold" />
 
                     <TextView
@@ -48,7 +48,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:textColor="@color/black_800"
-                        android:textSize="12sp" />
+                        android:textSize="@dimen/text_small" />
 
                 </LinearLayout>
             </FrameLayout>
